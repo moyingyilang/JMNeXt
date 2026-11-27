@@ -206,6 +206,10 @@
     <string name="detail_title_placeholder">Work details</string>
     <string name="detail_back">Back</string>
     <string name="detail_move_to_favorites">Move to folder</string>
+    <string name="detail_id_fmt">No. %1$s</string>
+    <string name="detail_share_cd">Copy link</string>
+    <string name="detail_share_copied">Link copied</string>
+    <string name="detail_share_failed">No site address</string>
     <string name="detail_author_fmt">Author: %1$s</string>
     <string name="detail_updated_fmt">Updated: %1$s</string>
     <string name="detail_tags_hint">Tags: tap to search, long-press to block</string>

@@ -229,6 +229,10 @@
     <string name="detail_title_placeholder">作品详情</string>
     <string name="detail_back">返回</string>
     <string name="detail_move_to_favorites">移入收藏夹</string>
+    <string name="detail_id_fmt">编号 %1$s</string>
+    <string name="detail_share_cd">复制链接</string>
+    <string name="detail_share_copied">链接已复制</string>
+    <string name="detail_share_failed">取不到站点地址</string>
     <string name="detail_author_fmt">作者：%1$s</string>
     <string name="detail_updated_fmt">更新：%1$s</string>
     <string name="detail_tags_hint">标签：点开搜索，长按屏蔽</string>

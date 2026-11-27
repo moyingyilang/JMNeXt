@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
@@ -51,6 +52,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -582,7 +585,15 @@ fun DetailScreen(
     initialTitle: String = "",
 ) {
     val repo = LocalRepository.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    // 分享链接的站点域名来自 `setting` 的 main_web_host：官方就是用它拼分享地址，
+    // 写死某个域名会因为镜像换域名而失效。取不到时按钮不显示，而不是给一个假链接。
+    var webHost by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        webHost = runCatching { repo.settings().mainWebHost }.getOrNull()
+            ?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
+    }
 
     /**
      * 拿到下载地址后交给**系统下载器**（DownloadManager）。
@@ -690,6 +701,27 @@ fun DetailScreen(
                             tint = if (detail.isFavorite) c.accent else c.textSecondary,
                             modifier = Modifier.size(22.dp),
                         )
+                    }
+                    // 复制分享链接。域名取自 setting 的 main_web_host；拿不到就不显示，
+                    // 免得给出一个打不开的地址（站点会换域名）。
+                    webHost?.let { host ->
+                        IconButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString("$host/album/$comicId"))
+                                android.widget.Toast.makeText(
+                                    context,
+                                    context.getString(R.string.detail_share_copied),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Share,
+                                contentDescription = stringResource(R.string.detail_share_cd),
+                                tint = c.textSecondary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
             },
@@ -820,6 +852,11 @@ private fun DetailHeader(
                 color = c.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.detail_id_fmt, comicId),
+                style = MaterialTheme.typography.labelSmall,
+                color = c.textTertiary,
             )
             if (author.isNotEmpty()) {
                 Text(
