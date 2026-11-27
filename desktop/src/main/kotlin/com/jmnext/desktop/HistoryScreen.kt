@@ -85,12 +85,17 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(tl("历史"), style = MaterialTheme.typography.titleLarge)
-StatusLine(status, busy)
+            Text(
+                tl("历史"),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = LocalJmSpec.current.type.titleWeight,
+                ),
+            )
+        if (items.isNotEmpty() || busy) StatusLine(status, busy)
             if (items.isNotEmpty() && items.size < total) {
                 Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
             }
@@ -99,39 +104,47 @@ StatusLine(status, busy)
             }
         }
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(168.dp),
-            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth().weight(1f),
-        ) {
-            items(items, key = { it.id }) { item ->
-                Column {
-                    ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) }
-                    TextButton(
-                        onClick = {
-                            busy = true
-                            notice = null
-                            scope.launch {
-                                runCatching { repository.deleteHistory(item.id) }
-                                    .onSuccess {
-                                        items = items.filterNot { it.id == item.id }
-                                        total = (total - 1).coerceAtLeast(0)
-                                        Log.line("历史", "已删除一条：" + (item.name ?: item.id))
-                                    }
-                                    .onFailure {
-                                        if (it is CancellationException) return@onFailure
-                                        // 失败必须说出来：否则表现只是"那一行又回来了"，没有解释
-                                        notice = I18n.trf("删除失败：%1\$s", it.message)
-                                        Log.error("历史", "删除失败（列表未变）", it)
-                                    }
-                                busy = false
-                            }
-                        },
-                    ) { Text(tl("删除"), style = MaterialTheme.typography.labelSmall) }
+        if (items.isEmpty() || !loggedIn) {
+            MessageState(
+                title = status,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                onRetry = if (loggedIn) ({ load(1) }) else null,
+            )
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(168.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            ) {
+                items(items, key = { it.id }) { item ->
+                    Column {
+                        ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) }
+                        TextButton(
+                            onClick = {
+                                busy = true
+                                notice = null
+                                scope.launch {
+                                    runCatching { repository.deleteHistory(item.id) }
+                                        .onSuccess {
+                                            items = items.filterNot { it.id == item.id }
+                                            total = (total - 1).coerceAtLeast(0)
+                                            Log.line("历史", "已删除一条：" + (item.name ?: item.id))
+                                        }
+                                        .onFailure {
+                                            if (it is CancellationException) return@onFailure
+                                            // 失败必须说出来：否则表现只是"那一行又回来了"，没有解释
+                                            notice = I18n.trf("删除失败：%1\$s", it.message)
+                                            Log.error("历史", "删除失败（列表未变）", it)
+                                        }
+                                    busy = false
+                                }
+                            },
+                        ) { Text(tl("删除"), style = MaterialTheme.typography.labelSmall) }
+                    }
                 }
             }
-        }
+            }
     }
 }
