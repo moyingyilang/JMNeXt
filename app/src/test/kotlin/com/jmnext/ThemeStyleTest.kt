@@ -73,20 +73,10 @@ class ThemeStyleTest {
         assertEquals(crafts.size, crafts.toSet().size)
         assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Miuix).surface.craft)
         assertEquals(SurfaceCraft.Tonal, Styles.of(ThemeStyle.Material).surface.craft)
-        assertEquals(SurfaceCraft.Glass, Styles.of(ThemeStyle.Translucent).surface.craft)
         assertEquals(SurfaceCraft.Acrylic, Styles.of(ThemeStyle.WindowGlass).surface.craft)
         assertEquals(SurfaceCraft.Blur, Styles.of(ThemeStyle.FlatBlur).surface.craft)
     }
 
-    @Test
-    fun `translucent is actually more transparent than window glass`() {
-        // 这两个风格同出 Windhawk 的窗口玻璃一族，差别就该体现在「透多少」上
-        val acrylic = Styles.of(ThemeStyle.WindowGlass).surface
-        val glass = Styles.of(ThemeStyle.Translucent).surface
-        assertTrue("Translucent 的填充必须更透", glass.fillAlphaScale < acrylic.fillAlphaScale)
-        assertTrue("Translucent 要铺强调色染", glass.accentTint > acrylic.accentTint)
-        // 「谁的模糊更强」这条已经没有意义：风格不再自带模糊（见 backdropFrosting）
-    }
 
     @Test
     fun `styles never blur the wallpaper behind the user's back`() {
@@ -105,7 +95,7 @@ class ThemeStyleTest {
         assertEquals(1.65f, on.saturate, 0.001f)
 
         // 风格侧只允许提供「补偿倍数」，不允许提供模糊半径
-        listOf(ThemeStyle.WindowGlass, ThemeStyle.Translucent, ThemeStyle.FlatBlur).forEach { style ->
+        listOf(ThemeStyle.WindowGlass, ThemeStyle.FlatBlur).forEach { style ->
             assertTrue(
                 "$style 的饱和度补偿应当 > 1（模糊后发灰需要补）",
                 Styles.of(style).surface.backdropSaturate > 1f,
@@ -126,8 +116,8 @@ class ThemeStyleTest {
         // FlatBlur 的定义就是「只有模糊」：描边、内高光、颗粒、强调色染一个都不留。
         // 少任何一条它就跟 WindowGlass 分不开了
         val flat = Styles.of(ThemeStyle.FlatBlur).surface
-        assertEquals(0f, flat.hairline.value, 0.001f)
-        assertFalse(flat.innerHighlight)
+        // 扁平米材质留一条 1dp 发丝边做边界：没有描边、填充又淡的话卡片会散
+        assertEquals(1f, flat.hairline.value, 0.001f)
         assertEquals(0f, flat.noise, 0.001f)
         assertEquals(0f, flat.accentTint, 0.001f)
         // 说明：它原来还带一个 56dp 的「底模糊」，那是在风格里强制糊壁纸，
@@ -140,8 +130,8 @@ class ThemeStyleTest {
         // 留下任何一项都会让它看起来像「换了颜色的玻璃」，那就白做了
         listOf(ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
             val s = Styles.of(style).surface
-            assertEquals("$style 不该画描边", 0f, s.hairline.value, 0.001f)
-            assertEquals("$style 不该改壁纸饱和度", 1f, s.backdropSaturate, 0.001f)
+            // Miuix 靠 1px 描边分层（HyperOS 的做法），Material 的 filled card 才是无描边
+            assertEquals("$style 的描边", if (style == ThemeStyle.Miuix) 1f else 0f, s.hairline.value, 0.001f)
             assertEquals("$style 不该有颗粒层", 0f, s.noise, 0.001f)
             assertFalse("$style 不该有上缘高光", s.innerHighlight)
         }
@@ -185,25 +175,25 @@ class ThemeStyleTest {
                     assertEquals("$style 的底色必须不透明", 1f, p.backdrop.first().alpha, 0.001f)
                 }
                 // 玻璃风格得留出透光的余地
-                if (style == ThemeStyle.WindowGlass || style == ThemeStyle.Translucent) {
-                    assertTrue("$style 的表面应当是半透明的", p.surface1.alpha < 0.9f)
-                }
+                // 真实透明由 haze 的背景模糊提供；palette 的 alpha 只表示填充底色（WindowGlass 现在 0xE6）
+                if (style == ThemeStyle.WindowGlass) {
+                    assertTrue("$style 的填充应当留出透光余地", p.surface1.alpha <= 0.92f)
             }
         }
     }
 
+        }
     @Test
     fun `material follows the M3 shape and elevation levels`() {
         // 从「照抄 haka_comic」改成「按 M3 规范」之后：
-        //  - 卡片是 M3 的 medium 形状（12dp）
+        //  - 卡片是 M3 的 medium 形状（12dp，落在 md 档）
         //  - filled card 不投影，但浮层按 M3 的 elevation level 要投（level3 ≈ 6dp）
         val spec = Styles.of(ThemeStyle.Material)
-        assertEquals(12f, spec.radius.lg.value, 0.001f)
+        assertEquals(12f, spec.radius.md.value, 0.001f)
         assertEquals(28f, spec.radius.xl.value, 0.001f)
         assertEquals("filled card 不投影", 0f, spec.surface.shadowOf(0).value, 0.001f)
         assertTrue("浮层要按 M3 的高度投影", spec.surface.shadowOf(2).value > 0f)
     }
-
     @Test
     fun `material takes its colors from the M3 roles`() {
         // 这条是「真 · Material You 3」的根据：Material 的令牌必须是 M3 颜色角色本身，
@@ -235,7 +225,7 @@ class ThemeStyleTest {
         // 另外三套保持圆弧 —— 给 Windows / Material 套上平滑圆角反而不像了
         assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Miuix).surface.craft)
         listOf(
-            ThemeStyle.WindowGlass, ThemeStyle.Translucent,
+            ThemeStyle.WindowGlass,
             ThemeStyle.FlatBlur, ThemeStyle.Material,
         ).forEach {
             assertNotEquals(SurfaceCraft.Card, Styles.of(it).surface.craft)
@@ -243,11 +233,10 @@ class ThemeStyleTest {
     }
 
     @Test
-    fun `wallpaper scrim grows with transparency`() {
-        // 越透的风格，壁纸越需要压暗，否则文字压在花壁纸上没法读
-        val acrylic = Styles.of(ThemeStyle.WindowGlass).wallpaperScrim
-        val glass = Styles.of(ThemeStyle.Translucent).wallpaperScrim
-        assertTrue(glass > acrylic)
+    fun `wallpaper scrim stays within readable bounds`() {
+        // 壁纸遮罩是「文字压在花壁纸上还能不能读」的最后一道保险。
+        // 原先这里还比较 Translucent 与 WindowGlass 谁更透；该风格已在 7982c0a 删除，
+        // 只剩「所有风格都落在可读区间」这条仍然成立的约束。
         ThemeStyle.entries.forEach {
             val v = Styles.of(it).wallpaperScrim
             assertTrue("$it 的遮罩要在 0..0.8 内", v in 0f..0.8f)

@@ -22,6 +22,7 @@ class MotionAuditTest {
         "com/jmnext/ui/JmNavHost.kt" to "reduce-motion 退化与 Tab spring（物理/降级分支）",
         "com/jmnext/ui/components/FloatingBottomBar.kt" to "拖拽回弹的物理弹簧",
         "com/jmnext/ui/components/Glass.kt" to "springy 风格的材质弹簧",
+        "com/jmnext/ui/components/ExpandableOptionRow.kt" to "LiteFeatures 关闭动效时 tween(0) 立即完成；箭头是物理弹簧，不是时长 token",
     )
 
     private val hardcoded = Regex("""(tween|spring)[^(]*\(\s*(durationMillis\s*=\s*)?[0-9]""")
