@@ -54,12 +54,20 @@ class JmApp : Application(), SingletonImageLoader.Factory {
      */
     val accountNamespace: String get() = authStore.token?.hashCode()?.toString() ?: "local"
 
+    /**
+     * 收藏 / 历史 / 屏蔽的关系表后端（Android 专用；桌面端继续 JSON）。
+     * 第一次取用时做旧 SharedPreferences JSON -> SQLite 的一次性迁移。
+     */
+    val libraryBackend: com.jmnext.data.prefs.SqliteLibraryBackend by lazy {
+        com.jmnext.data.prefs.SqliteLibraryBackend(this).also { it.migrateFromLegacy(this) }
+    }
+
     /** 阅读历史与收藏的本地副本 —— 2.2.1 起这两项以本地为准，服务端只用于首次导入。 */
-    val historyStore: HistoryStore by lazy { HistoryStore(SharedPrefsKeyValueStore(this, "jm_history")) }
-    val favoriteStore: FavoriteStore by lazy { FavoriteStore(SharedPrefsKeyValueStore(this, "jm_favorites")) }
+    val historyStore: HistoryStore by lazy { HistoryStore(libraryBackend) }
+    val favoriteStore: FavoriteStore by lazy { FavoriteStore(libraryBackend) }
 
     /** 屏蔽规则（关键词 / 分类 / 标签）。 */
-    val blockStore: BlockStore by lazy { BlockStore(SharedPrefsKeyValueStore(this, "jm_block")) }
+    val blockStore: BlockStore by lazy { BlockStore(libraryBackend) }
 
     /**
      * 壁纸来源与已取到的地址。
