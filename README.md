@@ -46,7 +46,7 @@ Android 装上就能用。`full` 和 `lite` 的包名不同，可以同时装；
 
 https://ifdian.net/a/luyaoqisen6173
 
-也欢迎从[个人主页的支持页](https://moyingyilang.github.io/support/)了解项目与赞赏方式。赞助完全自愿，不影响任何功能；项目仍以 AGPL-3.0 开源，不接受定制破解或任何侵犯第三方权利的内容。
+也欢迎从[个人主页的支持页](https://moyingyilang.github.io/support/)了解项目与赞赏方式。目前主要成本是 DSH（DeepSeek Harness）的使用费用；赞助完全自愿，不影响任何功能，也不承诺固定更新节奏。项目仍以 AGPL-3.0 开源，不接受定制破解或任何侵犯第三方权利的内容。
 
 ## 哪些没做完、哪些没验证
 
