@@ -323,6 +323,39 @@ class JmRepository(
     )
 
     /**
+     * 注册确认：提交邮箱验证码，激活刚注册的账号。
+     *
+     * 官方是两步注册：`register` 只创建待激活账号并发验证码，真正开通要走
+     * `confirm` 带上 `{username, numcode}`。JMNeXt 之前只做了第一步，
+     * 于是账号永远停在待激活状态 —— 这正是 issue #17 第 1 条说的「无法注册」。
+     *
+     * @param code 用户收到的邮箱验证码（官方参数名是 `numcode`）。
+     */
+    suspend fun confirmRegister(username: String, code: String): ActionResult = remote.post(
+        JmPaths.REGISTER_CONFIRM,
+        ActionResult.serializer(),
+        mapOf(
+            "username" to username,
+            "numcode" to code,
+        ),
+    )
+
+    /**
+     * 重新发送注册验证码。
+     *
+     * 同一个 `confirm` 接口，但参数换成账号与密码（官方文案也写着
+     * 「请输入注册时的账号与密码，以重新发送验证码邮件」）。
+     */
+    suspend fun resendRegisterCode(username: String, password: String): ActionResult = remote.post(
+        JmPaths.REGISTER_CONFIRM,
+        ActionResult.serializer(),
+        mapOf(
+            "username" to username,
+            "password" to password,
+        ),
+    )
+
+    /**
      * 登出。
      *
      * 通知服务端撤销凭证是「尽力而为」：即使这次请求失败（断网等），

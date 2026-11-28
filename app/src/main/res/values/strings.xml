@@ -213,6 +213,15 @@
     <!-- 登录注册 -->
     <string name="auth_login">登录</string>
     <string name="auth_register">注册</string>
+    <string name="auth_confirm">验证邮箱</string>
+    <string name="auth_confirm_account_fmt">账号：%1$s</string>
+    <string name="auth_code_label">邮箱验证码</string>
+    <string name="auth_code_sent">验证码已寄至你的邮箱（不是点击链接）。收到后在上方输入完成激活。</string>
+    <string name="auth_confirm_ok">账号已激活，请登录</string>
+    <string name="auth_confirm_failed">验证码验证失败</string>
+    <string name="auth_resend">重新发送验证码</string>
+    <string name="auth_resend_sent">验证码已重新发送，请查收（含垃圾邮箱）</string>
+    <string name="auth_need_code">请输入邮箱验证码</string>
     <string name="auth_forgot">忘记密码</string>
     <string name="auth_username">用户名</string>
     <string name="auth_password">密码</string>

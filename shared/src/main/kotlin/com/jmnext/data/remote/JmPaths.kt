@@ -92,6 +92,23 @@ object JmPaths {
     /** 注册：POST `{username, password, password_confirm, email, gender}`。 */
     const val REGISTER = "register"
 
+    /**
+     * 注册确认（API_MEMBER_REGISTER_CONFIRM）：POST `confirm`。
+     *
+     * 官方 2.1.14 的注册流程是两步，接口是同一个 `confirm`：
+     *  - **输入验证码**：`{username, numcode}` —— 激活刚注册的账号；
+     *  - **重新发送验证码**：`{username, password}` —— 参数换成账号与密码。
+     *
+     * 依据是反混淆后的官方 Web bundle（`static/js/main.*.js`）：
+     * ```
+     * API_MEMBER_REGISTER_CONFIRM:"confirm"
+     * case"confirm": VJ({username, numcode})
+     * case"resend":  VJ({username, password})
+     * ```
+     * 注意参数名是 **`numcode`**（不是 `verification_code`）。
+     */
+    const val REGISTER_CONFIRM = "confirm"
+
     /** 忘记密码：POST `{email}`。 */
     const val FORGOT = "forgot"
 

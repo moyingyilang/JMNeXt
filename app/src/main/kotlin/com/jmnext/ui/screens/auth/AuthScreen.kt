@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -58,12 +59,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** 三种表单形态。 */
+/** 表单形态。Confirm 是注册的第二步（输入邮箱验证码），不作为分段控件里的页签。 */
 enum class AuthMode(@StringRes val labelRes: Int) {
     Login(com.jmnext.R.string.auth_login),
     Register(com.jmnext.R.string.auth_register),
     Forgot(com.jmnext.R.string.auth_forgot),
+    Confirm(com.jmnext.R.string.auth_confirm),
 }
+
+/** 分段控件里显示的形态（Confirm 是流程中的一步，不单独占一个页签）。 */
+private val authTabs = listOf(AuthMode.Login, AuthMode.Register, AuthMode.Forgot)
 
 data class AuthUiState(
     val mode: AuthMode = AuthMode.Login,
@@ -75,6 +80,10 @@ data class AuthUiState(
     val notice: String? = null,
     @StringRes val noticeRes: Int? = null,
     val loggedIn: Boolean = false,
+    /** 等待验证码的账号：注册第一步成功后填这里，Confirm 步骤与重发都用它。 */
+    val pendingUsername: String = "",
+    /** 验证码已发送的提示（第一次注册与重发共用一个文案位）。 */
+    val codeSent: Boolean = false,
 )
 
 class AuthViewModel(private val repo: JmRepository) : ViewModel() {
@@ -119,12 +128,63 @@ class AuthViewModel(private val repo: JmRepository) : ViewModel() {
                 gender = gender,
             )
             if (result.isOk) {
-                // 注册接口不返回凭证，成功后引导去登录而不是假装已登录
+                // 注册是两步：这一步只创建「待激活」账号并发验证码，
+                // 必须再走 confirm 才算真的注册成功（issue #17 第 1 条）。
                 _state.update {
-                    it.copy(mode = AuthMode.Login, notice = result.msg?.takeIf { it.isNotBlank() }, noticeRes = R.string.auth_register_ok)
+                    it.copy(
+                        mode = AuthMode.Confirm,
+                        pendingUsername = username.trim(),
+                        codeSent = true,
+                        notice = result.msg?.takeIf { m -> m.isNotBlank() },
+                        noticeRes = R.string.auth_code_sent,
+                    )
                 }
             } else {
                 _state.update { it.copy(error = result.msg?.takeIf { it.isNotBlank() }, errorRes = R.string.auth_register_failed) }
+            }
+        }
+    }
+
+    /** 注册第二步：提交邮箱验证码，激活账号。 */
+    fun confirmRegister(code: String) {
+        val account = _state.value.pendingUsername
+        if (!validate(account.isNotBlank(), R.string.auth_need_username)) return
+        if (!validate(code.isNotBlank(), R.string.auth_need_code)) return
+        submit {
+            val result = repo.confirmRegister(account, code.trim())
+            if (result.isOk) {
+                _state.update {
+                    it.copy(
+                        mode = AuthMode.Login,
+                        pendingUsername = "",
+                        codeSent = false,
+                        notice = result.msg?.takeIf { m -> m.isNotBlank() },
+                        noticeRes = R.string.auth_confirm_ok,
+                    )
+                }
+            } else {
+                _state.update { it.copy(error = result.msg?.takeIf { m -> m.isNotBlank() }, errorRes = R.string.auth_confirm_failed) }
+            }
+        }
+    }
+
+    /** 重发验证码：同一个 confirm 接口，参数换成账号 + 密码。 */
+    fun resendCode(password: String) {
+        val account = _state.value.pendingUsername
+        if (!validate(account.isNotBlank(), R.string.auth_need_username)) return
+        if (!validate(password.isNotBlank(), R.string.auth_need_password)) return
+        submit {
+            val result = repo.resendRegisterCode(account, password)
+            if (result.isOk) {
+                _state.update {
+                    it.copy(
+                        notice = result.msg?.takeIf { m -> m.isNotBlank() },
+                        noticeRes = R.string.auth_resend_sent,
+                        codeSent = true,
+                    )
+                }
+            } else {
+                _state.update { it.copy(error = result.msg?.takeIf { m -> m.isNotBlank() }, errorRes = R.string.auth_send_failed) }
             }
         }
     }
@@ -194,6 +254,8 @@ fun AuthScreen(
     var passwordConfirm by remember { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var gender by rememberSaveable { mutableStateOf("m") }
+    // 验证码：和密码一样刻意不用 rememberSaveable（它同样是一次性凭据）
+    var code by remember { mutableStateOf("") }
 
     // 登录成功即回退到调用方（详情页/我的页），由它自行刷新
     LaunchedEffect(state.loggedIn) {
@@ -234,27 +296,44 @@ fun AuthScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                AuthMode.entries.forEachIndexed { index, mode ->
+                authTabs.forEachIndexed { index, mode ->
                     SegmentedButton(
                         selected = state.mode == mode,
                         onClick = { vm.setMode(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index, AuthMode.entries.size),
+                        shape = SegmentedButtonDefaults.itemShape(index, authTabs.size),
                     ) {
                         Text(stringResource(mode.labelRes), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
 
-            OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
-                label = { Text(stringResource(R.string.auth_username)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            )
+            if (state.mode == AuthMode.Confirm) {
+                // 账号在第一步已经确定，这里只读展示，避免用户改成一个没注册过的名字
+                Text(
+                    text = stringResource(R.string.auth_confirm_account_fmt, state.pendingUsername),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.text,
+                )
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { code = it },
+                    label = { Text(stringResource(R.string.auth_code_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                )
+            } else {
+                OutlinedTextField(
+                    value = username,
+                    onValueChange = { username = it },
+                    label = { Text(stringResource(R.string.auth_username)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                )
+            }
 
-            if (state.mode != AuthMode.Forgot) {
+            if (state.mode == AuthMode.Login || state.mode == AuthMode.Register || state.mode == AuthMode.Confirm) {
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
@@ -284,7 +363,7 @@ fun AuthScreen(
                 )
             }
 
-            if (state.mode != AuthMode.Login) {
+            if (state.mode == AuthMode.Register || state.mode == AuthMode.Forgot) {
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
@@ -343,12 +422,20 @@ fun AuthScreen(
                         AuthMode.Register ->
                             vm.register(username, password, passwordConfirm, email, gender)
                         AuthMode.Forgot -> vm.forgot(email)
+                        AuthMode.Confirm -> vm.confirmRegister(code)
                     }
                 },
                 enabled = !state.submitting,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(if (state.submitting) stringResource(R.string.auth_wait) else stringResource(state.mode.labelRes))
+            }
+
+            // 没收到验证码时的唯一自救入口：官方是同一个 confirm 接口，参数换成账号+密码
+            if (state.mode == AuthMode.Confirm) {
+                TextButton(onClick = { vm.resendCode(password) }, enabled = !state.submitting) {
+                    Text(stringResource(R.string.auth_resend), color = c.accent)
+                }
             }
 
             Text(
