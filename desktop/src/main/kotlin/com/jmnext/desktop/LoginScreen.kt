@@ -39,10 +39,11 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
-    var mode by remember { mutableStateOf("login") }   // login / register / forgot
+    var mode by remember { mutableStateOf("login") }   // login / register / confirm / forgot
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordConfirm by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf("m") }
     var busy by remember { mutableStateOf(false) }
@@ -56,6 +57,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
         Text(
             when (mode) {
                 "register" -> tl("注册")
+                "confirm" -> tl("邮箱验证码验证")
                 "forgot" -> tl("找回密码")
                 else -> tl("登录")
             },
@@ -115,6 +117,21 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
             }
         }
 
+        if (mode == "confirm") {
+            OutlinedTextField(
+                value = code,
+                onValueChange = { code = it },
+                label = { Text(tl("邮箱验证码")) },
+                singleLine = true,
+                modifier = Modifier.width(360.dp),
+            )
+            Text(
+                tl("请输入注册邮箱收到的验证码，完成注册。"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         if (mode == "forgot") {
             OutlinedTextField(
                 value = email,
@@ -151,9 +168,11 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                                         message = r.msg ?: "注册请求已提交"
                                         Log.line("登录", "注册结果：" + message + "（isOk=" + r.isOk + "）")
                                         if (r.isOk) {
-                                            mode = "login"
-                                            password = ""
-                                            passwordConfirm = ""
+                                            // 注册是两步：register 只创建待激活账号并发验证码，
+                                            // 必须再走 confirm 才算成功（issue #17 第 1 条）。
+                                            mode = "confirm"
+                                            code = ""
+                                            message = "验证码已发送到邮箱，请查收后完成验证"
                                         }
                                     }
                                     .onFailure {
@@ -166,6 +185,31 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                         }
                     },
                 ) { Text(if (busy) tl("提交中…") else tl("注册")) }
+
+                "confirm" -> Button(
+                    enabled = !busy && code.isNotBlank(),
+                    onClick = {
+                        busy = true
+                        message = null
+                        scope.launch {
+                            runCatching { repository.confirmRegister(username.trim(), code.trim()) }
+                                .onSuccess { r ->
+                                    message = r.msg ?: "验证通过"
+                                    Log.line("登录", "验证码确认结果：" + message + "（isOk=" + r.isOk + "）")
+                                    if (r.isOk) {
+                                        mode = "login"
+                                        code = ""
+                                    }
+                                }
+                                .onFailure {
+                                    if (it is CancellationException) return@onFailure
+                                    message = "验证失败：${it.message}"
+                                    Log.error("登录", "验证码确认失败", it)
+                                }
+                            busy = false
+                        }
+                    },
+                ) { Text(if (busy) tl("提交中…") else tl("确认注册")) }
 
                 "forgot" -> Button(
                     enabled = !busy && email.isNotBlank(),
@@ -225,6 +269,33 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                     }
                 }) { Text(tl("退出登录")) }
             }
+        }
+
+        if (mode == "confirm") {
+            TextButton(
+                enabled = !busy,
+                onClick = {
+                    if (password.isBlank()) {
+                        message = "请先输入注册时的密码，再重新发送验证码"
+                    } else {
+                        busy = true
+                        message = null
+                        scope.launch {
+                            runCatching { repository.resendRegisterCode(username.trim(), password) }
+                                .onSuccess { r ->
+                                    message = r.msg ?: "验证码已重新发送，请查收"
+                                    Log.line("登录", "重发验证码结果：" + message + "（isOk=" + r.isOk + "）")
+                                }
+                                .onFailure {
+                                    if (it is CancellationException) return@onFailure
+                                    message = "重发验证码失败：${it.message}"
+                                    Log.error("登录", "重发验证码失败", it)
+                                }
+                            busy = false
+                        }
+                    }
+                },
+            ) { Text(tl("没收到验证码？用账号密码重发")) }
         }
 
         message?.let {
