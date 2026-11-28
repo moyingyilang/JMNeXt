@@ -199,6 +199,9 @@ class JmRemote(
      * 例如登录失败会原样显示「无效的用户名和/或密码!」而不是「没有访问权限」。
      */
     private fun httpFailure(status: Int, serverMessage: String?): JmException {
+        // 5xx 也可能是当前随机选中的 API 主机不健康（实测同一接口换主机即恢复）。
+        // 标记可疑，让下一次 bootstrap 重新发现主机；不在这里直接重试，避免写操作重复。
+        if (status >= 500) session.hostSuspect = true
         if (status == 401) {
             val wasLoggedIn = authStore.isLoggedIn
             authStore.clear()

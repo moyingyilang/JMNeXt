@@ -81,7 +81,7 @@ class JmSession(
     val isReady: Boolean get() = apiBaseUrl != null
 
     companion object {
-        /** 与 `JMComic3 v2.1.13` 对齐，服务端会校验版本号合法性。 */
-        const val DEFAULT_CLIENT_VERSION = "2.1.13"
+        /** 与 `JMComic3 v2.1.14` 对齐；旧 2.1.13 已被服务端拒绝（latest/comic_read 返回 500）。 */
+        const val DEFAULT_CLIENT_VERSION = "2.1.14"
     }
 }

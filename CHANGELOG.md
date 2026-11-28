@@ -29,6 +29,8 @@
 - `[桌面]` 注册流程从「提交即完成」改为「注册 → 验证码确认 → 登录」，与 Android 对齐。
 
 ## 修复
+- `[通用]` 客户端上报版本从 2.1.13 升到 2.1.14：旧版本已被服务端拒绝，表现为 `latest`/`comic_read` 返回 500、阅读页提示「这一话没有可显示的图片」。
+- `[通用]` 随机选中的 API 主机返回 5xx 时标记为可疑，下一次 bootstrap 重新发现主机，避免固定打在一个不健康域名上。
 - `[通用]` 画师作品详情：路径修正后仍按 `CreatorPage` 解析，`related_works` 被静默丢弃；现在直接解析 `CreatorWorkInfo`。
 - `[桌面]` fatJar 清单曾硬编码 `Implementation-Version: 2.2.2`，与界面 2.3.x 不一致；现在统一从 `Version.kt` 读取。
 - `[安卓]` 修掉 Gradle build 测试对已删除 `Translucent` 的引用，构建不再被测试阻塞。
