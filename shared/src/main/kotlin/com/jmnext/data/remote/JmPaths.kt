@@ -169,7 +169,7 @@ object JmPaths {
     const val CREATOR_WORK = "creator_work"
 
     /** 某画师名下的作品（API_CREATOR_WORK_DETAIL），参数 `id`、`lang`、`source`。 */
-    const val CREATOR_WORK_DETAIL = "creator_work_detail"
+    const val CREATOR_WORK_DETAIL = "creator_author_work"
 
     /** 作品信息（API_CREATOR_WORK_INFO），参数 `id`：作者、日期与一组相关作品。 */
     const val CREATOR_WORK_INFO = "creator_work_info"
@@ -215,6 +215,26 @@ object JmPaths {
 
     /** 删除自己发的评论（API_COMMENT_DETELE）：POST `{comment_id, aid?}`。 */
     const val COMMENT_DELETE = "comment_delete"
+
+    /**
+     * 给评论投票（API_COMMENT_VOTE）：`comment_vote`。
+     *
+     * 来源：官方 2.1.14 bundle 的 `apiPaths` 表。**参数形状尚未实测**
+     * —— 常量先登记在这里，等确认参数（大概率是 `{comment_id, type}`）再接界面。
+     */
+    const val COMMENT_VOTE = "comment_vote"
+
+    /**
+     * 服务端标签屏蔽设置（API_TAG_BLOCK_SETTING）：`tag_block`。
+     *
+     * 官方契约（2.1.14 bundle 里两个 thunk 直接给出）：
+     *  - `GET tag_block`  → `data` 里是服务端保存的标签屏蔽列表；
+     *  - `POST tag_block {tags: [...]}` → 整体覆盖保存。
+     *
+     * 与本地 [com.jmnext.data.prefs.BlockStore] 的关系待定：本地是权威（换号也保留），
+     * 服务端这份更像「跨设备同步副本」。接的时候要决定合并方向。
+     */
+    const val TAG_BLOCK = "tag_block"
 
     /**
      * 封面图路径模板。
