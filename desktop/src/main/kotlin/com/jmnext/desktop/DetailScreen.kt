@@ -337,6 +337,24 @@ fun DetailScreen(
                     Button(
                         enabled = !favBusy,
                         onClick = {
+                            if (!repository.auth.isLoggedIn) {
+                                // 未登录也能收藏：写本地库（与 Android 共用 LOCAL_NAMESPACE 约定）。
+                                // 不跳登录页——「收藏这本」不该被账号卡住。
+                                val store = com.jmnext.data.prefs.FavoriteStore(
+                                    PreferencesKeyValueStore("jm_favorites"),
+                                )
+                                val now = store.toggle(
+                                    com.jmnext.data.prefs.LOCAL_NAMESPACE,
+                                    com.jmnext.data.prefs.FavoriteEntry(
+                                        aid = d.id,
+                                        title = d.name.orEmpty(),
+                                        source = "local",
+                                    ),
+                                )
+                                favorite = now
+                                favMessage = if (now) I18n.tr("已加入本地收藏（登录后会合并）") else I18n.tr("已取消本地收藏")
+                                System.err.println("[详情] $favMessage")
+                            } else {
                             favBusy = true
                             favMessage = null
                             scope.launch {
@@ -352,6 +370,7 @@ fun DetailScreen(
                                         System.err.println("[详情] $favMessage")
                                     }
                                 favBusy = false
+                            }
                             }
                         },
                     ) { Text(if (favorite) tl("已收藏") else tl("收藏")) }

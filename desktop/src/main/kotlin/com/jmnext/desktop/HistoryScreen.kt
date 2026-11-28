@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jmnext.data.JmRepository
+import com.jmnext.data.prefs.HistoryStore
+import com.jmnext.data.prefs.LOCAL_NAMESPACE
 import com.jmnext.data.remote.dto.ListItem
 import com.jmnext.desktop.i18n.tl
 import kotlinx.coroutines.CancellationException
@@ -53,35 +55,65 @@ import kotlinx.coroutines.launch
 fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
     val loggedIn = repository.auth.isLoggedIn
     val scope = rememberCoroutineScope()
+    // 本地历史库（与 Android 共用同一份 HistoryStore 与命名空间约定）
+    val localStore = remember { HistoryStore(PreferencesKeyValueStore("jm_history")) }
 
     var items by remember { mutableStateOf<List<ListItem>>(emptyList()) }
     var total by remember { mutableStateOf(0) }
     var page by remember { mutableStateOf(1) }
     var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf(if (loggedIn) "加载中…" else "需要登录后才能查看历史") }
+    var status by remember { mutableStateOf("加载中…") }
     var notice by remember { mutableStateOf<String?>(null) }
+    /** 每条来源：local / account，界面据此标注（与 Android 一致）。 */
+    var sources by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     fun load(next: Int) {
         busy = true
         scope.launch {
-            runCatching { repository.history(page = next) }
-                .onSuccess { payload ->
-                    items = if (next == 1) payload.list else (items + payload.list).distinctBy { it.id }
-                    total = if (payload.totalCount > 0) payload.totalCount else items.size
-                    page = next
-                    status = if (items.isEmpty()) "还没有观看记录" else I18n.trf("已加载 %1\$d 条 / 共 %2\$d 条", items.size, total)
-                    Log.line("历史", status)
-                }
-                .onFailure {
-                    if (it is CancellationException) return@onFailure
-                    status = I18n.trf("加载失败：%1\$s", it.message)
-                    Log.error("历史", "加载失败", it)
-                }
+            // 本地优先：未登录也能看；登录后与服务端并集，同 id 保留本地那条。
+            val localEntries = runCatching { localStore.all(LOCAL_NAMESPACE) }.getOrDefault(emptyList())
+            val localItems = localEntries.map { entry ->
+                ListItem(
+                    id = entry.aid,
+                    name = entry.title.ifBlank { entry.aid },
+                    image = entry.cover,
+                )
+            }
+            val srcMap = localEntries.associate { it.aid to "local" }.toMutableMap()
+
+            var remoteTotal = 0
+            val remoteItems = if (loggedIn) {
+                runCatching { repository.history(page = next) }
+                    .onSuccess { payload ->
+                        remoteTotal = payload.totalCount
+                        payload.list.forEach { srcMap.putIfAbsent(it.id, "account") }
+                    }
+                    .getOrNull()?.list.orEmpty()
+            } else {
+                emptyList()
+            }
+
+            val merged = if (next == 1) {
+                localItems + remoteItems.filterNot { r -> localItems.any { it.id == r.id } }
+            } else {
+                items + remoteItems.filterNot { r -> items.any { it.id == r.id } }
+            }
+            items = merged
+            sources = srcMap
+            total = if (remoteTotal > 0) maxOf(remoteTotal, merged.size) else merged.size
+            page = next
+            val localCount = srcMap.count { it.value == "local" }
+            status = when {
+                merged.isEmpty() -> if (loggedIn) "还没有观看记录" else "还没有观看记录（本地为空）"
+                localCount > 0 -> I18n.trf("已加载 %1\$d 条（其中本地 %2\$d 条）", merged.size, localCount)
+                else -> I18n.trf("已加载 %1\$d 条 / 共 %2\$d 条", merged.size, total)
+            }
+            Log.line("历史", status)
             busy = false
-        }
+        }.invokeOnCompletion { busy = false }
     }
 
-    LaunchedEffect(loggedIn) { if (loggedIn) load(1) }
+    LaunchedEffect(loggedIn) { load(1) }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -104,11 +136,11 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
             }
         }
 
-        if (items.isEmpty() || !loggedIn) {
+        if (items.isEmpty()) {
             MessageState(
                 title = status,
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                onRetry = if (loggedIn) ({ load(1) }) else null,
+                onRetry = { load(1) },
             )
         } else {
             LazyVerticalGrid(
@@ -121,6 +153,13 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
                 items(items, key = { it.id }) { item ->
                     Column {
                         ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) }
+                        if (sources[item.id] == "local") {
+                            Text(
+                                tl("本地"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         TextButton(
                             onClick = {
                                 busy = true

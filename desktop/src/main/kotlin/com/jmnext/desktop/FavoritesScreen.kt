@@ -66,34 +66,65 @@ fun FavoriteScreen(
     var total by remember { mutableStateOf(0) }
     var page by remember { mutableStateOf(1) }
     var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf(if (loggedIn) I18n.tr("加载中…") else I18n.tr("需要登录后才能查看收藏")) }
+    var status by remember { mutableStateOf(I18n.tr("加载中…")) }
     var notice by remember { mutableStateOf<String?>(null) }
     // 收藏夹管理用的输入框内容（新建与改名共用）
     var folderName by remember { mutableStateOf("") }
+    // 本地收藏库（与 Android 共用 FavoriteStore 与命名空间约定）
+    val localStore = remember { com.jmnext.data.prefs.FavoriteStore(PreferencesKeyValueStore("jm_favorites")) }
+    var sources by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     fun load(next: Int) {
         busy = true
         scope.launch {
-            runCatching { repository.favorites(page = next, folderId = selected) }
-                .onSuccess { payload ->
-                    items = if (next == 1) payload.list else (items + payload.list).distinctBy { it.id }
-                    if (payload.folderList.isNotEmpty()) folders = payload.folderList
-                    total = if (payload.totalCount > 0) payload.totalCount else items.size
-                    page = next
-                    val name = folders.firstOrNull { it.folderId == selected }?.name ?: I18n.tr("全部")
-                    status = if (items.isEmpty()) I18n.trf("%1\$s：还没有作品", name) else I18n.trf("%1\$s：已加载 %2\$d 条 / 共 %3\$d 条", name, items.size, total)
-                    Log.line("收藏", "$status（文件夹 ${folders.size} 个）")
-                }
-                .onFailure {
-                    if (it is CancellationException) return@onFailure
-                    status = I18n.tr("加载失败：") + it.message
-                    Log.error("收藏", "加载失败", it)
-                }
+            // 本地优先：未登录也能看；登录后与服务端并集，同 id 保留本地那条。
+            val localEntries = runCatching { localStore.all(com.jmnext.data.prefs.LOCAL_NAMESPACE) }
+                .getOrDefault(emptyList())
+            val localItems = localEntries.map { entry ->
+                ListItem(
+                    id = entry.aid,
+                    name = entry.title.ifBlank { entry.aid },
+                    image = entry.cover,
+                )
+            }
+            val srcMap = localEntries.associate { it.aid to "local" }.toMutableMap()
+
+            var remoteTotal = 0
+            var remoteFolders: List<FavoriteFolder> = emptyList()
+            val remoteItems = if (loggedIn) {
+                runCatching { repository.favorites(page = next, folderId = selected) }
+                    .onSuccess { payload ->
+                        remoteTotal = payload.totalCount
+                        remoteFolders = payload.folderList
+                        payload.list.forEach { srcMap.putIfAbsent(it.id, "account") }
+                    }
+                    .getOrNull()?.list.orEmpty()
+            } else {
+                emptyList()
+            }
+
+            items = if (next == 1) {
+                localItems + remoteItems.filterNot { r -> localItems.any { it.id == r.id } }
+            } else {
+                items + remoteItems.filterNot { r -> items.any { it.id == r.id } }
+            }
+            if (remoteFolders.isNotEmpty()) folders = remoteFolders
+            sources = srcMap
+            total = if (remoteTotal > 0) maxOf(remoteTotal, items.size) else items.size
+            page = next
+            val name = folders.firstOrNull { it.folderId == selected }?.name ?: I18n.tr("全部")
+            val localCount = srcMap.count { it.value == "local" }
+            status = when {
+                items.isEmpty() -> I18n.trf("%1\$s：还没有作品", name)
+                localCount > 0 -> I18n.trf("%1\$s：已加载 %2\$d 条（其中本地 %3\$d 条）", name, items.size, localCount)
+                else -> I18n.trf("%1\$s：已加载 %2\$d 条 / 共 %3\$d 条", name, items.size, total)
+            }
+            Log.line("收藏", "$status（文件夹 ${folders.size} 个）")
             busy = false
         }
     }
 
-    LaunchedEffect(loggedIn) { if (loggedIn) load(1) }
+    LaunchedEffect(loggedIn) { load(1) }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -247,7 +278,7 @@ fun FavoriteScreen(
             MessageState(
                 title = status,
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                onRetry = if (loggedIn) ({ load(1) }) else null,
+                onRetry = { load(1) },
             )
         } else {
         LazyVerticalGrid(
@@ -260,6 +291,13 @@ fun FavoriteScreen(
             items(items, key = { it.id }) { item ->
                 Column {
                     ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) }
+                    if (sources[item.id] == "local") {
+                        Text(
+                            tl("本地"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     TextButton(
                         onClick = {
                             busy = true
