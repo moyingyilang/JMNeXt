@@ -184,6 +184,11 @@ fun ComicRow(
     modifier: Modifier = Modifier,
     /** 尾部操作槽，例如历史列表的删除按钮。为空时布局与原来一致。 */
     trailing: (@Composable () -> Unit)? = null,
+    /**
+     * 数据来源标记（收藏/历史列表用）：本地库优先于服务端，两者并集展示，
+     * 这里把"这条来自哪"如实标出来，避免用户误以为本地条目也同步到了账号。
+     */
+    badge: String? = null,
 ) {
     val c = JmTheme.colors
     GlassSurface(
@@ -225,6 +230,13 @@ fun ComicRow(
                     )
                 }
                 item.category?.title?.takeIf { it.isNotBlank() }?.let { CategoryChip(it) }
+                badge?.takeIf { it.isNotBlank() }?.let { label ->
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.accent,
+                    )
+                }
             }
             trailing?.invoke()
         }

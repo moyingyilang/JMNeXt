@@ -171,6 +171,9 @@ data class ReadEntry(
 /** 紧随初始加载之后的那次 `ON_RESUME` 刷新被吞掉的窗口（毫秒）。 */
 private const val REFRESH_DEBOUNCE_MS = 1_500L
 
+/** 本地库命名空间：未登录收藏也写这里，换号/退登后保留。 */
+private const val LOCAL_NS = com.jmnext.data.prefs.LOCAL_NAMESPACE
+
 class DetailViewModel(
     private val repo: JmRepository,
     private val readProgress: ReadProgressStore,
@@ -511,7 +514,22 @@ class DetailViewModel(
     fun toggleFavorite(onNeedLogin: (Int) -> Unit) {
         if (_state.value.togglingFavorite) return
         if (!repo.auth.isLoggedIn) {
-            onNeedLogin(R.string.login_reason_favorite)
+            // 未登录也能收藏：写本地库（命名空间固定 `local`）。这是 issue #17 的反馈点——
+            // 原来未登录直接跳登录页，等于「这功能对没账号的人不存在」。
+            // 本地条目在换号、退登后都保留，登录后与账号收藏并集展示（本地优先）。
+            val entry = com.jmnext.data.prefs.FavoriteEntry(
+                aid = comicId,
+                title = _state.value.detail?.name.orEmpty(),
+                cover = null,
+                source = "local",
+            )
+            val nowFavorite = favoriteStore.toggle(LOCAL_NS, entry)
+            _state.update {
+                it.copy(
+                    detail = it.detail?.copy(isFavorite = nowFavorite),
+                    favoriteNotice = null,
+                )
+            }
             return
         }
         _state.update { it.copy(togglingFavorite = true) }
@@ -523,16 +541,18 @@ class DetailViewModel(
                 "add", "move", "edit" -> true
                 else -> _state.value.detail?.isFavorite ?: false
             }
-            // 本地落库：只在服务端明确返回了动作时写，避免把"不知道"当成"已收藏"
+            // 本地落库：**始终写 local 命名空间**，这样用户自己的收藏不随账号切换消失；
+            // 服务端那一步只是同步，本地才是权威（合并时本地优先）。
             when (action?.type) {
                 "add", "move", "edit" -> favoriteStore.add(
-                    namespace(),
+                    LOCAL_NS,
                     com.jmnext.data.prefs.FavoriteEntry(
                         aid = comicId,
                         title = _state.value.detail?.name.orEmpty(),
+                        source = "local",
                     ),
                 )
-                "remove" -> favoriteStore.removeAid(namespace(), comicId)
+                "remove" -> favoriteStore.removeAid(LOCAL_NS, comicId)
                 else -> Unit
             }
             // 只有「刚收藏/移动」才引导归类；取消收藏时弹选择器毫无意义

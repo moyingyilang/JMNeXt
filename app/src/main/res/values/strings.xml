@@ -266,6 +266,7 @@
     <string name="list_back">返回</string>
     <string name="list_manage_folders">管理收藏夹</string>
     <string name="list_need_login">需要登录</string>
+    <string name="list_source_local">本地</string>
     <string name="list_login_desc_fmt">%1$s与账号绑定，登录后在这里查看</string>
     <string name="list_untrack">取消追更</string>
     <string name="list_move_to_folder">移入收藏夹</string>

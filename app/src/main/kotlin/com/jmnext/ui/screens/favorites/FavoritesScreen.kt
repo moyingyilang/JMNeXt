@@ -116,7 +116,30 @@ data class AccountListUiState(
     val notice: String? = null,
     @StringRes val noticeRes: Int? = null,
     val noticeArg: String? = null,
+    /** 每条数据的来源（aid -> "local"/"account"），界面据此标注。 */
+    val sources: Map<String, String> = emptyMap(),
 )
+
+/** 本地库命名空间：与账号无关，换号/退登都不影响它。 */
+private const val LOCAL_NS = com.jmnext.data.prefs.LOCAL_NAMESPACE
+
+/**
+ * 并集合并：本地条目全部保留（本地优先），账号条目只补充本地没有的。
+ *
+ * 「本地优先」体现在两处：同一作品两边都有时保留本地那条（字段也以本地为准）；
+ * 排序上本地在前，账号在后。这样用户新加的东西永远在最上面。
+ */
+private fun mergeFavorites(local: List<FavoriteEntry>, account: List<FavoriteEntry>): List<FavoriteEntry> {
+    val seen = local.mapTo(HashSet()) { it.aid }
+    return local.sortedByDescending { it.addedAt } +
+        account.filterNot { it.aid in seen }.sortedByDescending { it.addedAt }
+}
+
+private fun mergeHistory(local: List<HistoryEntry>, account: List<HistoryEntry>): List<HistoryEntry> {
+    val seen = local.mapTo(HashSet()) { it.aid }
+    return local.sortedByDescending { it.updatedAt } +
+        account.filterNot { it.aid in seen }.sortedByDescending { it.updatedAt }
+}
 
 class AccountListViewModel(
     private val repo: JmRepository,
@@ -163,8 +186,10 @@ class AccountListViewModel(
                 loggedIn = loggedIn,
             )
         }
-        if (!loggedIn) {
-            _state.update { it.copy(loading = false, items = emptyList(), total = 0) }
+        // 收藏/历史都有**本地库**，未登录也能看（这正是「未登录看不见收藏和历史」的修复）。
+        // 只有追更列表完全依赖服务端，未登录时确实无可显示。
+        if (!loggedIn && kind == AccountListKind.Tracking) {
+            _state.update { it.copy(loading = false, items = emptyList(), total = 0, sources = emptyMap()) }
             return
         }
 
@@ -173,45 +198,36 @@ class AccountListViewModel(
         viewModelScope.launch {
             page = 1
             val result = runCatching {
-                repo.bootstrap()
+                if (loggedIn) repo.bootstrap()
                 when (kind) {
                     AccountListKind.Favorites -> {
-                        val ns = namespace()
-                        val local = favoriteStore.all(ns)
-                        if (local.isNotEmpty()) {
-                            // 断网也能看见：本地有就直接用，不去请求
-                            Triple(local.map { it.toListItem() }, emptyList(), local.size)
-                        } else {
-                            val p = repo.favorites(page = 1, folderId = _state.value.selectedFolder)
-                            // 首次导入：把服务端结果落本地，下次断网可见
-                            p.list.forEach {
-                                favoriteStore.toggle(
-                                    ns,
-                                    FavoriteEntry(aid = it.id, title = it.name.orEmpty(), cover = it.image),
-                                )
-                            }
-                            Triple(p.list, p.folderList, p.totalCount)
-                        }
+                        // 并集 + 本地优先：本地条目永远保留（换号、退登后都还在），
+                        // 账号条目只补充本地没有的。来源逐条记进 sources 供界面标注。
+                        val local = favoriteStore.all(LOCAL_NS).map { e -> e.copy(source = "local") }
+                        val account = if (loggedIn) {
+                            runCatching { repo.favorites(page = 1, folderId = _state.value.selectedFolder) }.getOrNull()
+                        } else null
+                        val remote = account?.list?.map { item ->
+                            FavoriteEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
+                        }.orEmpty()
+                        val merged = mergeFavorites(local, remote)
+                        _state.update { it.copy(sources = merged.associate { e -> e.aid to e.source }) }
+                        Triple(merged.map { it.toListItem() }, account?.folderList ?: emptyList(), merged.size)
                     }
                     AccountListKind.History -> {
-                        val ns = namespace()
-                        val local = historyStore.all(ns)
-                        if (local.isNotEmpty()) {
-                            Triple(local.map { it.toListItem() }, emptyList(), local.size)
-                        } else {
-                            val p = repo.history(page = 1)
-                            p.list.forEach {
-                                historyStore.record(
-                                    ns,
-                                    HistoryEntry(aid = it.id, title = it.name.orEmpty(), cover = it.image),
-                                )
-                            }
-                            Triple(p.list, emptyList(), p.totalCount)
-                        }
+                        val local = historyStore.all(LOCAL_NS).map { e -> e.copy(source = "local") }
+                        val account = if (loggedIn) runCatching { repo.history(page = 1) }.getOrNull() else null
+                        val remote = account?.list?.map { item ->
+                            HistoryEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
+                        }.orEmpty()
+                        val merged = mergeHistory(local, remote)
+                        _state.update { it.copy(sources = merged.associate { e -> e.aid to e.source }) }
+                        Triple(merged.map { it.toListItem() }, emptyList(), merged.size)
                     }
                     AccountListKind.Tracking -> {
                         // 追更列表是 POST（见 JmPaths.TRACKING_LIST），与上面两个 GET 不同
                         val p = repo.trackingList(page = 1)
+                        _state.update { it.copy(sources = emptyMap()) }
                         Triple(p.items, emptyList(), p.total)
                     }
                 }
@@ -476,7 +492,9 @@ fun AccountListScreen(
         }
 
         when {
-            !state.loggedIn -> MessageState(
+            // 只有追更列表完全依赖服务端：未登录时确实没有内容可显示。
+            // 收藏与历史改走本地库，未登录也能看（见 load()）。
+            !state.loggedIn && kind == AccountListKind.Tracking -> MessageState(
                 title = stringResource(R.string.list_need_login),
                 description = stringResource(R.string.list_login_desc_fmt, stringResource(kind.titleRes)),
                 icon = kind.icon,
@@ -520,6 +538,13 @@ fun AccountListScreen(
                                         onOpenComic(
                                             ComicTarget(comic.id, cover, comic.name.orEmpty())
                                         )
+                                    },
+                                    // 来源标注：本地条目会一直保留（换号/退登后仍在），
+                                    // 账号条目只是登录后补充进来的，两者要能分辨
+                                    badge = if (state.sources[comic.id] == "local") {
+                                        stringResource(R.string.list_source_local)
+                                    } else {
+                                        null
                                     },
                                     trailing = if (kind == AccountListKind.Tracking) {
                                         {

@@ -241,6 +241,7 @@
     <string name="list_back">Back</string>
     <string name="list_manage_folders">Manage folders</string>
     <string name="list_need_login">Sign-in required</string>
+    <string name="list_source_local">Local</string>
     <string name="list_login_desc_fmt">%1$s is tied to your account; sign in to see it here</string>
     <string name="list_untrack">Unsubscribe</string>
     <string name="list_move_to_folder">Move to folder</string>

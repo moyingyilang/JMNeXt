@@ -4,6 +4,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
+/**
+ * 本地库命名空间。
+ *
+ * 与账号无关：换号、退登都不影响它。收藏/历史/屏蔽的用户数据一律写这里，
+ * 账号数据只在展示时「并集补充」进来（本地优先），这样用户不会因为切换账号丢东西。
+ */
+const val LOCAL_NAMESPACE = "local"
+
 /** 一条阅读历史。字段都带默认值，方便以后加字段时不破坏旧数据。 */
 @Serializable
 data class HistoryEntry(
@@ -16,6 +24,14 @@ data class HistoryEntry(
     val title: String = "",
     val cover: String? = null,
     val updatedAt: Long = 0L,
+    /**
+     * 数据来源（`local` / `account`）。
+     *
+     * 合并策略是**并集、本地优先**：本地条目永远保留（换号、退登后都还在），
+     * 账号条目只在登录时补充进来；同一作品两边都有时用本地那条的字段。
+     * 界面据此标注来源，用户能看出「这条不会同步到账号」。
+     */
+    val source: String = "local",
 )
 
 /**
@@ -72,6 +88,8 @@ data class FavoriteEntry(
     val title: String = "",
     val cover: String? = null,
     val addedAt: Long = 0L,
+    /** 数据来源：`local` / `account`。合并策略见 [HistoryEntry.source]。 */
+    val source: String = "local",
 )
 
 /**
