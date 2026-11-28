@@ -5,6 +5,7 @@ import com.jmnext.R
 import com.jmnext.data.prefs.SharedPrefsKeyValueStore
 import com.jmnext.ui.components.jmAnimateItem
 import com.jmnext.ui.LocalTagBlocker
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -498,6 +499,8 @@ fun SearchScreen(
                 count = tagBlocked.size,
                 tags = tagBlockedTags,
                 onAllowOnce = { tagBlocker?.allowOnce(tagBlocked.map { it.id }.toSet()) },
+                // 按标签放行（issue #17 第 4 条）：只放开这一条规则，本次搜索有效
+                onAllowTag = { tag -> tagBlocker?.allowOnceTags(listOf(tag)) },
                 modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             )
         }
@@ -621,6 +624,7 @@ private fun TagBlockedNotice(
     count: Int,
     tags: List<String>,
     onAllowOnce: () -> Unit,
+    onAllowTag: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = JmTheme.colors
@@ -651,6 +655,24 @@ private fun TagBlockedNotice(
                         style = MaterialTheme.typography.labelSmall,
                         color = c.textSecondary,
                     )
+                    // 按标签单次放行（issue #17 第 4 条）：点某个标签只放开那一条规则，
+                    // 不必为了看一次就把整条规则删掉，也不会顺带放开别的规则。
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        tags.forEach { tag ->
+                            Surface(
+                                shape = RoundedCornerShape(Radius.pill),
+                                color = c.accentSoft,
+                                modifier = Modifier.clickable { onAllowTag(tag) },
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.search_allow_tag_fmt, tag),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.accent,
+                                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
                 }
             }
             TextButton(onClick = onAllowOnce) {

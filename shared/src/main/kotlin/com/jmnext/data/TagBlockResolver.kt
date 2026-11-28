@@ -76,6 +76,21 @@ class TagBlockResolver(
      */
     private val allowedOnce = ConcurrentHashMap.newKeySet<String>()
 
+    /**
+     * 「按标签允许一次」（issue #17 第 4 条）。
+     *
+     * 与 [allowedOnce] 的区别只在于**粒度**：那个放行整条作品，这里放行某一条标签规则。
+     * 用户搜「巨乳」被自己的屏蔽名单挡住时，往往只想看这一次，而不是把规则删掉 ——
+     * 让他在提示条上点那个标签即可，规则本身不动。
+     *
+     * 存的是一律 `lowercase()` 后的规则原文：屏蔽匹配是大小写无关的，
+     * 这里也必须一致，否则「NTR」这条规则点了放行、作品却仍被「ntr」挡住。
+     *
+     * 作用域与 [allowedOnce] 完全一致：[setRules] 换规则时清空、[clearAllowances] 清空、
+     * 进程结束失效。
+     */
+    private val allowedOnceTags = ConcurrentHashMap.newKeySet<String>()
+
     /** 会被协程读取、被主线程的规则收集器写入，所以要有可见性保证。 */
     @Volatile
     private var rules: BlockRules = BlockRules()
@@ -89,7 +104,11 @@ class TagBlockResolver(
         // 规则真的变了 → 此前「允许一次」的判定依据已经不存在，作废重判。
         // （只在真的不同时清：BlockStore 每次发射都会调到这里，包括改关键词/分类，
         //  清空的动作本身无害，但没必要为一个等值快照制造一次全量重算。）
-        if (changed) allowedOnce.clear()
+        if (changed) {
+            allowedOnce.clear()
+            // 规则变了，按标签的放行同样失去依据（那条规则可能已经被删掉）
+            allowedOnceTags.clear()
+        }
         recompute()
     }
 
@@ -156,7 +175,13 @@ class TagBlockResolver(
             // 放行是用户当下的一次选择，删缓存会让别的页面白白重取一遍。
             if (id in allowedOnce) return@forEach
             val hit = rules.hitRuleTags(tags)
-            if (hit.isNotEmpty()) reasons[id] = hit.toSet()
+            // 按标签放行：只放行「命中的规则全在放行集合里」的条目。
+            // 若这条作品还命中别的标签，它仍然被隐藏 —— 用户只说了「这次让我看这个标签」，
+            // 没说「顺带把别的规则也放开」。blockedBy 里也只留**仍生效**的那些规则，
+            // 提示条因此能如实说明「还剩哪些规则在挡」。
+            val remaining = if (allowedOnceTags.isEmpty()) hit
+                            else hit.filterNot { allowedOnceTags.contains(it.lowercase()) }
+            if (remaining.isNotEmpty()) reasons[id] = remaining.toSet()
         }
         // 两个 flow 一起换：blockedBy.keys == hidden 必须恒成立，
         // 否则界面会「列着标签却找不到对应作品」或反过来。方法已经 @Synchronized。
@@ -187,14 +212,33 @@ class TagBlockResolver(
     }
 
     /**
+     * 「按标签允许一次」：把 [tags] 这几条标签规则在**本次搜索内**放开（issue #17 第 4 条）。
+     *
+     * 只影响命中集合的重算结果：命中的规则**全部**被放行的作品不再隐藏；
+     * 命中里还剩别的规则的，仍然隐藏，并且 [blockedBy] 只保留仍生效的那些 ——
+     * 于是提示条能继续如实显示「还被 X 挡着」。
+     *
+     * 与 [allowOnce] 一样：不写回 [BlockRules]、不碰 [com.jmnext.data.prefs.BlockStore]，
+     * 搜索页发起下一次搜索时由 [clearAllowances] 撤销。
+     */
+    @Synchronized
+    fun allowOnceTags(tags: Collection<String>) {
+        if (tags.isEmpty()) return
+        var added = false
+        tags.forEach { if (allowedOnceTags.add(it.lowercase())) added = true }
+        if (added) recompute()
+    }
+
+    /**
      * 撤销所有「允许一次」并立刻重算 —— 搜索页在**发起新一次搜索**时调用，
      * 于是上一次的放行只活在那一次搜索里，不会跟到下一次。
      * 没有放行记录时是空操作（不制造无谓的重算）。
      */
     @Synchronized
     fun clearAllowances() {
-        if (allowedOnce.isEmpty()) return
+        if (allowedOnce.isEmpty() && allowedOnceTags.isEmpty()) return
         allowedOnce.clear()
+        allowedOnceTags.clear()
         recompute()
     }
 

@@ -466,6 +466,7 @@
     <string name="search_tag_blocked_notice_fmt">有 %1$d 条结果被标签屏蔽挡住了</string>
     <string name="search_hit_fmt">命中：%1$s（仅本次搜索放行，不改动屏蔽规则）</string>
     <string name="search_allow_once">允许一次</string>
+    <string name="search_allow_tag_fmt">本次放开「%1$s」</string>
     <string name="search_year_label">年</string>
     <string name="search_month_label">月</string>
     <string name="search_any">不限</string>

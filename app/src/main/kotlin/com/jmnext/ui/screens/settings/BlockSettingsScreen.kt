@@ -4,18 +4,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.jmnext.R
 import com.jmnext.data.prefs.BlockKind
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -25,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,7 +43,6 @@ import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.theme.JmTheme
-import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 
 /** 名单条目的长度约束：太短会误伤（一个字屏蔽掉半个站），太长基本用不上。 */
@@ -167,7 +165,6 @@ fun BlockSettingsScreen(
 }
 
 /** 一份名单：标题 + 生效范围 + 已加条目（逐条可删）+ 添加按钮。 */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BlockSection(
     title: String,
@@ -197,39 +194,44 @@ private fun BlockSection(
             )
         } else {
             GlassSurface(level = GlassLevel.Card) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(Spacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-                ) {
-                    values.sorted().forEach { value ->
-                        Surface(shape = RoundedCornerShape(Radius.pill), color = c.accentSoft) {
-                            Row(
-                                modifier = Modifier.padding(
-                                    start = Spacing.md,
-                                    end = Spacing.xs,
-                                    top = Spacing.xs,
-                                    bottom = Spacing.xs,
-                                ),
-                                verticalAlignment = Alignment.CenterVertically,
+                // 列表形式（issue #17 第 4 条）：原来是 FlowRow 的胶囊块，
+                // 条目多了会挤成一片、扫读困难；改成一行一条，规则原文占满整行。
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    val sorted = values.sorted()
+                    sorted.forEachIndexed { index, value ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = Spacing.md, end = Spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = value,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.text,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(vertical = Spacing.sm),
+                            )
+                            IconButton(
+                                onClick = { onRemove(value) },
+                                modifier = Modifier.size(32.dp),
                             ) {
-                                Text(
-                                    text = value,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = c.accent,
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = stringResource(R.string.block_remove_cd_fmt, value),
+                                    tint = c.textTertiary,
+                                    modifier = Modifier.size(16.dp),
                                 )
-                                IconButton(
-                                    onClick = { onRemove(value) },
-                                    modifier = Modifier.size(24.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Close,
-                                        contentDescription = stringResource(R.string.block_remove_cd_fmt, value),
-                                        tint = c.accent,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                }
                             }
+                        }
+                        if (index != sorted.lastIndex) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(1.dp)
+                                    .background(c.textTertiary.copy(alpha = 0.12f)),
+                            )
                         }
                     }
                 }

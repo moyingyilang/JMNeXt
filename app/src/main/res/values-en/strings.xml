@@ -414,6 +414,7 @@
     <string name="search_tag_blocked_notice_fmt">%1$d results are hidden by tag blocking</string>
     <string name="search_hit_fmt">Matched: %1$s (allowed for this search only, block rules unchanged)</string>
     <string name="search_allow_once">Allow once</string>
+    <string name="search_allow_tag_fmt">Allow \"%1$s\" once</string>
     <string name="search_year_label">Year</string>
     <string name="search_month_label">Month</string>
     <string name="search_any">Any</string>
