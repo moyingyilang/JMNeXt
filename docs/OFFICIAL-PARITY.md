@@ -92,3 +92,16 @@
 - **C 类**：2/3 完成（第 3 项收藏回滚待做），完成后再发 2.2.0；
 - **D 类**：两项不适用，已写明理由；
 - **E 类**：第 1、2 项已跟（`c99ec08`），第 3 到 5 项待做。
+
+
+### F. 官方 2.1.14（2.3.1 跟的）
+
+依据：官方包 `JMComic3v2.1.14.apk` 的 `assets/public/static/js/main.e04c375d.js`，以及 `JMComic_SRC` 的 i18n 同步提交。
+
+| # | 变化 | 当前实现 | 处理 |
+|---|------|----------|------|
+| 1 | 注册变两步：`register` 只创建待激活账号，`confirm` 提交 `{username, numcode}` 激活；重发也用 `confirm`，参数换成 `{username, password}` | JMNeXt 只做了 `register`，账号永远待激活 | 已接 `confirmRegister` / `resendRegisterCode`，Android 与桌面都有验证码界面 |
+| 2 | `Tokenparam` 上报版本必须 ≥ 2.1.14 | 仍上报 2.1.13；实测 `latest` / `comic_read` 直接回 500，阅读页提示「这一话没有可显示的图片」 | 已把 `JmSession.DEFAULT_CLIENT_VERSION` 改为 `2.1.14` |
+| 3 | 官方 2.1.14 的接口表新增 `comment_vote`、`tag_block` 等 | 常量已登记；参数/编码需要登录态实测 | 暂挂起，等测试账号 |
+
+验收：安装 2.3.1 包，服务端卡片显示「官方 2.1.14 / 本端 2.1.14 / 一致」；首页、详情、阅读页正常出图。
