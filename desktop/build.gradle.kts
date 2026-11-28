@@ -10,6 +10,12 @@ plugins {
 
 // 仓库统一在 settings.gradle.kts 里声明（那里设了 FAIL_ON_PROJECT_REPOS）
 
+// 发版版本号唯一来源：Version.kt 的三段式常量。packageVersion 与 fatJar 清单都用它，
+// 避免再出现「界面 2.3.0 / jar 清单 2.2.2」这种版本不一致。
+val desktopVersion: String = Regex("\\d+\\.\\d+\\.\\d+")
+    .find(file("src/main/kotlin/com/jmnext/desktop/Version.kt").readText())
+    ?.value ?: error("Version.kt 里找不到三段式版本号")
+
 /**
  * 跨平台数据层共用同一份源码。
  *
@@ -57,9 +63,7 @@ compose.desktop {
             )
             packageName = "jmnext"  // deb/rpm 对包名字符有限制，大写与下划线不合法
             // 与 Version.kt 同源：读文件里的三段号，避免发版时两处不一致
-            packageVersion = Regex("\\d+\\.\\d+\\.\\d+")
-                .find(file("src/main/kotlin/com/jmnext/desktop/Version.kt").readText())
-                ?.value ?: error("Version.kt 里找不到三段式版本号")
+            packageVersion = desktopVersion
             description = "JMNeXt 桌面版"
             vendor = "moyingyilang"
         }
@@ -112,7 +116,7 @@ tasks.register<Jar>("fatJar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes["Main-Class"] = "com.jmnext.desktop.MainKt"
-        attributes["Implementation-Version"] = "2.2.2"
+        attributes["Implementation-Version"] = desktopVersion
     }
     from(sourceSets.main.get().output)
     from({
