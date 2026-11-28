@@ -1,8 +1,6 @@
 package com.jmnext.data.prefs
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 
 /**
  * 本地库命名空间。
@@ -49,17 +47,13 @@ data class HistoryEntry(
  *   这样进程被杀时要么旧表完整、要么新表完整，不会出现半条记录。
  */
 class HistoryStore(
-    private val kv: KeyValueStore,
+    private val backend: LibraryBackend,
     private val limit: Int = 1000,
 ) {
-    private val serializer = ListSerializer(HistoryEntry.serializer())
+    /** 兼容桌面端/旧测试：直接传 [KeyValueStore] 时走 JSON 后端。 */
+    constructor(kv: KeyValueStore, limit: Int = 1000) : this(JsonLibraryBackend(kv), limit)
 
-    private fun key(namespace: String) = "history_" + namespace
-
-    fun all(namespace: String): List<HistoryEntry> = runCatching {
-        val raw = kv.getString(key(namespace)) ?: return emptyList()
-        Json.decodeFromString(serializer, raw)
-    }.getOrDefault(emptyList())
+    fun all(namespace: String): List<HistoryEntry> = backend.history(namespace)
 
     /** 记一次阅读。同一作品只保留最新一条（读第 3 话会顶掉第 2 话）。 */
     fun record(namespace: String, entry: HistoryEntry) {
@@ -73,10 +67,9 @@ class HistoryStore(
 
     fun remove(namespace: String, aid: String) = save(namespace, all(namespace).filterNot { it.aid == aid })
 
-    fun clear(namespace: String) = kv.remove(key(namespace))
+    fun clear(namespace: String) = backend.replaceHistory(namespace, emptyList())
 
-    private fun save(namespace: String, list: List<HistoryEntry>) =
-        kv.putString(key(namespace), Json.encodeToString(serializer, list))
+    private fun save(namespace: String, list: List<HistoryEntry>) = backend.replaceHistory(namespace, list)
 }
 
 /** 一条收藏。 */
@@ -97,12 +90,11 @@ data class FavoriteEntry(
  * 上限 1000 条、整表重写）。额外一条：`toggle` 幂等 —— 已存在则删、不存在则加。
  */
 class FavoriteStore(
-    private val kv: KeyValueStore,
+    private val backend: LibraryBackend,
     private val limit: Int = 1000,
 ) {
-    private val serializer = ListSerializer(FavoriteEntry.serializer())
-
-    private fun key(namespace: String) = "favorites_" + namespace
+    /** 兼容桌面端/旧测试：直接传 [KeyValueStore] 时走 JSON 后端。 */
+    constructor(kv: KeyValueStore, limit: Int = 1000) : this(JsonLibraryBackend(kv), limit)
 
     /** 明确"设为已收藏"。与 toggle 不同：已是收藏态时不翻转，用于成功响应后的落库。 */
     fun add(namespace: String, entry: FavoriteEntry) {
@@ -120,10 +112,7 @@ class FavoriteStore(
     fun removeAid(namespace: String, aid: String) =
         save(namespace, all(namespace).filterNot { it.aid == aid })
 
-    fun all(namespace: String): List<FavoriteEntry> = runCatching {
-        val raw = kv.getString(key(namespace)) ?: return emptyList()
-        Json.decodeFromString(serializer, raw)
-    }.getOrDefault(emptyList())
+    fun all(namespace: String): List<FavoriteEntry> = backend.favorites(namespace)
 
     fun has(namespace: String, aid: String): Boolean = all(namespace).any { it.aid == aid }
 
@@ -143,8 +132,7 @@ class FavoriteStore(
         return true
     }
 
-    fun clear(namespace: String) = kv.remove(key(namespace))
+    fun clear(namespace: String) = backend.replaceFavorites(namespace, emptyList())
 
-    private fun save(namespace: String, list: List<FavoriteEntry>) =
-        kv.putString(key(namespace), Json.encodeToString(serializer, list))
+    private fun save(namespace: String, list: List<FavoriteEntry>) = backend.replaceFavorites(namespace, list)
 }

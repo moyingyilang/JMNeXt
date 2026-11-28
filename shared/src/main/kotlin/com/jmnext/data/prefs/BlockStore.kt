@@ -1,12 +1,9 @@
 package com.jmnext.data.prefs
 
 import com.jmnext.data.BlockRules
-import com.jmnext.data.remote.JmJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
 
 /**
  * 屏蔽名单的持久化。
@@ -18,7 +15,10 @@ import kotlinx.serialization.builtins.serializer
  * 规则同时以 [state] 暴露成 Flow：列表页在规则变化后要重新过滤，
  * 而「我的 → 屏蔽设置」的增删都发生在别的页面上。
  */
-class BlockStore(private val prefs: KeyValueStore) : BlockStoreApi {
+class BlockStore(private val backend: LibraryBackend) : BlockStoreApi {
+
+    /** 兼容桌面端/旧测试：直接传 [KeyValueStore] 时走 JSON 后端。 */
+    constructor(kv: KeyValueStore) : this(JsonLibraryBackend(kv))
 
     private val _state = MutableStateFlow(read())
     override val state: StateFlow<BlockRules> = _state.asStateFlow()
@@ -50,29 +50,15 @@ class BlockStore(private val prefs: KeyValueStore) : BlockStoreApi {
         _state.value = next
     }
 
-    private fun read(): BlockRules {
-        fun load(key: String): Set<String> =
-            prefs.getString(key, null)
-                ?.let { runCatching { JmJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }
-                ?.toSet()
-                .orEmpty()
-
-        return BlockRules(
-            words = load(KEY_WORDS),
-            tags = load(KEY_TAGS),
-            categories = load(KEY_CATEGORIES),
-        )
-    }
+    private fun read(): BlockRules = BlockRules(
+        words = backend.blocks(BlockKind.Word),
+        tags = backend.blocks(BlockKind.Tag),
+        categories = backend.blocks(BlockKind.Category),
+    )
 
     private fun write(rules: BlockRules) {
-        prefs.putString(KEY_WORDS, JmJson.encodeToString(ListSerializer(String.serializer()), rules.words.toList()))
-        prefs.putString(KEY_TAGS, JmJson.encodeToString(ListSerializer(String.serializer()), rules.tags.toList()))
-        prefs.putString(KEY_CATEGORIES, JmJson.encodeToString(ListSerializer(String.serializer()), rules.categories.toList()))
-    }
-
-    private companion object {
-        const val KEY_WORDS = "words"
-        const val KEY_TAGS = "tags"
-        const val KEY_CATEGORIES = "categories"
+        backend.replaceBlocks(BlockKind.Word, rules.words)
+        backend.replaceBlocks(BlockKind.Tag, rules.tags)
+        backend.replaceBlocks(BlockKind.Category, rules.categories)
     }
 }
