@@ -569,16 +569,19 @@ class JmRepository(
         ),
     ).toResult()
 
-    /** 某画师名下的作品（`creator_work_detail`）。 */
+    /** 某画师名下的作品（`creator_author_work`；返回 `related_works`，不是分页信封）。 */
     suspend fun creatorWorksByAuthor(
         id: String,
         lang: String = "",
         source: String = "",
-    ): CreatorPageResult<CreatorWork> = remote.get(
-        JmPaths.CREATOR_WORK_DETAIL,
-        CreatorEnvelope.serializer(CreatorPage.serializer(CreatorWork.serializer())),
-        mapOf("id" to id, "lang" to lang, "source" to source),
-    ).toResult()
+    ): CreatorPageResult<CreatorWork> {
+        val info = remote.get(
+            JmPaths.CREATOR_WORK_DETAIL,
+            CreatorWorkInfo.serializer(),
+            mapOf("id" to id, "lang" to lang, "source" to source),
+        )
+        return CreatorPageResult(info.relatedWorks, info.relatedWorks.size)
+    }
 
     /** 作品信息：作者、日期与一组相关作品。 */
     suspend fun creatorWorkInfo(id: String): CreatorWorkInfo = remote.get(
