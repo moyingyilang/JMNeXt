@@ -31,8 +31,12 @@ done
 echo "== 2/5 两套 Skiko 原生库 =="
 for a in x64 arm64; do
   SK="$W/skiko-$a.jar"
-  curl -sL --max-time 300 -o "$SK" \
-    "https://repo1.maven.org/maven2/org/jetbrains/skiko/skiko-awt-runtime-windows-$a/0.150.1/skiko-awt-runtime-windows-$a-0.150.1.jar"
+  if [ -s "${ART_DIR:-/root/x64-prep}/skiko-win-$a.jar" ]; then
+    cp "${ART_DIR:-/root/x64-prep}/skiko-win-$a.jar" "$SK"; echo "  用本地 skiko-win-$a.jar"
+  else
+    python3 -c 'import urllib.request,sys;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])' \
+      "https://maven.aliyun.com/repository/public/org/jetbrains/skiko/skiko-awt-runtime-windows-$a/0.150.1/skiko-awt-runtime-windows-$a-0.150.1.jar" "$SK"
+  fi
   unzip -l "$SK" | grep -q "skiko-windows-$a.dll" || { echo "  该 jar 里没有 skiko-windows-$a.dll，拒绝出包"; exit 1; }
   cp "$SK" "$STAGE/skiko-windows-$a.jar"
   echo "  skiko-windows-$a.jar $(stat -c %s "$STAGE/skiko-windows-$a.jar") 字节"
@@ -46,12 +50,17 @@ for pair in "x64:$HOME/.cache/win-jre-x64.zip:OpenJDK21U-jre_x64_windows_hotspot
   if [ -s "$CACHE" ]; then
     cp "$CACHE" "$JREZ"; echo "  $a 用缓存：$(stat -c %s "$JREZ") 字节"
   else
+    if [ -s "${ART_DIR:-/root/x64-prep}/jre-win-$a.zip" ]; then
+      cp "${ART_DIR:-/root/x64-prep}/jre-win-$a.zip" "$JREZ"; echo "  用本地 jre-win-$a.zip"
+    fi
     for base in \
       "https://mirrors.tuna.tsinghua.edu.cn/Adoptium/21/jre/$dir/windows" \
       "https://mirror.nju.edu.cn/Adoptium/21/jre/$dir/windows" \
       "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1" ; do
-      curl -sL --max-time 600 -o "$JREZ" "$base/$FILE" || true
       [ -s "$JREZ" ] && [ "$(stat -c %s "$JREZ")" -gt 1000000 ] && break
+      python3 -c 'import urllib.request,sys
+try: urllib.request.urlretrieve(sys.argv[1],sys.argv[2])
+except Exception: pass' "$base/$FILE" "$JREZ" || true
     done
     [ -s "$JREZ" ] || { echo "  $a 运行时下载失败"; exit 1; }
     unzip -l "$JREZ" >/dev/null 2>&1 || { echo "  $a 下载到的不是有效 zip，拒绝继续"; exit 1; }
