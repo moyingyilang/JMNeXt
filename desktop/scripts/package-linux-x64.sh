@@ -62,15 +62,18 @@ echo "== 3/5 便携包 =="
 tar czf "$OUT/Linux-x86_64-$V.tar.gz" -C "$STAGE" .
 
 echo "== 4/5 deb(amd64) 与 rpm(x86_64) =="
-D=$(mktemp -d)/jmnext
+DBASE=$(mktemp -d)
+chmod 755 "$DBASE"
+D="$DBASE/jmnext"
 mkdir -p "$D/DEBIAN" "$D/opt/jmnext" "$D/usr/bin" "$D/usr/share/icons/hicolor/256x256/apps"
+chmod 755 "$D" "$D/DEBIAN"
 cp -a "$STAGE/." "$D/opt/jmnext/"
 printf '#!/bin/sh\nexec /opt/jmnext/bin/jmnext "$@"\n' > "$D/usr/bin/jmnext"
 chmod 755 "$D/usr/bin/jmnext"
 cp "$OUT/jmnext.png" "$D/usr/share/icons/hicolor/256x256/apps/jmnext.png" 2>/dev/null || true
 cat > "$D/DEBIAN/control" <<'CTL'
 Package: jmnext
-Version: 2.0.0
+Version: @V@
 Architecture: amd64
 Maintainer: moyingyilang
 Depends: libc6
@@ -79,6 +82,7 @@ Priority: optional
 Description: JMNeXt desktop client (x86_64)
  A third-party JMComic client built with Kotlin and Compose Desktop.
 CTL
+sed -i "s/@V@/$V/" "$D/DEBIAN/control"
 dpkg-deb -Zzstd -z3 --build --root-owner-group "$D" "$OUT/Linux-x86_64-$V.deb" >/dev/null
 
 TOP=$(mktemp -d)
