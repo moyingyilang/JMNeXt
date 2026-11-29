@@ -543,4 +543,15 @@
     <string name="render_note_fmt">%1$s. 만화 화면에만 적용되고 인터페이스 색에는 영향을 주지 않습니다. 전자종이 기기에서는 ‘전자종이’를 고르면 더 잘 보입니다.</string>
     <string name="detail_download_started_with_title">다운로드를 시작했습니다: %1$s</string>
     <string name="detail_download_started_with_size">다운로드를 시작했습니다: %1$s(%2$s)</string>
+    <string name="search_syntax">검색 구문</string>
+    <string name="search_syntax_desc">공백으로 구분하면 합집합, +는 모두 포함, -는 제외입니다. 연산자 앞에는 공백을 두고 뒤에는 공백 없이 단어를 붙이세요.</string>
+    <string name="search_syntax_example">예: 全彩 人妻 → 둘 중 하나; 全彩 +人妻 → 모두 포함; 全彩 -人妻 → 人妻 제외</string>
+    <string name="search_syntax_ok">확인</string>
+    <string name="detail_id_fmt">작품 번호 %1$s</string>
+    <string name="detail_share_cd">링크 복사</string>
+    <string name="detail_share_copied">링크를 복사했습니다</string>
+    <string name="detail_copy_info_cd">제목과 작가 복사</string>
+    <string name="detail_copy_info_done">제목과 작가를 복사했습니다</string>
+    <string name="detail_block_remove">제거</string>
+    <string name="detail_blocked_author_row">작가가 키워드와 일치</string>
 </resources>

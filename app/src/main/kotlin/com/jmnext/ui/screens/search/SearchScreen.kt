@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -379,6 +380,8 @@ fun SearchScreen(
      * 列表显示的是旧标签的结果 —— 而且用户完全看不出为什么。
      */
     var autoSearched by rememberSaveable { mutableStateOf(false) }
+    // 搜索语法说明弹窗
+    var showSyntax by rememberSaveable { mutableStateOf(false) }
     val c = JmTheme.colors
 
     // 标签屏蔽（1.5.2）：搜索结果同样按标签规则过滤，而且**要能说清是谁挡的**。
@@ -440,6 +443,39 @@ fun SearchScreen(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { vm.search() }),
         )
+
+        // 搜索语法说明：服务端本来就支持「空格并集 / +交集 / -排除」，
+        // 但官方把这套说明藏在 i18n 里、界面上没入口，用户只能靠猜。
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(onClick = { showSyntax = true }) {
+                Text(
+                    text = stringResource(R.string.search_syntax),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textTertiary,
+                )
+            }
+        }
+
+        if (showSyntax) {
+            AlertDialog(
+                onDismissRequest = { showSyntax = false },
+                confirmButton = {
+                    TextButton(onClick = { showSyntax = false }) {
+                        Text(stringResource(R.string.search_syntax_ok))
+                    }
+                },
+                title = { Text(stringResource(R.string.search_syntax)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        Text(stringResource(R.string.search_syntax_desc), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.search_syntax_example), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    }
+                },
+            )
+        }
 
         state.hintRes?.let { hintRes ->
             Text(

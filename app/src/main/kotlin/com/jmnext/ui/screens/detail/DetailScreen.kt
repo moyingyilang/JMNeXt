@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Download
@@ -743,6 +744,29 @@ fun DetailScreen(
                             )
                         }
                     }
+                    // 复制标题与作者：issue #17 里提到的后续需求。做成独立按钮而不是长按，
+                    // 是因为作者那一行已经绑定了「长按屏蔽」，再叠手势会互相抢事件。
+                    if (detail.name.orEmpty().isNotBlank() || detail.author.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                val title = detail.name.orEmpty()
+                                val authors = detail.author.joinToString("、")
+                                clipboard.setText(AnnotatedString(if (authors.isBlank()) title else "$title — $authors"))
+                                android.widget.Toast.makeText(
+                                    context,
+                                    context.getString(R.string.detail_copy_info_done),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.ContentCopy,
+                                contentDescription = stringResource(R.string.detail_copy_info_cd),
+                                tint = c.textSecondary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
                 }
             },
         )
@@ -796,6 +820,7 @@ fun DetailScreen(
             onBlockTag = { vm.blockTag(it) },
             onBlockAuthor = { vm.blockAuthor(it) },
             onUnblockTag = { vm.unblockTag(it) },
+            onUnblockAuthor = { vm.unblockAuthor() },
         )
     }
 
@@ -965,6 +990,7 @@ private fun DetailContent(
     onBlockTag: (String) -> Unit,
     onBlockAuthor: (String) -> Unit,
     onUnblockTag: (String) -> Unit,
+    onUnblockAuthor: () -> Unit,
 ) {
     val c = JmTheme.colors
     val worksLabel = stringResource(R.string.detail_works)
@@ -1097,38 +1123,63 @@ private fun DetailContent(
             }
         }
 
-        // 命中屏蔽规则时的提示条：不遮住内容，只说明「为什么你可能不想看」
+        // 命中屏蔽规则时的提示条：不遮住内容，只说明「为什么你可能不想看」。
+        // 每条命中单独一行、各自带「移除」，这样点哪个就只撤销哪条规则 ——
+        // 之前只给第一个标签一个「不再屏蔽」，用户点下去会以为全部撤销了。
         if (blockedTags.isNotEmpty() || blockedAuthor) {
             item(key = "blocked") {
                 GlassSurface(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
                     level = GlassLevel.Card,
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Block,
-                            contentDescription = null,
-                            tint = c.textTertiary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            text = buildString {
-                                append(stringResource(R.string.detail_by_rules))
-                                if (blockedAuthor) append(stringResource(R.string.detail_blocked_author_suffix))
-                                if (blockedTags.isNotEmpty()) {
-                                    append(stringResource(R.string.detail_blocked_tags_fmt, blockedTags.joinToString("、")))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.Block,
+                                contentDescription = null,
+                                tint = c.textTertiary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.detail_by_rules),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.textSecondary,
+                                modifier = Modifier.padding(start = Spacing.sm),
+                            )
+                        }
+                        blockedTags.forEach { tag ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.detail_blocked_tags_fmt, tag),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.textSecondary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = { onUnblockTag(tag) }) {
+                                    Text(stringResource(R.string.detail_block_remove), color = c.accent)
                                 }
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.textSecondary,
-                            modifier = Modifier.weight(1f).padding(start = Spacing.sm),
-                        )
-                        blockedTags.firstOrNull()?.let { tag ->
-                            TextButton(onClick = { onUnblockTag(tag) }) {
-                                Text(stringResource(R.string.detail_unblock), color = c.accent)
+                            }
+                        }
+                        if (blockedAuthor) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.detail_blocked_author_row),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.textSecondary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = onUnblockAuthor) {
+                                    Text(stringResource(R.string.detail_block_remove), color = c.accent)
+                                }
                             }
                         }
                     }

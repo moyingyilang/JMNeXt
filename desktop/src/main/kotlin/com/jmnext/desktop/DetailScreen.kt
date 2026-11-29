@@ -48,6 +48,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.text.selection.SelectionContainer
 
 /**
@@ -103,6 +105,14 @@ fun DetailScreen(
     // 网站上的标星标签（从接口读回来，本地不留一份"以为"的状态）
     var starredTags by remember(comicId) { mutableStateOf<Set<String>>(emptySet()) }
     val scope = rememberCoroutineScope()
+    // 分享链接的站点域名来自 `setting` 的 main_web_host：官方就是用它拼分享地址，
+    // 写死域名会因为镜像换域名而失效。取不到时不显示复制链接按钮。
+    var webHost by remember { mutableStateOf<String?>(null) }
+    val clipboard = LocalClipboardManager.current
+    LaunchedEffect(Unit) {
+        webHost = runCatching { repository.settings().mainWebHost }.getOrNull()
+            ?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
+    }
 
     LaunchedEffect(comicId) {
         System.err.println("[详情] 进入页面 comicId=$comicId")
@@ -194,6 +204,24 @@ fun DetailScreen(
         store.addTag(tag)
             Notices.success(I18n.tr("已屏蔽标签：") + tag)
         tagMessage = I18n.trf("已屏蔽标签：%1\$s（可在「屏蔽设置」里取消）", tag)
+        Log.line("详情", tagMessage.orEmpty())
+    }
+
+    /**
+     * 取消屏蔽某个标签（与 Android 详情页的逐条移除一致）。
+     *
+     * 改的是同一份本地名单，所以「屏蔽设置」页会同步；这里只负责让当前页面立刻重算
+     * `blocked` 状态 —— 通过 tagMessage 触发重组。
+     */
+    fun unblockTag(tag: String) {
+        val store = repository.blockStore
+        if (store == null) {
+            tagMessage = I18n.tr("屏蔽存储未初始化，无法取消屏蔽")
+            return
+        }
+        store.removeTag(tag)
+        tagMessage = I18n.trf("已取消屏蔽：%1\$s", tag)
+        Notices.success(tagMessage.orEmpty())
         Log.line("详情", tagMessage.orEmpty())
     }
 
@@ -452,6 +480,16 @@ fun DetailScreen(
 
                 InfoLine(tl("标题"), d.name.orEmpty())
                 InfoLine(tl("作者"), d.author.joinToString(" / "))
+                // 作品编号：与 Android 详情页一致，方便按号找人
+                InfoLine(tl("编号"), d.id)
+                webHost?.let { host ->
+                    TextButton(onClick = {
+                        clipboard.setText(AnnotatedString("$host/album/${d.id}"))
+                        Notices.success(I18n.tr("链接已复制"))
+                    }) {
+                        Text(tl("复制链接"), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
                 // 标签：点标签按标签搜索、可屏蔽、可标星（审计缺口：此前只当纯文本显示）。
                 // Android 是「点=搜索、长按=屏蔽」；桌面端没有长按，改成每个标签跟两个明确按钮，
                 // 不藏隐藏手势（藏了没人发现，等于没做）。
@@ -480,11 +518,10 @@ fun DetailScreen(
                                         .padding(vertical = 6.dp),
                                 )
                                 if (blocked) {
-                                    Text(
-                                        tl("已屏蔽"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                    // 与 Android 一致：命中的标签就地可以移除，且只移除这一条
+                                    TextButton(enabled = !tagBusy, onClick = { unblockTag(tag) }) {
+                                        Text(tl("移除屏蔽"), style = MaterialTheme.typography.labelSmall)
+                                    }
                                 } else {
                                     TextButton(enabled = !tagBusy, onClick = { blockTag(tag) }) {
                                         Text(tl("屏蔽"), style = MaterialTheme.typography.labelSmall)

@@ -205,3 +205,13 @@ dest_preset_aurora	极光	極光	極光	Aurora	オーロラ	Аврора	오로�
 dest_preset_dune	沙丘	沙丘	沙丘	Dune	砂丘	Дюна	모래 언덕
 dest_preset_mint	薄荷	薄荷	薄荷	Mint	ミント	Мята	민트
 dest_preset_ink	水墨	水墨	水墨	Ink	水墨	Тушь	수묵
+dest_search_syntax	搜索语法	搜尋語法	搜尋語法	Search syntax	検索構文	Синтаксис поиска	검색 구문
+dest_search_syntax_desc	空格分隔多个词取并集；+ 表示必须同时包含；- 表示排除。运算符前要留空格，后面紧跟词，不能有空格。	以空格分隔多個詞取聯集；+ 表示必須同時包含；- 表示排除。運算子前要留空格，後面緊跟詞，不能有空格。	以空格分隔多個詞取聯集；+ 表示必須同時包含；- 表示排除。運算子前要留空格，後面緊跟詞，不能有空格。	Space unions terms; + requires the next term too; - excludes it. Put a space before an operator and none after it.	スペースは和集合、+ は両方を含む、- は除外。演算子の前にスペースを入れ、直後に語を続けてください。	Пробел объединяет слова, + требует оба, - исключает. Перед оператором нужен пробел, после него — нет.	공백은 합집합, +는 모두 포함, -는 제외입니다. 연산자 앞에는 공백을 두고 뒤에는 없이 단어를 붙이세요.
+dest_search_syntax_example	例：全彩 人妻 → 任一即可；全彩 +人妻 → 同时包含；全彩 -人妻 → 排除人妻	例：全彩 人妻 → 任一即可；全彩 +人妻 → 同時包含；全彩 -人妻 → 排除人妻	例：全彩 人妻 → 任一即可；全彩 +人妻 → 同時包含；全彩 -人妻 → 排除人妻	e.g. 全彩 人妻 -> either; 全彩 +人妻 -> both; 全彩 -人妻 -> exclude 人妻	例：全彩 人妻 → どちらか；全彩 +人妻 → 両方；全彩 -人妻 → 人妻を除外	Пример: 全彩 人妻 → любое; 全彩 +人妻 → оба; 全彩 -人妻 → без 人妻	예: 全彩 人妻 → 둘 중 하나; 全彩 +人妻 → 모두 포함; 全彩 -人妻 → 人妻 제외
+dest_search_ok	知道了	知道了	知道了	Got it	了解	Понятно	확인
+dest_detail_id	编号	編號	編號	No.	作品番号	Номер	작품 번호
+dest_detail_copy_link	复制链接	複製連結	複製連結	Copy link	リンクをコピー	Копировать ссылку	링크 복사
+dest_detail_link_copied	链接已复制	連結已複製	連結已複製	Link copied	リンクをコピーしました	Ссылка скопирована	링크를 복사했습니다
+dest_detail_unblock_tag	移除屏蔽	移除屏蔽	移除屏蔽	Remove block	ブロック解除	Снять блокировку	차단 해제
+dest_detail_unblocked_tag	已取消屏蔽：%1$s	已取消屏蔽：%1$s	已取消屏蔽：%1$s	Unblocked: %1$s	ブロックを解除しました：%1$s	Блокировка снята: %1$s	차단을 해제했습니다: %1$s
+dest_detail_block_store_missing	屏蔽存储未初始化，无法取消屏蔽	屏蔽儲存未初始化，無法取消屏蔽	屏蔽儲存未初始化，無法取消屏蔽	Block store is not ready; cannot unblock	ブロック保存が未初期化のため解除できません	Хранилище блокировок не готово	차단 저장소가 초기화되지 않았습니다

@@ -174,6 +174,10 @@
     <!-- 搜索 -->
     <string name="search_title">搜索</string>
     <string name="search_placeholder">输入作品名、作者或标签</string>
+    <string name="search_syntax">搜索语法</string>
+    <string name="search_syntax_desc">空格分隔多个词取并集；+ 表示必须同时包含；- 表示排除。运算符前要留空格，后面紧跟词，不能有空格。</string>
+    <string name="search_syntax_example">例：全彩 人妻 → 任一即可；全彩 +人妻 → 同时包含；全彩 -人妻 → 排除人妻</string>
+    <string name="search_syntax_ok">知道了</string>
     <string name="search_year_any">年份：不限</string>
     <string name="search_year_fmt">年份：%1$s 年</string>
     <string name="search_year_month_fmt">年份：%1$s 年 %2$s 月</string>
@@ -241,7 +245,8 @@
     <string name="detail_id_fmt">编号 %1$s</string>
     <string name="detail_share_cd">复制链接</string>
     <string name="detail_share_copied">链接已复制</string>
-    <string name="detail_share_failed">取不到站点地址</string>
+    <string name="detail_copy_info_cd">复制标题与作者</string>
+    <string name="detail_copy_info_done">标题与作者已复制</string>
     <string name="detail_author_fmt">作者：%1$s</string>
     <string name="detail_updated_fmt">更新：%1$s</string>
     <string name="detail_tags_hint">标签：点开搜索，长按屏蔽</string>
@@ -539,6 +544,8 @@
     <string name="detail_actors">演员</string>
     <string name="detail_by_rules">按你的屏蔽规则</string>
     <string name="detail_blocked_author_suffix">：已屏蔽作者</string>
+    <string name="detail_block_remove">移除</string>
+    <string name="detail_blocked_author_row">作者命中关键词</string>
     <string name="detail_blocked_tags_fmt">：含「%1$s」</string>
     <string name="detail_comment_total_fmt">%1$d 条</string>
     <string name="detail_no_comments">暂无</string>

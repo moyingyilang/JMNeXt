@@ -543,4 +543,15 @@
     <string name="render_note_fmt">%1$s. Влияет только на страницы комикса, не на цвета интерфейса; на устройствах с электронными чернилами «Электронные чернила» будет читаться лучше.</string>
     <string name="detail_download_started_with_title">Загрузка начата: %1$s</string>
     <string name="detail_download_started_with_size">Загрузка начата: %1$s (%2$s)</string>
+    <string name="search_syntax">Синтаксис поиска</string>
+    <string name="search_syntax_desc">Пробел объединяет слова, + требует оба, - исключает. Перед оператором нужен пробел, после него — нет.</string>
+    <string name="search_syntax_example">Пример: 全彩 人妻 → любое; 全彩 +人妻 → оба; 全彩 -人妻 → без 人妻</string>
+    <string name="search_syntax_ok">Понятно</string>
+    <string name="detail_id_fmt">Номер %1$s</string>
+    <string name="detail_share_cd">Копировать ссылку</string>
+    <string name="detail_share_copied">Ссылка скопирована</string>
+    <string name="detail_copy_info_cd">Копировать название и автора</string>
+    <string name="detail_copy_info_done">Название и автор скопированы</string>
+    <string name="detail_block_remove">Убрать</string>
+    <string name="detail_blocked_author_row">Автор совпал с ключевым словом</string>
 </resources>

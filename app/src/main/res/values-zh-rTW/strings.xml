@@ -585,4 +585,15 @@
 
     <string name="detail_download_started_with_title">已開始下載：%1$s</string>
     <string name="detail_download_started_with_size">已開始下載：%1$s（%2$s）</string>
+    <string name="search_syntax">搜尋語法</string>
+    <string name="search_syntax_desc">以空格分隔多個詞為聯集；+ 表示必須同時包含；- 表示排除。運算子前要留空格，後面緊接詞，不能有空格。</string>
+    <string name="search_syntax_example">例：全彩 人妻 → 任一即可；全彩 +人妻 → 同時包含；全彩 -人妻 → 排除人妻</string>
+    <string name="search_syntax_ok">知道了</string>
+    <string name="detail_id_fmt">編號 %1$s</string>
+    <string name="detail_share_cd">複製連結</string>
+    <string name="detail_share_copied">連結已複製</string>
+    <string name="detail_copy_info_cd">複製標題與作者</string>
+    <string name="detail_copy_info_done">標題與作者已複製</string>
+    <string name="detail_block_remove">移除</string>
+    <string name="detail_blocked_author_row">作者命中關鍵詞</string>
 </resources>

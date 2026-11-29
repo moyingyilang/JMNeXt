@@ -543,4 +543,15 @@
     <string name="render_note_fmt">%1$s。漫画の画面のみに作用し、UI の配色には影響しません。電子ペーパー端末では「電子ペーパー」を選ぶとより見やすくなります。</string>
     <string name="detail_download_started_with_title">ダウンロードを開始しました：%1$s</string>
     <string name="detail_download_started_with_size">ダウンロードを開始しました：%1$s（%2$s）</string>
+    <string name="search_syntax">検索構文</string>
+    <string name="search_syntax_desc">スペースで区切ると和集合、+ は両方を含む、- は除外。演算子の前にスペースを入れ、直後に語を続けてください。</string>
+    <string name="search_syntax_example">例：全彩 人妻 → どちらか；全彩 +人妻 → 両方；全彩 -人妻 → 人妻を除外</string>
+    <string name="search_syntax_ok">了解</string>
+    <string name="detail_id_fmt">作品番号 %1$s</string>
+    <string name="detail_share_cd">リンクをコピー</string>
+    <string name="detail_share_copied">リンクをコピーしました</string>
+    <string name="detail_copy_info_cd">タイトルと作者をコピー</string>
+    <string name="detail_copy_info_done">タイトルと作者をコピーしました</string>
+    <string name="detail_block_remove">解除</string>
+    <string name="detail_blocked_author_row">作者がキーワードに一致</string>
 </resources>

@@ -158,6 +158,10 @@
     <string name="wall_picsum_desc">Orientation-aware: portrait on phones, landscape on tablets/desktop (picsum.photos, no key needed)</string>
     <string name="search_title">Search</string>
     <string name="search_placeholder">Title, author or tag</string>
+    <string name="search_syntax">Search syntax</string>
+    <string name="search_syntax_desc">Space separates terms and unions them; + requires the next term too; - excludes it. Put a space before an operator and none after it.</string>
+    <string name="search_syntax_example">e.g. color wife → either; color +wife → both; color -wife → exclude wife</string>
+    <string name="search_syntax_ok">Got it</string>
     <string name="search_year_any">Year: any</string>
     <string name="search_year_fmt">Year: %1$s</string>
     <string name="search_year_month_fmt">Year: %1$s / %2$s</string>
@@ -218,7 +222,8 @@
     <string name="detail_id_fmt">No. %1$s</string>
     <string name="detail_share_cd">Copy link</string>
     <string name="detail_share_copied">Link copied</string>
-    <string name="detail_share_failed">No site address</string>
+    <string name="detail_copy_info_cd">Copy title and author</string>
+    <string name="detail_copy_info_done">Title and author copied</string>
     <string name="detail_author_fmt">Author: %1$s</string>
     <string name="detail_updated_fmt">Updated: %1$s</string>
     <string name="detail_tags_hint">Tags: tap to search, long-press to block</string>
@@ -480,6 +485,8 @@
     <string name="detail_actors">Actors</string>
     <string name="detail_by_rules">By your block rules</string>
     <string name="detail_blocked_author_suffix">: author blocked</string>
+    <string name="detail_block_remove">Remove</string>
+    <string name="detail_blocked_author_row">Author matched a keyword</string>
     <string name="detail_blocked_tags_fmt">: contains "%1$s"</string>
     <string name="detail_comment_total_fmt">%1$d comments</string>
     <string name="detail_no_comments">None</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -108,6 +109,8 @@ fun SearchScreen(
     var page by remember { mutableStateOf(1) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf(I18n.tr("输入关键词后回车搜索")) }
+    // 搜索语法说明：服务端本来就支持「空格并集 / +交集 / -排除」，缺的是界面上的入口。
+    var showSyntax by remember { mutableStateOf(false) }
     var order by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("site") }
     var year by remember { mutableStateOf("") }
@@ -216,6 +219,9 @@ fun SearchScreen(
             )
             Button(enabled = !busy && query.isNotBlank(), onClick = { runSearch(1) }) {
                 Text(if (busy) tl("搜索中…") else tl("搜索"))
+            }
+            TextButton(onClick = { showSyntax = true }) {
+                Text(tl("搜索语法"), style = MaterialTheme.typography.labelSmall)
             }
 StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Color.Unspecified)
         }
@@ -351,4 +357,20 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             }
         }
     }
+    if (showSyntax) {
+        AlertDialog(
+            onDismissRequest = { showSyntax = false },
+            confirmButton = {
+                TextButton(onClick = { showSyntax = false }) { Text(tl("知道了")) }
+            },
+            title = { Text(tl("搜索语法")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Text(tl("空格分隔多个词取并集；+ 表示必须同时包含；- 表示排除。运算符前要留空格，后面紧跟词，不能有空格。"), style = MaterialTheme.typography.bodySmall)
+                    Text(tl("例：全彩 人妻 → 任一即可；全彩 +人妻 → 同时包含；全彩 -人妻 → 排除人妻"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+        )
+    }
+
 }
