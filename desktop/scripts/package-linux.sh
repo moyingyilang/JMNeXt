@@ -63,9 +63,14 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 tar czf "$OUT/JMNeXt-${V}_linux.arm64.standard.tar.gz" -C "$APP" .
 
 echo "== 4/6 deb =="
-STAGE=$(mktemp -d)/jmnext
+# mktemp 建的目录是 700，dpkg-deb 会拒绝（"control directory has bad permissions"）。
+# 这里显式放宽到 755，别指望调用方的 umask —— 默认 umask 077 的机器上必踩。
+SBASE=$(mktemp -d)
+chmod 755 "$SBASE"
+STAGE="$SBASE/jmnext"
 mkdir -p "$STAGE/DEBIAN" "$STAGE/opt/jmnext" "$STAGE/usr/bin" \
   "$STAGE/usr/share/applications" "$STAGE/usr/share/icons/hicolor/256x256/apps"
+chmod 755 "$STAGE" "$STAGE/DEBIAN"
 cp -a "$APP/." "$STAGE/opt/jmnext/"
 printf '#!/bin/sh\nexec /opt/jmnext/bin/jmnext "$@"\n' > "$STAGE/usr/bin/jmnext"
 chmod 755 "$STAGE/usr/bin/jmnext"
@@ -149,6 +154,15 @@ if [ -f /root/runtime-aarch64 ]; then
 else
   echo "  跳过：缺少 AppImage runtime（/root/runtime-aarch64）"
 fi
+
+# 产物权限归一：umask 077 的机器上会出 600 的包，下载/安装方读到会很困惑。
+for f in "$OUT"/*; do
+  [ -f "$f" ] || continue
+  case "$f" in
+    *.AppImage) chmod 755 "$f" ;;
+    *) chmod 644 "$f" ;;
+  esac
+done
 
 echo
 echo "== 成品 =="
