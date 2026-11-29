@@ -9,6 +9,18 @@
 # 全部打进同一个 NSIS 自解压 exe；启动时读 PROCESSOR_ARCHITECTURE / PROCESSOR_ARCHITEW6432 选一套。
 # 代价是体积约一倍（两套运行时），换来"只有一个文件、不用分辨架构"。
 #
+# 需要的四件外部资源（放到 $ART_DIR，默认 /root/x64-prep，文件名必须如下；缺了才走网络回退）：
+#   skiko-win-x64.jar   https://maven.aliyun.com/repository/public/org/jetbrains/skiko/
+#                       skiko-awt-runtime-windows-x64/0.150.1/skiko-awt-runtime-windows-x64-0.150.1.jar
+#   skiko-win-arm64.jar 同上把 windows-x64 换成 windows-arm64
+#   jre-win-x64.zip     https://mirrors.tuna.tsinghua.edu.cn/Adoptium/17/jre/x64/windows/
+#                       OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip
+#   jre-win-arm64.zip   https://mirrors.tuna.tsinghua.edu.cn/Adoptium/21/jre/aarch64/windows/
+#                       OpenJDK21U-jre_aarch64_windows_hotspot_21.0.12.1_1.zip
+#   （x64 用 17、arm64 用 21 是因为 Adoptium 没有 17 的 windows-aarch64 JRE；
+#     两套运行时只需能跑同一份 jar，版本不同无影响）
+# 本机注意：环境里没有 curl，回退下载走 python3，且 AppImage/NSIS 相关工具需 apt 装（nsis、p7zip-full、file）。
+#
 # 用法：在容器内、desktop/ 目录下运行 scripts/package-windows-universal-exe.sh [输出目录]
 set -euo pipefail
 OUT_DIR="${1:-dist-win-universal}"
