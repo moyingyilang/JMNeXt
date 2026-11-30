@@ -1287,3 +1287,15 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 **最小路径**：把 `ThreeArcLoading.kt` 拿进 `app/src/main/kotlin/com/jmnext/ui/components/`，给 `LoadingBox`/`LoadingHint` 加「加载动画」设置项，桌面端先不动（没有 GIF 那一套）。
 
 **当前证据边界**：只有动效原型和预览；仓库里 `grep ThreeArc` 无任何引用，`LoadingBox`/`LoadingHint` 仍是原实现。
+
+### 13. 可选应用图标——2026-11-30 补记
+
+| # | 项 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| 13 | 可选应用图标（桌面 launcher icon 换肤） | 待做 | 用户说"很久很久之前的版本就提到过，一直没实现"。素材其实早就有了：`docs/branding/` 下四套配色（橙/青 × 深/浅底）的 SVG + 各尺寸 PNG，还有自适应前景层与单色层，但**只有静态资源，没有切换入口** |
+
+**现状核实（2026-11-30）**：`AndroidManifest.xml` 里没有 `activity-alias`，代码与资源里 `grep 应用图标 / launcher icon / activity-alias` 均无，设置页没有对应项。所以这不是"做了没接线"，是从零开始。
+
+**Android 落点**：给每套配色加一个 `activity-alias`（各自指向 `MainActivity`、各自 `android:icon`），设置里用 `PackageManager.setComponentEnabledSetting()` 只启用选中的那个；切换后部分启动器需要一两次刷新才换图，这点要在设置页文案里说清，别让用户以为没生效。
+
+**桌面端**：exe/AppImage 的图标是构建期烘进产物的，运行期换不了；能做的是"换图标重打包"或干脆不做，别承诺运行期可换。
