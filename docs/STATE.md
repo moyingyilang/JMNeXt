@@ -1268,3 +1268,22 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 | 8 | 打包的输入哈希闸门 | 应用 jar 未变也会重跑打包 | 各平台脚本都能加，工程内部优化 |
 
 **第 1 项**：改动很小（一个参数 + 两处传值），但需要真机看错误态，别只凭编译通过就说成了。
+
+### 9–12. 加载动画可选（三段弧）——2026-11-30 补记
+
+原先只记在会话（「QQ漫画加载动画与新预览页」）的内存里，仓库与 issue 都没有，重启即丢。2026-11-30 补进本表。
+
+| # | 项 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| 9 | 漫画加载指示器改为可选 | 待做 | 设置里三档：**GIF / 三段弧 / 关闭**；默认保持现状（GIF）。要带 GIF 与三段弧的对比预览 |
+| 10 | 三段弧动效定稿（圆点版） | 原型完成 | 起止都是三粒圆点、每步 120°、首尾看不出跳格；用户评价「很灵动」 |
+| 11 | 落位决定 | 待做 | 放 Android `ui/components`，或抽成两端共用（注意 shared 目前无 Compose 依赖，抽共用要加依赖，代价不小） |
+| 12 | 接入 | 待做 | `LoadingBox` / `LoadingHint` 加可选入口 + 设置项 + 持久化（沿用现有 prefs） |
+
+**原型物料**（未进仓库，副本在 `/root/projects/jmc/.work/loading-arc/`，原始在 `/sdcard/Download/DSH-Go/`）：
+- `ThreeArcLoading.kt`：包名 `com.jmnext.ui.components`，Compose `Canvas` 实现，5.5 KB
+- `three-arc-preview.gif` / `three-arc-preview.html`：预览与对比页
+
+**最小路径**：把 `ThreeArcLoading.kt` 拿进 `app/src/main/kotlin/com/jmnext/ui/components/`，给 `LoadingBox`/`LoadingHint` 加「加载动画」设置项，桌面端先不动（没有 GIF 那一套）。
+
+**当前证据边界**：只有动效原型和预览；仓库里 `grep ThreeArc` 无任何引用，`LoadingBox`/`LoadingHint` 仍是原实现。
