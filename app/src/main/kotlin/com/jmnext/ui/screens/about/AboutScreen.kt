@@ -46,6 +46,10 @@ import androidx.compose.ui.unit.dp
 import com.jmnext.BuildConfig
 import com.jmnext.LiteFeatures
 import com.jmnext.data.UpdateCheck
+import com.jmnext.data.UpdateSources
+import com.jmnext.data.prefs.AppPrefs
+import com.jmnext.data.prefs.SharedPrefsKeyValueStore
+import com.jmnext.ui.components.ExpandableOptionRow
 import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.GlassSurface
@@ -93,6 +97,10 @@ fun AboutScreen(
     var updatable by remember { mutableStateOf<String?>(null) }
     // 最新版的更新说明（新版才取得到），用于“这次更新了什么”
     var notes by remember { mutableStateOf("") }
+    // 2.3.3：检查更新可换源（国内直连 GitHub 常常不通）
+    val prefs = remember(ctx) { AppPrefs(SharedPrefsKeyValueStore(ctx, "jm_prefs")) }
+    var sourceId by remember { mutableStateOf(prefs.updateSource) }
+    var testing by remember { mutableStateOf(false) }
 
     val variant = buildString {
         append(if (LiteFeatures.ENABLED) "lite" else "full")
@@ -187,11 +195,14 @@ fun AboutScreen(
                         result = null
                         updatable = null
                         scope.launch {
-                            val latest = runCatching { com.jmnext.data.UpdateFetcher.latest(repo.okHttp) }.getOrNull()
+                            val latest = runCatching {
+                                com.jmnext.data.UpdateFetcher.latest(repo.okHttp, sourceId)
+                            }.getOrNull()
+                            val tried = com.jmnext.data.UpdateFetcher.lastTried
                             val tag = latest?.tag
                             checking = false
                             result = when {
-                                tag == null -> ctx.getString(R.string.about_check_failed)
+                                tag == null -> ctx.getString(R.string.about_check_failed_src, tried)
                                 UpdateCheck.isNewer(tag, BuildConfig.VERSION_NAME) ->
                                     ctx.getString(R.string.about_check_new, tag).also {
                                         updatable = tag
@@ -203,6 +214,48 @@ fun AboutScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (checking) stringResource(R.string.about_checking) else stringResource(R.string.about_check_update)) }
+
+                ExpandableOptionRow(
+                    title = stringResource(R.string.about_update_source),
+                    options = UpdateSources.builtin.map { it.id to it.label },
+                    selected = sourceId,
+                    onSelect = {
+                        sourceId = it
+                        prefs.updateSource = it
+                    },
+                    summary = stringResource(R.string.about_update_source_desc),
+                    modifier = Modifier.padding(top = Spacing.sm),
+                )
+                TextButton(
+                    enabled = !testing,
+                    onClick = {
+                        testing = true
+                        result = null
+                        scope.launch {
+                            val url = UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId).first()
+                            val started = System.currentTimeMillis()
+                            val ok = runCatching {
+                                val req = Request.Builder().url(url)
+                                    .header("Accept", "application/vnd.github+json").build()
+                                repo.okHttp.newCall(req).execute().use { it.isSuccessful }
+                            }.getOrDefault(false)
+                            val ms = System.currentTimeMillis() - started
+                            testing = false
+                            result = ctx.getString(
+                                if (ok) R.string.about_update_source_ok else R.string.about_update_source_bad,
+                                ms.toString(),
+                            )
+                        }
+                    },
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (testing) R.string.about_update_source_testing else R.string.about_update_source_test,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.accent,
+                    )
+                }
 
                 result?.let {
                     Text(
@@ -219,7 +272,9 @@ fun AboutScreen(
                     val isLite = BuildConfig.APPLICATION_ID.endsWith(".lite")
                     val asset = UpdateCheck.androidAssetName(tag, lite = isLite)
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        TextButton(onClick = { uri.openUri(UpdateCheck.assetUrl(tag, asset)) }) {
+                        TextButton(onClick = {
+                            uri.openUri(UpdateSources.proxied(UpdateCheck.assetUrl(tag, asset), sourceId))
+                        }) {
                             Text(ctx.getString(R.string.about_download_pkg, asset))
                         }
                         Text(

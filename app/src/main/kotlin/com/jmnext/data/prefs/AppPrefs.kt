@@ -184,6 +184,16 @@ class AppPrefs(private val sp: KeyValueStore) {
         get() = ComicRenderMode.fromName(sp.getString(KEY_COMIC_RENDER, null))
         set(value) = sp.putString(KEY_COMIC_RENDER, value.name)
 
+    /**
+     * 检查更新用的源（2.3.3）。
+     *
+     * 取值是 [com.jmnext.data.UpdateSources] 里的 id：`auto` / `official` / 各镜像。
+     * 存字符串而不是枚举索引，是为了以后加源、删源都不用迁移。
+     */
+    var updateSource: String
+        get() = sp.getString(KEY_UPDATE_SOURCE, null) ?: com.jmnext.data.UpdateSources.AUTO
+        set(value) = sp.putString(KEY_UPDATE_SOURCE, value)
+
     private companion object {
         val historySerializer = ListSerializer(String.serializer())
 
@@ -203,6 +213,7 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_READER_MODE = "reader_mode"
         const val KEY_COMIC_RENDER = "comic_render_mode"
         const val KEY_SEARCH_HISTORY = "search_history"
+        const val KEY_UPDATE_SOURCE = "update_source"
         const val SEARCH_HISTORY_LIMIT = 20
     }
 }

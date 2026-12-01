@@ -24,16 +24,23 @@ object UpdateFetcher {
      * GitHub API 的镜像前缀。顺序 = 优先级：
      * 先官方，再几个常用公共代理（它们在不可达时会快速失败，不会拖太久）。
      */
-    private val API_CANDIDATES = listOf(
-        "https://api.github.com/repos/${UpdateCheck.REPO}/releases/latest",
-        "https://gh-proxy.com/https://api.github.com/repos/${UpdateCheck.REPO}/releases/latest",
-        "https://ghproxy.net/https://api.github.com/repos/${UpdateCheck.REPO}/releases/latest",
-        "https://mirror.ghproxy.com/https://api.github.com/repos/${UpdateCheck.REPO}/releases/latest",
-        "https://ghfast.top/https://api.github.com/repos/${UpdateCheck.REPO}/releases/latest",
-    )
+    /**
+     * 上一次检查实际试了几个源。0 表示还没试过。
+     *
+     * 给失败提示用：此前全部失败时只显示「检查失败」，用户不知道是网络问题还是根本没请求出去。
+     */
+    @Volatile
+    var lastTried: Int = 0
+        private set
 
-    suspend fun latest(client: OkHttpClient): Latest? = withContext(Dispatchers.IO) {
-        for (url in API_CANDIDATES) {
+    suspend fun latest(
+        client: OkHttpClient,
+        sourceId: String = UpdateSources.AUTO,
+    ): Latest? = withContext(Dispatchers.IO) {
+        val candidates = UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId)
+        lastTried = 0
+        for (url in candidates) {
+            lastTried += 1
             val got = runCatching {
                 val req = Request.Builder()
                     .url(url)

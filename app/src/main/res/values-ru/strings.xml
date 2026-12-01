@@ -554,4 +554,11 @@
     <string name="detail_copy_info_done">Название и автор скопированы</string>
     <string name="detail_block_remove">Убрать</string>
     <string name="detail_blocked_author_row">Автор совпал с ключевым словом</string>
+    <string name="about_check_failed_src">Не удалось получить сведения об обновлении (проверено источников: %1$d, все недоступны)</string>
+    <string name="about_update_source">Источник обновлений</string>
+    <string name="about_update_source_desc">В Китае GitHub часто недоступен; «Авто» перебирает источники по порядку и переключается на зеркала</string>
+    <string name="about_update_source_test">Проверить источник</string>
+    <string name="about_update_source_testing">Проверка…</string>
+    <string name="about_update_source_ok">Доступен · %1$s мс</string>
+    <string name="about_update_source_bad">Недоступен (источник сейчас не отвечает)</string>
 </resources>

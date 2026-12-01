@@ -641,4 +641,11 @@
 
     <string name="detail_download_started_with_title">已开始下载：%1$s</string>
     <string name="detail_download_started_with_size">已开始下载：%1$s（%2$s）</string>
+    <string name="about_check_failed_src">没取到更新信息（已试过 %1$d 个源，都不通）</string>
+    <string name="about_update_source">更新源</string>
+    <string name="about_update_source_desc">国内直连 GitHub 常常不通；「自动」会依次尝试，失败再换别的镜像</string>
+    <string name="about_update_source_test">测试此源</string>
+    <string name="about_update_source_testing">测试中…</string>
+    <string name="about_update_source_ok">可用 · %1$s ms</string>
+    <string name="about_update_source_bad">不可用（这个源现在连不上）</string>
 </resources>

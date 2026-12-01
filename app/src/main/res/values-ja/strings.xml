@@ -554,4 +554,11 @@
     <string name="detail_copy_info_done">タイトルと作者をコピーしました</string>
     <string name="detail_block_remove">解除</string>
     <string name="detail_blocked_author_row">作者がキーワードに一致</string>
+    <string name="about_check_failed_src">更新情報を取得できませんでした（%1$d 個のソースを試しましたが全て失敗）</string>
+    <string name="about_update_source">更新ソース</string>
+    <string name="about_update_source_desc">中国では GitHub に直接つながらないことが多いです。「自動」は順番に試し、失敗するとミラーに切り替えます</string>
+    <string name="about_update_source_test">このソースをテスト</string>
+    <string name="about_update_source_testing">テスト中…</string>
+    <string name="about_update_source_ok">利用可能 · %1$s ms</string>
+    <string name="about_update_source_bad">利用不可（現在このソースに接続できません）</string>
 </resources>

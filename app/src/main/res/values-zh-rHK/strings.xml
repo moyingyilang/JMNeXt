@@ -596,4 +596,11 @@
     <string name="detail_copy_info_done">標題與作者已複製</string>
     <string name="detail_block_remove">移除</string>
     <string name="detail_blocked_author_row">作者命中關鍵詞</string>
+    <string name="about_check_failed_src">攞唔到更新資料（試過 %1$d 個來源，都唔通）</string>
+    <string name="about_update_source">更新來源</string>
+    <string name="about_update_source_desc">內地直連 GitHub 經常唔通；「自動」會逐個試，失敗就換其他鏡像</string>
+    <string name="about_update_source_test">測試呢個來源</string>
+    <string name="about_update_source_testing">測試緊…</string>
+    <string name="about_update_source_ok">用得 · %1$s ms</string>
+    <string name="about_update_source_bad">用唔到（呢個來源而家連唔上）</string>
 </resources>

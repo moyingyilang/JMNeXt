@@ -144,6 +144,7 @@ fun HomeScreen(
                     onOpenSection = onOpenSection,
                     onLoadMore = { vm.loadMore() },
                     onRetryLoadMore = { vm.retryLoadMore() },
+                    onRetryRefresh = { vm.refresh() },
                 )
                 DailyQuickFab(
                     repo = repo,
@@ -172,6 +173,7 @@ private fun HomeContent(
     onOpenSection: (PromoteSection) -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
+    onRetryRefresh: () -> Unit,
 ) {
     val c = JmTheme.colors
 
@@ -296,7 +298,7 @@ private fun HomeContent(
         }
 
         if (state.promoteError != null && state.sections.isEmpty()) {
-            item { ErrorBox(message = state.promoteError, onRetry = null) }
+            item { ErrorBox(message = state.promoteError, onRetry = onRetryRefresh) }
         }
 
         // 还有未展开的分区时给一个入口，避免默认就堆出几十行
@@ -331,7 +333,7 @@ private fun HomeContent(
         item(key = "latest-head") { SectionTitle(stringResource(R.string.home_latest)) }
 
         if (state.latestError != null && state.latest.isEmpty()) {
-            item { ErrorBox(message = state.latestError) }
+            item { ErrorBox(message = state.latestError, onRetry = onRetryRefresh) }
         }
 
         // 最新上架也要过屏蔽：与上面的分区同一套（标签异步取回，命中即滤掉）。
