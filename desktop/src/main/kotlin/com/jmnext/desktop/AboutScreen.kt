@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.jmnext.data.JmRepository
 import com.jmnext.data.UpdateCheck
+import com.jmnext.data.UpdateSources
+import com.jmnext.desktop.i18n.LocalStrings
 import com.jmnext.data.UpdateCheck.fetchLatestTag
 import kotlinx.coroutines.launch
 
@@ -47,6 +49,12 @@ fun AboutScreen(repository: JmRepository) {
     val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
     var checking by remember { mutableStateOf(false) }
+    // 2.3.3：检查更新可换源，选择落在本地偏好里（jm_appearance.updateSource）
+    val updatePrefs = remember { PreferencesKeyValueStore("jm_appearance") }
+    var sourceId by remember { mutableStateOf(updatePrefs.getString("updateSource", null) ?: UpdateSources.AUTO) }
+    var testing by remember { mutableStateOf(false) }
+    // t()/tf() 都是 @Composable，scope.launch 里用不了；这里先取一份字符串表，协程里直接查
+    val stringTable = LocalStrings.current
     var result by remember { mutableStateOf<String?>(null) }
     var updatable by remember { mutableStateOf<String?>(null) }
         val strings = com.jmnext.desktop.i18n.LocalStrings.current
@@ -65,6 +73,44 @@ fun AboutScreen(repository: JmRepository) {
             Text(
                 t("dest_about_update_note"),
             )
+                    Column(Modifier.padding(top = 8.dp)) {
+                        ExpandableOptionRow(
+                            title = t("about_update_source"),
+                            options = UpdateSources.builtin.map { it.id to it.label },
+                            selected = sourceId,
+                            onSelect = {
+                                sourceId = it
+                                updatePrefs.putString("updateSource", it)
+                            },
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                enabled = !testing,
+                                onClick = {
+                                    testing = true
+                                    result = null
+                                    scope.launch {
+                                        val url = UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId).first()
+                                        val started = System.currentTimeMillis()
+                                        val ok = runCatching {
+                                            repository.okHttp.newCall(
+                                                okhttp3.Request.Builder().url(url)
+                                                    .header("Accept", "application/vnd.github+json").build(),
+                                            ).execute().use { it.isSuccessful }
+                                        }.getOrDefault(false)
+                                        val ms = System.currentTimeMillis() - started
+                                        testing = false
+                                        result = if (ok) {
+                                            String.format(stringTable["about_update_source_ok"] ?: "", ms.toString())
+                                        } else {
+                                            stringTable["about_update_source_bad"] ?: ""
+                                        }
+                                    }
+                                },
+                            ) { Text(if (testing) t("about_update_source_testing") else t("about_update_source_test")) }
+                        }
+                    }
+
             Row(
                 modifier = Modifier.padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -76,10 +122,11 @@ fun AboutScreen(repository: JmRepository) {
                         result = null
                         updatable = null
                         scope.launch {
-                            val tag = runCatching { fetchLatestTag(repository.okHttp) }.getOrNull()
+                            val tag = runCatching { fetchLatestTag(repository.okHttp, sourceId) }.getOrNull()
+                            val tried = UpdateCheck.lastTried
                             checking = false
                             result = when {
-                                tag == null -> strings["about_check_failed"] ?: ""
+                                tag == null -> String.format(stringTable["about_check_failed_src"] ?: "", tried.toString())
                                 UpdateCheck.isNewer(tag, DESKTOP_VERSION) -> String.format(strings.getValue("about_check_new"), tag).also { updatable = tag }
                                 else -> String.format(strings.getValue("about_check_latest"), tag)
                             }
@@ -98,7 +145,7 @@ fun AboutScreen(repository: JmRepository) {
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         names.forEachIndexed { i, asset ->
-                            TextButton(onClick = { uri.openUri(UpdateCheck.assetUrl(tag, asset)) }) {
+                            TextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.assetUrl(tag, asset), sourceId)) }) {
                                 Text(if (i == 0) tf("dest_about_download_recommended", asset) else tf("dest_about_download_alt", asset))
                             }
                         }
@@ -107,7 +154,7 @@ fun AboutScreen(repository: JmRepository) {
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TextButton(onClick = { uri.openUri(UpdateCheck.releaseUrl(tag)) }) { Text(t("dest_about_open_release")) }
+                        TextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.releaseUrl(tag), sourceId)) }) { Text(t("dest_about_open_release")) }
                     }
                 }
             }

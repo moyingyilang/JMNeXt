@@ -215,3 +215,10 @@ dest_detail_link_copied	链接已复制	連結已複製	連結已複製	Link cop
 dest_detail_unblock_tag	移除屏蔽	移除屏蔽	移除屏蔽	Remove block	ブロック解除	Снять блокировку	차단 해제
 dest_detail_unblocked_tag	已取消屏蔽：%1$s	已取消屏蔽：%1$s	已取消屏蔽：%1$s	Unblocked: %1$s	ブロックを解除しました：%1$s	Блокировка снята: %1$s	차단을 해제했습니다: %1$s
 dest_detail_block_store_missing	屏蔽存储未初始化，无法取消屏蔽	屏蔽儲存未初始化，無法取消屏蔽	屏蔽儲存未初始化，無法取消屏蔽	Block store is not ready; cannot unblock	ブロック保存が未初期化のため解除できません	Хранилище блокировок не готово	차단 저장소가 초기화되지 않았습니다
+about_check_failed_src	没取到更新信息（已试过 %1$s 个源，都不通）	沒取到更新資訊（已試過 %1$s 個來源，都不通）	攞唔到更新資料（試過 %1$s 個來源，都唔通）	Couldn't fetch update info (tried %1$s source(s), none reachable)	更新情報を取得できませんでした（%1$s 個のソースを試しましたが全て失敗）	Не удалось получить сведения об обновлении (проверено источников: %1$s, все недоступны)	업데이트 정보를 가져오지 못했습니다(%1$s개 소스 시도, 모두 실패)
+about_update_source	更新源	更新來源	更新來源	Update source	更新ソース	Источник обновлений	업데이트 소스
+about_update_source_desc	国内直连 GitHub 常常不通；「自动」会依次尝试，失败再换镜像	中國大陸直連 GitHub 常常不通；「自動」會依序嘗試，失敗再換鏡像	內地直連 GitHub 經常唔通；「自動」會逐個試，失敗就換鏡像	GitHub is often unreachable in China; "Auto" tries sources in order and falls back on mirrors	中国では GitHub に直接つながらないことが多いです。「自動」は順番に試し、失敗するとミラーに切り替えます	В Китае GitHub часто недоступен; «Авто» перебирает источники по порядку и переключается на зеркала	중국에서는 GitHub 직접 연결이 자주 막힙니다. "자동"은 순서대로 시도하고 실패하면 미러로 전환합니다
+about_update_source_test	测试此源	測試此來源	測試呢個來源	Test this source	このソースをテスト	Проверить источник	이 소스 테스트
+about_update_source_testing	测试中…	測試中…	測試緊…	Testing…	テスト中…	Проверка…	테스트 중…
+about_update_source_ok	可用 · %1$s ms	可用 · %1$s ms	用得 · %1$s ms	Reachable · %1$s ms	利用可能 · %1$s ms	Доступен · %1$s мс	사용 가능 · %1$s ms
+about_update_source_bad	不可用（这个源现在连不上）	不可用（這個來源目前連不上）	用唔到（呢個來源而家連唔上）	Unreachable (this source is down right now)	利用不可（現在このソースに接続できません）	Недоступен (источник сейчас не отвечает)	사용 불가(현재 이 소스에 연결할 수 없음)

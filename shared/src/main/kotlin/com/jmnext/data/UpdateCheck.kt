@@ -74,8 +74,18 @@ object UpdateCheck {
      * 第一个成功的胜出；全部失败返回 null（调用方按“没取到”处理，不打扰用户）。
      * 更新是低频操作，走镜像完全够用。
      */
-    suspend fun fetchLatestTag(client: OkHttpClient): String? = withContext(Dispatchers.IO) {
-        for (url in LATEST_RELEASE_APIS) {
+    suspend fun fetchLatestTag(
+        client: OkHttpClient,
+        sourceId: String = UpdateSources.AUTO,
+    ): String? = withContext(Dispatchers.IO) {
+        val candidates = if (sourceId == UpdateSources.AUTO) {
+            LATEST_RELEASE_APIS
+        } else {
+            UpdateSources.apiCandidates(REPO, sourceId)
+        }
+        lastTried = 0
+        for (url in candidates) {
+            lastTried += 1
             val tag = runCatching {
                 val request = Request.Builder()
                     .url(url)
@@ -141,11 +151,14 @@ object UpdateCheck {
     const val LATEST_RELEASE_API = "https://api.github.com/repos/$REPO/releases/latest"
 
     /** 拉取 release 的候选地址：官方 + 常用公共镜像（顺序即优先级）。 */
-    val LATEST_RELEASE_APIS = listOf(
-        LATEST_RELEASE_API,
-        "https://gh-proxy.com/https://api.github.com/repos/$REPO/releases/latest",
-        "https://ghproxy.net/https://api.github.com/repos/$REPO/releases/latest",
-        "https://mirror.ghproxy.com/https://api.github.com/repos/$REPO/releases/latest",
-        "https://ghfast.top/https://api.github.com/repos/$REPO/releases/latest",
-    )
+    val LATEST_RELEASE_APIS: List<String> = UpdateSources.apiCandidates(REPO, UpdateSources.AUTO)
+
+    /**
+     * 最近一次 [fetchLatestTag] 实际试了几个源（2.3.3）。
+     *
+     * 失败时给调用方拼"已试过 N 个源"用 —— 只报一句"检查失败"，用户分不清是网络问题还是没发请求。
+     */
+    @Volatile
+    var lastTried: Int = 0
+        private set
 }
