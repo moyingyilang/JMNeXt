@@ -565,7 +565,7 @@
     <string name="render_note_fmt">%1$s. Only affects comic pages, not the UI colors; on e-ink devices "E-ink" is clearer.</string>
     <string name="detail_download_started_with_title">Download started: %1$s</string>
     <string name="detail_download_started_with_size">Download started: %1$s (%2$s)</string>
-    <string name="about_check_failed_src">Couldn't fetch update info (tried %1$d source(s), none reachable)</string>
+    <string name="about_check_failed_src">Couldn\'t fetch update info (tried %1$d source(s), none reachable)</string>
     <string name="about_update_source">Update source</string>
     <string name="about_update_source_desc">GitHub is often unreachable in China; \"Auto\" tries sources in order and falls back on mirrors</string>
     <string name="about_update_source_test">Test this source</string>

@@ -19,7 +19,7 @@ val keystoreProps = Properties().apply {
 }
 
 /** äº§åçæ¬ï¼SemVer ä¸æ®µå¼ï¼Android ä¸æ¡é¢ç«¯å±ç¨ãåçååä¸ç¨æ·ç¡®è®¤ã */
-val PRODUCT_VERSION = "2.3.2"
+val PRODUCT_VERSION = "2.3.3"
 
 private val PRODUCT_VERSION_PARTS = PRODUCT_VERSION.split(".").map { it.toInt() }
 val PRODUCT_VERSION_MAJOR = PRODUCT_VERSION_PARTS[0]
