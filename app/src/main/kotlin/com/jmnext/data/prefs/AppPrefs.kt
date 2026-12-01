@@ -200,7 +200,7 @@ class AppPrefs(private val sp: KeyValueStore) {
     var loadingAnim: com.jmnext.ui.components.LoadingAnim
         get() = runCatching {
             com.jmnext.ui.components.LoadingAnim.valueOf(sp.getString(KEY_LOADING_ANIM, null) ?: "")
-        }.getOrDefault(com.jmnext.ui.components.LoadingAnim.Default)
+        }.getOrDefault(com.jmnext.ui.components.LoadingAnim.Classic)
         set(value) = sp.putString(KEY_LOADING_ANIM, value.name)
 
     var updateSource: String

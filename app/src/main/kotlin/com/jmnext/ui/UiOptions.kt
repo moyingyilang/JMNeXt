@@ -39,7 +39,7 @@ data class UiOptions(
     /**
      * 加载指示器样式（2.3.3）。默认保持现状的圆环，升级不改观感。
      */
-    val loadingAnim: LoadingAnim = LoadingAnim.Default,
+    val loadingAnim: LoadingAnim = LoadingAnim.Classic,
 )
 
 /** 当前生效的可选开关。拿不到时用全默认值 —— 这些开关不该让界面崩掉。 */

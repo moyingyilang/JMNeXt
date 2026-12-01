@@ -614,4 +614,5 @@
     <string name="app_icon_cd">深底 · 青</string>
     <string name="app_icon_cl">淺底 · 青</string>
     <string name="appearance_app_icon_desc">換完圖示，啟動器可能要等幾秒或重開桌面先會刷新；見到兩個入口就重開一次應用</string>
+    <string name="appearance_loading_anim_classic">經典（GIF）</string>
 </resources>

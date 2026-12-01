@@ -38,6 +38,7 @@ fun LoadingBox(modifier: Modifier = Modifier) {
     val anim = LocalUiOptions.current.loadingAnim
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (anim) {
+            LoadingAnim.Classic -> GifLoading()
             LoadingAnim.Default -> CircularProgressIndicator(
                 color = JmTheme.colors.accent,
                 strokeWidth = 2.5.dp,

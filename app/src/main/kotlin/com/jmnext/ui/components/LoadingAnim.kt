@@ -11,10 +11,14 @@ import com.jmnext.R
  * 那个圆环 —— 所以第一档落实成「圆环（默认现状）」，而不是凭想象加一个不存在的 GIF。
  * 以后真要放 GIF，在 [LoadingBox] 里加一支即可，枚举与设置项不用改。
  *
- * 默认值必须等于「升级不改变任何人的界面」，因此取 [Default]。
+ * 默认值取 [Classic]：那是官方 App 的加载动效，也是用户要求"加载图标叫经典"的那一档。
+ * 想要原来的圆环可以切到 [Default]。
  */
 enum class LoadingAnim(@param:StringRes val labelRes: Int) {
-    /** 现在的样子：转圈的圆环。 */
+    /** 经典（GIF）：官方 App 那个加载动效，2.3.3 起的默认值。 */
+    Classic(R.string.appearance_loading_anim_classic),
+
+    /** 转圈的圆环（2.3.3 之前本应用的样子）。 */
     Default(R.string.appearance_loading_anim_default),
 
     /** 三段弧（[ThreeArcLoading]）：起止都是三粒圆点，看不出跳格。 */

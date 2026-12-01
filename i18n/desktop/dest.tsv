@@ -223,3 +223,4 @@ about_update_source_testing	测试中…	測試中…	測試緊…	Testing…	�
 about_update_source_ok	可用 · %1$s ms	可用 · %1$s ms	用得 · %1$s ms	Reachable · %1$s ms	利用可能 · %1$s ms	Доступен · %1$s мс	사용 가능 · %1$s ms
 about_update_source_bad	不可用（这个源现在连不上）	不可用（這個來源目前連不上）	用唔到（呢個來源而家連唔上）	Unreachable (this source is down right now)	利用不可（現在このソースに接続できません）	Недоступен (источник сейчас не отвечает)	사용 불가(현재 이 소스에 연결할 수 없음)
 dest_loading_anim	加载动画	載入動畫	載入動畫	Loading animation	読み込みアニメーション	Анимация загрузки	로딩 애니메이션
+dest_loading_anim_classic	经典（GIF）	經典（GIF）	經典（GIF）	Classic (GIF)	クラシック（GIF）	Классика (GIF)	클래식(GIF)

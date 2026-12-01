@@ -36,6 +36,7 @@ fun LoadingHint(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         when (Appearance.loadingAnim) {
+            LoadingAnim.Classic -> GifLoading(modifier = Modifier.size(16.dp))
             LoadingAnim.Spinner -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             LoadingAnim.ThreeArc -> ThreeArcLoading(
                 color = MaterialTheme.colorScheme.primary,

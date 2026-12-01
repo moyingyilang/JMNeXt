@@ -98,7 +98,7 @@ object Appearance {
     /** 加载指示器样式（2.3.3，与 Android 端同一组选项）。 */
     private var _loadingAnim by mutableStateOf(
         LoadingAnim.entries.firstOrNull { it.name == prefs.getString("loadingAnim", null) }
-            ?: LoadingAnim.Spinner,
+            ?: LoadingAnim.Classic,
     )
 
     var loadingAnim: LoadingAnim

@@ -572,4 +572,5 @@
     <string name="app_icon_cd">Тёмный · бирюзовый</string>
     <string name="app_icon_cl">Светлый · бирюзовый</string>
     <string name="appearance_app_icon_desc">После смены лаунчеру может понадобиться несколько секунд (или перезапуск), чтобы обновить значок; если появились два значка, откройте приложение заново</string>
+    <string name="appearance_loading_anim_classic">Классика (GIF)</string>
 </resources>

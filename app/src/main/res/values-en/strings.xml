@@ -583,4 +583,5 @@
     <string name="app_icon_cd">Dark · cyan</string>
     <string name="app_icon_cl">Light · cyan</string>
     <string name="appearance_app_icon_desc">After switching, the launcher may take a few seconds (or a launcher restart) to refresh; if two entries appear, reopen the app</string>
+    <string name="appearance_loading_anim_classic">Classic (GIF)</string>
 </resources>

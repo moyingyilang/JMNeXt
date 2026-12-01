@@ -357,6 +357,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "dest_detail_unblocked_tag" to "已取消屏蔽：%1\$s",
         "dest_detail_block_store_missing" to "屏蔽存储未初始化，无法取消屏蔽",
         "dest_loading_anim" to "加载动画",
+        "dest_loading_anim_classic" to "经典（GIF）",
     ),
     "zh-rTW" to mapOf(
         "about_back" to "返回",
@@ -718,6 +719,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "about_update_source_ok" to "可用 · %1\$s ms",
         "about_update_source_bad" to "不可用（這個來源目前連不上）",
         "dest_loading_anim" to "載入動畫",
+        "dest_loading_anim_classic" to "經典（GIF）",
     ),
     "zh-rHK" to mapOf(
         "about_back" to "返回",
@@ -1079,6 +1081,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "about_update_source_ok" to "用得 · %1\$s ms",
         "about_update_source_bad" to "用唔到（呢個來源而家連唔上）",
         "dest_loading_anim" to "載入動畫",
+        "dest_loading_anim_classic" to "經典（GIF）",
     ),
     "en" to mapOf(
         "about_back" to "Back",
@@ -1433,6 +1436,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "dest_detail_unblocked_tag" to "Unblocked: %1\$s",
         "dest_detail_block_store_missing" to "Block store is not ready; cannot unblock",
         "dest_loading_anim" to "Loading animation",
+        "dest_loading_anim_classic" to "Classic (GIF)",
     ),
     "ja" to mapOf(
         "about_back" to "戻る",
@@ -1787,6 +1791,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "dest_detail_unblocked_tag" to "ブロックを解除しました：%1\$s",
         "dest_detail_block_store_missing" to "ブロック保存が未初期化のため解除できません",
         "dest_loading_anim" to "読み込みアニメーション",
+        "dest_loading_anim_classic" to "クラシック（GIF）",
     ),
     "ru" to mapOf(
         "about_back" to "Назад",
@@ -2141,6 +2146,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "dest_detail_unblocked_tag" to "Блокировка снята: %1\$s",
         "dest_detail_block_store_missing" to "Хранилище блокировок не готово",
         "dest_loading_anim" to "Анимация загрузки",
+        "dest_loading_anim_classic" to "Классика (GIF)",
     ),
     "ko" to mapOf(
         "about_back" to "뒤로",
@@ -2495,6 +2501,7 @@ internal val STRINGS: Map<String, Map<String, String>> = mapOf(
         "dest_detail_unblocked_tag" to "차단을 해제했습니다: %1\$s",
         "dest_detail_block_store_missing" to "차단 저장소가 초기화되지 않았습니다",
         "dest_loading_anim" to "로딩 애니메이션",
+        "dest_loading_anim_classic" to "클래식(GIF)",
     ),
 )
 
@@ -2799,6 +2806,7 @@ internal val BY_ZH: Map<String, Map<String, String>> = mapOf(
         "链接已复制" to "連結已複製",
         "屏蔽存储未初始化，无法取消屏蔽" to "屏蔽儲存未初始化，無法取消屏蔽",
         "加载动画" to "載入動畫",
+        "经典（GIF）" to "經典（GIF）",
     ),
     "zh-rHK" to mapOf(
         "没取到更新信息（网络不通，或 GitHub 暂时不可用）" to "沒取到更新信息（網絡不通，或 GitHub 暫時不可用）",
@@ -3090,6 +3098,7 @@ internal val BY_ZH: Map<String, Map<String, String>> = mapOf(
         "链接已复制" to "連結已複製",
         "屏蔽存储未初始化，无法取消屏蔽" to "屏蔽儲存未初始化，無法取消屏蔽",
         "加载动画" to "載入動畫",
+        "经典（GIF）" to "經典（GIF）",
     ),
     "en" to mapOf(
         "返回" to "Back",
@@ -3441,6 +3450,7 @@ internal val BY_ZH: Map<String, Map<String, String>> = mapOf(
         "已取消屏蔽：%1\$s" to "Unblocked: %1\$s",
         "屏蔽存储未初始化，无法取消屏蔽" to "Block store is not ready; cannot unblock",
         "加载动画" to "Loading animation",
+        "经典（GIF）" to "Classic (GIF)",
     ),
     "ja" to mapOf(
         "返回" to "戻る",
@@ -3781,6 +3791,7 @@ internal val BY_ZH: Map<String, Map<String, String>> = mapOf(
         "已取消屏蔽：%1\$s" to "ブロックを解除しました：%1\$s",
         "屏蔽存储未初始化，无法取消屏蔽" to "ブロック保存が未初期化のため解除できません",
         "加载动画" to "読み込みアニメーション",
+        "经典（GIF）" to "クラシック（GIF）",
     ),
     "ru" to mapOf(
         "返回" to "Назад",
@@ -4132,6 +4143,7 @@ internal val BY_ZH: Map<String, Map<String, String>> = mapOf(
         "已取消屏蔽：%1\$s" to "Блокировка снята: %1\$s",
         "屏蔽存储未初始化，无法取消屏蔽" to "Хранилище блокировок не готово",
         "加载动画" to "Анимация загрузки",
+        "经典（GIF）" to "Классика (GIF)",
     ),
     "ko" to mapOf(
         "返回" to "뒤로",
@@ -4483,6 +4495,7 @@ internal val BY_ZH: Map<String, Map<String, String>> = mapOf(
         "已取消屏蔽：%1\$s" to "차단을 해제했습니다: %1\$s",
         "屏蔽存储未初始化，无法取消屏蔽" to "차단 저장소가 초기화되지 않았습니다",
         "加载动画" to "로딩 애니메이션",
+        "经典（GIF）" to "클래식(GIF)",
     ),
 )
 

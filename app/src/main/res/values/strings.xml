@@ -659,4 +659,5 @@
     <string name="app_icon_cd">深底 · 青</string>
     <string name="app_icon_cl">浅底 · 青</string>
     <string name="appearance_app_icon_desc">换完图标，启动器可能要等几秒或重启桌面才刷新；图标里出现两个入口时重进一次应用即可</string>
+    <string name="appearance_loading_anim_classic">经典（GIF）</string>
 </resources>
