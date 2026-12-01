@@ -648,4 +648,15 @@
     <string name="about_update_source_testing">测试中…</string>
     <string name="about_update_source_ok">可用 · %1$s ms</string>
     <string name="about_update_source_bad">不可用（这个源现在连不上）</string>
+    <string name="appearance_loading_anim">加载动画</string>
+    <string name="appearance_loading_anim_default">圆环</string>
+    <string name="appearance_loading_anim_three_arc">三段弧</string>
+    <string name="appearance_loading_anim_off">关闭</string>
+    <string name="appearance_loading_anim_desc">「关闭」只是不画转圈，内容照常加载</string>
+    <string name="appearance_app_icon">桌面图标</string>
+    <string name="app_icon_od">深底 · 橙</string>
+    <string name="app_icon_ol">浅底 · 橙</string>
+    <string name="app_icon_cd">深底 · 青</string>
+    <string name="app_icon_cl">浅底 · 青</string>
+    <string name="appearance_app_icon_desc">换完图标，启动器可能要等几秒或重启桌面才刷新；图标里出现两个入口时重进一次应用即可</string>
 </resources>

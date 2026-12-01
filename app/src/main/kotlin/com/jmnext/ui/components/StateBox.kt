@@ -24,16 +24,28 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.LocalUiOptions
 
-/** 加载中。用主题强调色，避免 Material 默认紫在博客配色里显得突兀。 */
+/**
+ * 加载中。用主题强调色，避免 Material 默认紫在博客配色里显得突兀。
+ *
+ * 2.3.3 起样式可选（[LoadingAnim]）：圆环（默认）/ 三段弧 / 关闭。
+ * 取值走 [LocalUiOptions]，所以设置页一改，所有页面的加载态同时跟着变，
+ * 不用在每个调用点各传一次。
+ */
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
+    val anim = LocalUiOptions.current.loadingAnim
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(
-            color = JmTheme.colors.accent,
-            strokeWidth = 2.5.dp,
-            modifier = Modifier.size(36.dp),
-        )
+        when (anim) {
+            LoadingAnim.Default -> CircularProgressIndicator(
+                color = JmTheme.colors.accent,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier.size(36.dp),
+            )
+            LoadingAnim.ThreeArc -> ThreeArcLoading(color = JmTheme.colors.accent)
+            LoadingAnim.Off -> Unit
+        }
     }
 }
 

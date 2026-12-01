@@ -128,6 +128,13 @@ class JmApp : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onCreate() {
+        // 2.3.3：确保桌面入口与用户选择一致（升级后别名状态可能还是旧值）
+        runCatching {
+            val prefs = com.jmnext.data.prefs.AppPrefs(
+                com.jmnext.data.prefs.SharedPrefsKeyValueStore(this, "jm_prefs"),
+            )
+            com.jmnext.data.AppIcons.apply(this, prefs.appIcon)
+        }
         // 追踪包：把崩溃写到 filesDir/logs，便于用户导出（正式包不启用，不额外写盘）
         if (BuildConfig.DEBUG_LOG) {
             com.jmnext.data.CrashLogger.install(this)

@@ -18,6 +18,8 @@ import com.jmnext.JmApp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.Button
+import com.jmnext.data.AppIcon
+import com.jmnext.data.AppIcons
 import com.jmnext.data.prefs.AppPrefs
 import com.jmnext.data.prefs.ComicRenderMode
 import com.jmnext.data.SerialNotify
@@ -562,6 +564,39 @@ private fun AppearanceCard(
                         }
                     }
                 },
+            )
+        }
+
+        // ---- 2.3.3 加载动画可选 ----
+        // 放在可选项前面：它只影响"转圈那一下"的观感，不改变布局，用户很容易判断要不要开。
+        // lite 下 UiOptions 被 JmTheme 强制回默认值（见 Theme.kt），摆出来只会是死开关。
+        if (!LiteFeatures.ENABLED) ExpandableOptionRow(
+            title = stringResource(R.string.appearance_loading_anim),
+            options = com.jmnext.ui.components.LoadingAnim.entries.map { it to stringResource(it.labelRes) },
+            selected = uiOptions.loadingAnim,
+            onSelect = { onUiOptionsChange(uiOptions.copy(loadingAnim = it)) },
+            summary = stringResource(R.string.appearance_loading_anim_desc),
+        )
+
+        // ---- 2.3.3 桌面图标可选 ----
+        // 图标靠 activity-alias 切换（见 AppIcons），选中后启动器可能不立刻刷新，
+        // 所以说明文案里必须写清"等一会儿/重启桌面"，否则用户以为没生效。
+        if (!LiteFeatures.ENABLED) {
+            val iconCtx = LocalContext.current
+            val iconPrefs = remember(iconCtx) {
+                AppPrefs(SharedPrefsKeyValueStore(iconCtx, "jm_prefs"))
+            }
+            var appIcon by remember { mutableStateOf(AppIcons.byId(iconPrefs.appIcon)) }
+            ExpandableOptionRow(
+                title = stringResource(R.string.appearance_app_icon),
+                options = AppIcon.entries.map { it to stringResource(it.labelRes) },
+                selected = appIcon,
+                onSelect = {
+                    appIcon = it
+                    iconPrefs.appIcon = it.id
+                    AppIcons.apply(iconCtx, it.id)
+                },
+                summary = stringResource(R.string.appearance_app_icon_desc),
             )
         }
 

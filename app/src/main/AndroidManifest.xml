@@ -18,16 +18,67 @@
         android:theme="@style/Theme.JMNeXt"
         android:enableOnBackInvokedCallback="true">
 
+        <!-- 2.3.3：桌面图标可选。
+             启动入口从 MainActivity 挪到四个 activity-alias 上，各自带一个图标；
+             运行时由 AppIcons.apply() 只启用其中一个（PackageManager.setComponentEnabledSetting）。
+             MainActivity 本身不再有 LAUNCHER intent-filter —— 否则启动器里会出现两个图标。 -->
         <activity
             android:name="com.jmnext.MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity-alias
+            android:name="com.jmnext.MainActivityOD"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_od"
+            android:label="@string/app_name"
+            android:targetActivity="com.jmnext.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.jmnext.MainActivityOL"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ol"
+            android:label="@string/app_name"
+            android:targetActivity="com.jmnext.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.jmnext.MainActivityCD"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cd"
+            android:label="@string/app_name"
+            android:targetActivity="com.jmnext.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.jmnext.MainActivityCL"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cl"
+            android:label="@string/app_name"
+            android:targetActivity="com.jmnext.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
             <receiver
             android:name="com.jmnext.data.SerialNotifyReceiver"
             android:exported="false" />

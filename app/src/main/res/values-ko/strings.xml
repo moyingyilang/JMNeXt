@@ -561,4 +561,15 @@
     <string name="about_update_source_testing">테스트 중…</string>
     <string name="about_update_source_ok">사용 가능 · %1$s ms</string>
     <string name="about_update_source_bad">사용 불가(현재 이 소스에 연결할 수 없음)</string>
+    <string name="appearance_loading_anim">로딩 애니메이션</string>
+    <string name="appearance_loading_anim_default">스피너</string>
+    <string name="appearance_loading_anim_three_arc">세 개의 호</string>
+    <string name="appearance_loading_anim_off">끔</string>
+    <string name="appearance_loading_anim_desc">\"끔\"은 스피너만 숨기고 콘텐츠는 그대로 불러옵니다</string>
+    <string name="appearance_app_icon">홈 화면 아이콘</string>
+    <string name="app_icon_od">어두운 · 주황</string>
+    <string name="app_icon_ol">밝은 · 주황</string>
+    <string name="app_icon_cd">어두운 · 청록</string>
+    <string name="app_icon_cl">밝은 · 청록</string>
+    <string name="appearance_app_icon_desc">전환 후 런처가 반영하기까지 몇 초(또는 런처 재시작) 걸릴 수 있습니다. 아이콘이 두 개 보이면 앱을 다시 열어 주세요</string>
 </resources>

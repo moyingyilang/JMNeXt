@@ -572,4 +572,15 @@
     <string name="about_update_source_testing">Testing…</string>
     <string name="about_update_source_ok">Reachable · %1$s ms</string>
     <string name="about_update_source_bad">Unreachable (this source is down right now)</string>
+    <string name="appearance_loading_anim">Loading animation</string>
+    <string name="appearance_loading_anim_default">Spinner</string>
+    <string name="appearance_loading_anim_three_arc">Three arcs</string>
+    <string name="appearance_loading_anim_off">Off</string>
+    <string name="appearance_loading_anim_desc">\"Off\" just hides the spinner; content still loads</string>
+    <string name="appearance_app_icon">Home screen icon</string>
+    <string name="app_icon_od">Dark · orange</string>
+    <string name="app_icon_ol">Light · orange</string>
+    <string name="app_icon_cd">Dark · cyan</string>
+    <string name="app_icon_cl">Light · cyan</string>
+    <string name="appearance_app_icon_desc">After switching, the launcher may take a few seconds (or a launcher restart) to refresh; if two entries appear, reopen the app</string>
 </resources>

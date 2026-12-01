@@ -603,4 +603,15 @@
     <string name="about_update_source_testing">測試緊…</string>
     <string name="about_update_source_ok">用得 · %1$s ms</string>
     <string name="about_update_source_bad">用唔到（呢個來源而家連唔上）</string>
+    <string name="appearance_loading_anim">載入動畫</string>
+    <string name="appearance_loading_anim_default">圓環</string>
+    <string name="appearance_loading_anim_three_arc">三段弧</string>
+    <string name="appearance_loading_anim_off">熄咗</string>
+    <string name="appearance_loading_anim_desc">「熄咗」只係唔畫轉圈，內容照樣載入</string>
+    <string name="appearance_app_icon">桌面圖示</string>
+    <string name="app_icon_od">深底 · 橙</string>
+    <string name="app_icon_ol">淺底 · 橙</string>
+    <string name="app_icon_cd">深底 · 青</string>
+    <string name="app_icon_cl">淺底 · 青</string>
+    <string name="appearance_app_icon_desc">換完圖示，啟動器可能要等幾秒或重開桌面先會刷新；見到兩個入口就重開一次應用</string>
 </resources>

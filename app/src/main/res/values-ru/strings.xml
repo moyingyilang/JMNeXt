@@ -561,4 +561,15 @@
     <string name="about_update_source_testing">Проверка…</string>
     <string name="about_update_source_ok">Доступен · %1$s мс</string>
     <string name="about_update_source_bad">Недоступен (источник сейчас не отвечает)</string>
+    <string name="appearance_loading_anim">Анимация загрузки</string>
+    <string name="appearance_loading_anim_default">Спиннер</string>
+    <string name="appearance_loading_anim_three_arc">Три дуги</string>
+    <string name="appearance_loading_anim_off">Выкл.</string>
+    <string name="appearance_loading_anim_desc">«Выкл.» просто скрывает спиннер — контент загружается как обычно</string>
+    <string name="appearance_app_icon">Значок на главном экране</string>
+    <string name="app_icon_od">Тёмный · оранжевый</string>
+    <string name="app_icon_ol">Светлый · оранжевый</string>
+    <string name="app_icon_cd">Тёмный · бирюзовый</string>
+    <string name="app_icon_cl">Светлый · бирюзовый</string>
+    <string name="appearance_app_icon_desc">После смены лаунчеру может понадобиться несколько секунд (или перезапуск), чтобы обновить значок; если появились два значка, откройте приложение заново</string>
 </resources>

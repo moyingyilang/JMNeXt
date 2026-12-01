@@ -561,4 +561,15 @@
     <string name="about_update_source_testing">テスト中…</string>
     <string name="about_update_source_ok">利用可能 · %1$s ms</string>
     <string name="about_update_source_bad">利用不可（現在このソースに接続できません）</string>
+    <string name="appearance_loading_anim">読み込みアニメーション</string>
+    <string name="appearance_loading_anim_default">スピナー</string>
+    <string name="appearance_loading_anim_three_arc">三本の弧</string>
+    <string name="appearance_loading_anim_off">オフ</string>
+    <string name="appearance_loading_anim_desc">「オフ」はスピナーを描かないだけで、読み込み自体は続きます</string>
+    <string name="appearance_app_icon">ホーム画面のアイコン</string>
+    <string name="app_icon_od">ダーク・オレンジ</string>
+    <string name="app_icon_ol">ライト・オレンジ</string>
+    <string name="app_icon_cd">ダーク・シアン</string>
+    <string name="app_icon_cl">ライト・シアン</string>
+    <string name="appearance_app_icon_desc">切り替え後、ランチャーが反映するまで数秒かかる（またはランチャーの再起動が必要）ことがあります。アイコンが二つ出たらアプリを開き直してください</string>
 </resources>
