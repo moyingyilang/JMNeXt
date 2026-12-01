@@ -42,6 +42,8 @@ import com.jmnext.data.remote.dto.PagedList
 import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.components.CardSizes
 import com.jmnext.ui.components.ComicCard
+import com.jmnext.ui.components.RequestTagBlock
+import com.jmnext.ui.components.rememberHiddenComicIds
 import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.components.LoadMoreFooter
@@ -241,6 +243,8 @@ fun MoreListScreen(
         factory = viewModelFactory { initializer { MoreListViewModel(repo, sectionId) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
+    // 标签屏蔽（2.3.3）：连载更新表与普通分区都过滤
+    val hiddenIds = rememberHiddenComicIds()
     val c = JmTheme.colors
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -291,7 +295,8 @@ fun MoreListScreen(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                items(state.items, key = { it.id }) { comic ->
+                items(state.items.filterNot { it.id in hiddenIds }, key = { it.id }) { comic ->
+                    RequestTagBlock(comic.id)
                     val cover = repo.coverUrl(comic)
                     ComicCard(
                         item = comic,

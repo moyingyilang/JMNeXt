@@ -46,6 +46,8 @@ import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.components.LoadMoreFooter
 import com.jmnext.ui.components.LoadingBox
+import com.jmnext.ui.components.RequestTagBlock
+import com.jmnext.ui.components.rememberHiddenComicIds
 import com.jmnext.ui.components.MessageState
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
@@ -219,6 +221,8 @@ fun WeekScreen(
         factory = viewModelFactory { initializer { WeekViewModel(repo) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
+    // 标签屏蔽（2.3.3）：周刊列表与别处同一套规则
+    val hiddenIds = rememberHiddenComicIds()
     val c = JmTheme.colors
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -279,7 +283,8 @@ fun WeekScreen(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                items(state.items, key = { it.id }) { comic ->
+                items(state.items.filterNot { it.id in hiddenIds }, key = { it.id }) { comic ->
+                    RequestTagBlock(comic.id)
                     val cover = repo.coverUrl(comic)
                     ComicCard(
                         item = comic,
