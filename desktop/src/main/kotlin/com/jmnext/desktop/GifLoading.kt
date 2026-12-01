@@ -35,7 +35,8 @@ private val framesCache = mutableMapOf<String, List<GifFrame>?>()
 
 private fun loadGif(resource: String): List<GifFrame>? = framesCache.getOrPut(resource) {
     runCatching {
-        val bytes = GifLoading::class.java.getResourceAsStream("/$resource")?.use { it.readBytes() }
+        // 用匿名类的 classloader 取资源：源码里没有"资源宿主"对象，这个写法最省事
+        val bytes = object {}.javaClass.getResourceAsStream("/$resource")?.use { it.readBytes() }
             ?: return@runCatching null
         val stream = javax.imageio.ImageIO.createImageInputStream(bytes.inputStream())
         val reader: ImageReader = ImageIO.getImageReadersByFormatName("gif").next()
