@@ -1265,7 +1265,11 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 
 **待办清单状态**：第 1、9–14 项已在 2.3.3 落地；第 2 项核实为早已实现；第 3 项剩创作者/收藏两处，按上面理由**不做**。
 
-**产物**：18 个（4 APK + 4 Linux aarch64 + 4 Linux x86_64 + 4 Windows + universal exe + SHA256SUMS）。
+**产物**：18 个附件（17 个包 + `SHA256SUMS.txt`），已逐个核对远端大小与本地一致：
+- Android 4：full/lite 的 release 与 tracer（release 4.1M / lite 4.0M，tracer 28M）
+- Linux aarch64 4、Linux x86_64 4（deb/rpm 均验过 `jmnext 2.3.3`、架构 arm64/amd64）
+- Windows 5：x64/arm64 的 zip+exe、以及 universal exe（165M）
+- 四个 APK 均 `apksigner verify` 通过
 
 ## 2.4.0 方向：插件化（2026-12-01 记，未构思）
 
