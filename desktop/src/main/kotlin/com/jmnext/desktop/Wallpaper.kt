@@ -95,6 +95,16 @@ object Appearance {
             if (value == null) prefs.remove("wallpaperPath") else prefs.putString("wallpaperPath", value)
         }
 
+    /** 加载指示器样式（2.3.3，与 Android 端同一组选项）。 */
+    private var _loadingAnim by mutableStateOf(
+        LoadingAnim.entries.firstOrNull { it.name == prefs.getString("loadingAnim", null) }
+            ?: LoadingAnim.Spinner,
+    )
+
+    var loadingAnim: LoadingAnim
+        get() = _loadingAnim
+        set(value) { _loadingAnim = value; prefs.putString("loadingAnim", value.name) }
+
     /** 用户是否显式选过深浅色。没选过时跟随系统（由 BlogTheme 判断）。 */
     var userChoseDark: Boolean = prefs.getString("userChoseDark", null) == "true"
 

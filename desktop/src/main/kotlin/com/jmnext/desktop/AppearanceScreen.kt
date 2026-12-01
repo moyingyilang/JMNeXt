@@ -93,6 +93,13 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             ExpandableOptionRow(
+                title = tl("加载动画"),
+                options = LoadingAnim.entries.map { it to tl(it.label) },
+                selected = Appearance.loadingAnim,
+                onSelect = { Appearance.loadingAnim = it; refresh++ },
+            )
+
+            ExpandableOptionRow(
                 title = tl("界面风格"),
                 options = GlassStyle.entries.map { it to tl(it.label) },
                 selected = Appearance.style,

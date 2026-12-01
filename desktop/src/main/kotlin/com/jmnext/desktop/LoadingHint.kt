@@ -35,7 +35,14 @@ fun LoadingHint(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        when (Appearance.loadingAnim) {
+            LoadingAnim.Spinner -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            LoadingAnim.ThreeArc -> ThreeArcLoading(
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+            LoadingAnim.Off -> Unit
+        }
         Text(text, style = style)
     }
 }
