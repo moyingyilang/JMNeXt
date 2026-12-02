@@ -1281,6 +1281,16 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 - 改动点：`app/build.gradle.kts`、`desktop/Version.kt`、`desktop/build.gradle.kts`、
   `desktop/scripts/package-*.sh`（正则全部改成四段）、`UpdateCheck.parts()`（切掉 `+` 之后）
 
+## nightly 通道（2026-12-02 定）
+
+- 单仓双轨：长期分支 `nightly`，试验代码只推它；发正式版时 cherry-pick 回 `main`，不整分支 merge
+- **只出 full**，不出 lite / tracer
+- 包名：正式 `com.jmnext`（lite 为 `com.jmnext.lite`）；nightly 为 `com.jmnext.nightly`
+  （tracer 变体自带 `.tracer` 后缀，和 nightly 是两件不同的事）
+- 版本线 `0.<构建号>`，与正式线 `2.x` 互不比较
+- 入口：README 徽章导向同仓 Actions artifact（部分实验性功能以 pre-release 形式发布）
+- 护栏：构建期断言包名/版本线/通道；试验开关默认关；签名与正式版隔离
+
 ## 2.4.0 方向：插件化（2026-12-01 记，未构思）
 
 用户定了 2.4.0 的方向是**插件化更新**，但方案还没构思。**别提前替他想架构** ——
