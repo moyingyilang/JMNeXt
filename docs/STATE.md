@@ -1271,6 +1271,16 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 - Windows 5：x64/arm64 的 zip+exe、以及 universal exe（165M）
 - 四个 APK 均 `apksigner verify` 通过
 
+## 版本号：四段（2026-12-02 定）
+
+`主.次.修订.修复`，例如 `2.3.3.1`。
+
+- 第四段是**同一主.次.修订 下的重新出包次数**：2.3.3 已分发，所以修复版从 `2.3.3.1` 起
+- `versionCode = 主*1000000 + 次*10000 + 修订*100 + 修复`（2.3.3.1 → 2030301）；每段 0..99
+- 构建元数据（`+sha.xxxxxxx`）只进「关于」页显示，不进文件名、不参与比较
+- 改动点：`app/build.gradle.kts`、`desktop/Version.kt`、`desktop/build.gradle.kts`、
+  `desktop/scripts/package-*.sh`（正则全部改成四段）、`UpdateCheck.parts()`（切掉 `+` 之后）
+
 ## 2.4.0 方向：插件化（2026-12-01 记，未构思）
 
 用户定了 2.4.0 的方向是**插件化更新**，但方案还没构思。**别提前替他想架构** ——
