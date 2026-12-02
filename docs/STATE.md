@@ -1281,6 +1281,16 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 - 改动点：`app/build.gradle.kts`、`desktop/Version.kt`、`desktop/build.gradle.kts`、
   `desktop/scripts/package-*.sh`（正则全部改成四段）、`UpdateCheck.parts()`（切掉 `+` 之后）
 
+## 2.3.3.0 发布记录（2026-12-02）
+
+2.3.3 发出去后发现三处问题，撤回成草稿并重发为 **2.3.3.0**（四段版本的第一版；同一主.次.修订 下再改就是 `.1`、`.2`）。
+
+**修掉的**：应用图标改用 `docs/branding` 四套原素材（此前是自绘复刻，浅底白底白字→看起来图标没了）；加载动画与图标选项行的头行一直显示说明文案（应显示当前选项）；检查更新拼错的附件直链（`Android-full-*.apk` → `JMNeXt-*_android...apk`）。
+
+**产物精简为三件**（按用户要求）：Android full tracer、Linux aarch64 便携包、Windows 通用单体 exe。
+
+**历史 release 标题统一**：2.x → `JMNeXt <版本>`，1.x（改名前）→ `JMComic_Next <版本>`；旧标题里的一句话描述挪进正文首行。资产名不做回溯改名（会让历史下载链接全部失效）。
+
 ## nightly 通道（2026-12-02 定）
 
 - 单仓双轨：长期分支 `nightly`，试验代码只推它；发正式版时 cherry-pick 回 `main`，不整分支 merge
