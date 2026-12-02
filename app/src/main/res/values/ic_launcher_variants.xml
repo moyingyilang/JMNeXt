@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.3.3：可选图标的背景色，取自 docs/branding/svg/icon-*.svg 的底色 -->
+<resources>
+    <color name="ic_launcher_bg_dark">#0D1422</color>
+    <color name="ic_launcher_bg_light">#EEF2F9</color>
+</resources>

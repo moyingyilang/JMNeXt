@@ -19,12 +19,19 @@ val keystoreProps = Properties().apply {
 }
 
 /** äº§åçæ¬ï¼SemVer ä¸æ®µå¼ï¼Android ä¸æ¡é¢ç«¯å±ç¨ãåçååä¸ç¨æ·ç¡®è®¤ã */
-val PRODUCT_VERSION = "2.3.3"
+/**
+ * 2.3.3 起改成四段：主.次.修订.修复。
+ *
+ * 第四段每次「同一个主.次.修订 下重新出包」都要 +1（这次 2.3.3 已经分发过，
+ * 所以修复版从 2.3.3.1 开始）。上限 99，再往上要进位到修订号 —— 见下面的 versionCode 注释。
+ */
+val PRODUCT_VERSION = "2.3.3.1"
 
 private val PRODUCT_VERSION_PARTS = PRODUCT_VERSION.split(".").map { it.toInt() }
 val PRODUCT_VERSION_MAJOR = PRODUCT_VERSION_PARTS[0]
 val PRODUCT_VERSION_MINOR = PRODUCT_VERSION_PARTS[1]
 val PRODUCT_VERSION_PATCH = PRODUCT_VERSION_PARTS[2]
+val PRODUCT_VERSION_FIX = PRODUCT_VERSION_PARTS.getOrNull(3) ?: 0
 
 android {
     namespace = "com.jmnext"
@@ -55,9 +62,14 @@ android {
         //               预测性返回按 SDK 分治（Android 15+ 交给系统）、许可改为 AGPL-3.0-only
         // 1.5.1       = 列表标签屏蔽：列表接口不下发标签，改为后台逐条读详情取标签，命中即从列表隐藏
         // 1.5.2       = 搜索页提示"有结果被标签屏蔽挡住"并给「允许一次」放行；修提示条被列表锚定顶出可视区的坑
-        // 版本号从一处推导：versionCode = MAJOR*10000 + MINOR*100 + PATCH，
+        // 版本号从一处推导（2.3.3 起四段）：versionCode = MAJOR*1000000 + MINOR*10000 + PATCH*100 + FIX，
+        // 2.3.3 → 2030300，2.3.3.1 → 2030301。旧公式在 2.3.3 上是 20303，新值一律更大，升级方向不变。
+        // 每一段的可用范围：MINOR/PATCH/FIX 0..99。再往上必须进位，不能再塞。
         // 规则见 docs/release-process.md。手工递增容易漏，也不可复算。
-        versionCode = PRODUCT_VERSION_MAJOR * 10000 + PRODUCT_VERSION_MINOR * 100 + PRODUCT_VERSION_PATCH
+        versionCode = PRODUCT_VERSION_MAJOR * 1_000_000 +
+            PRODUCT_VERSION_MINOR * 10_000 +
+            PRODUCT_VERSION_PATCH * 100 +
+            PRODUCT_VERSION_FIX
         versionName = PRODUCT_VERSION
     }
 

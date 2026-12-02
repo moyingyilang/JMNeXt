@@ -24,7 +24,7 @@
 # 用法：在容器内、desktop/ 目录下运行 scripts/package-windows-universal-exe.sh [输出目录]
 set -euo pipefail
 OUT_DIR="${1:-dist-win-universal}"
-VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
+VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
 . "$(dirname "$0")/lib-gate.sh"
 GATE_EXPECT="$OUT_DIR/Windows-universal-$VERSION.exe"
 if ! gate_begin win-universal-exe "$OUT_DIR" src/main/kotlin ../shared/src/main/kotlin build.gradle.kts ../gradle/libs.versions.toml; then exit 0; fi

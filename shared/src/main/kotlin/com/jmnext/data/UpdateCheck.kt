@@ -28,7 +28,9 @@ object UpdateCheck {
      * 例：`v1.8.0` → `[1, 8, 0]`；`1.8.0.lite` → `[1, 8, 0]`；`1.8.0.litedebug` → `[1, 8, 0]`。
      */
     fun parts(raw: String?): List<Int>? {
-        val cleaned = raw?.trim()?.removePrefix("v")?.removePrefix("V") ?: return null
+        // 2.3.3 起版本号可能带构建元数据（2.3.3.1+sha.abc1234）：按 SemVer，+ 之后不参与比较
+        val cleaned = raw?.trim()?.removePrefix("v")?.removePrefix("V")
+            ?.substringBefore('+') ?: return null
         if (cleaned.isEmpty()) return null
         val numbers = cleaned.split('.', '-', '+')
             .takeWhile { it.isNotEmpty() && it.all(Char::isDigit) }
@@ -123,7 +125,10 @@ object UpdateCheck {
      * 用户按"arm64 版"去找，自然找不到。
      */
     fun androidAssetName(version: String?, lite: Boolean): String =
-        "Android-" + (if (lite) "lite" else "full") + "-" + cleanVersion(version) + ".apk"
+        // 2.3.x 起的实际命名：JMNeXt-<v>_android.universal.<变体>.release.apk。
+        // 旧写法 "Android-full-<v>.apk" 在 2.3.0 之后就不存在了，检查更新给的直链会 404。
+        "JMNeXt-" + cleanVersion(version) + "_android.universal." +
+            (if (lite) "lite" else "full") + ".release.apk"
 
     /**
      * 桌面端按系统与架构给出候选附件名，**第一个是最推荐的**（统一包，内含两套运行时，不用分辨架构）。
@@ -135,9 +140,13 @@ object UpdateCheck {
         val isArm = a.contains("arm") || a.contains("aarch64")
         val isWin = o.contains("win")
         return if (isWin) {
+            // 统一包（两套运行时）排第一：用户不用分辨架构
             listOf("Windows-universal-$v.exe", "Windows-" + (if (isArm) "arm64" else "x64") + "-$v.zip")
+        } else if (isArm) {
+            // Linux aarch64 的实际命名带 _linux.arm64.standard 后缀
+            listOf("JMNeXt-${v}_linux.arm64.standard.tar.gz")
         } else {
-            listOf("Linux-universal-$v.tar.gz", "Linux-" + (if (isArm) "aarch64" else "x86_64") + "-$v.tar.gz")
+            listOf("Linux-x86_64-$v.tar.gz")
         }
     }
 

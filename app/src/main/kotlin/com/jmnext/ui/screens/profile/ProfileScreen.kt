@@ -575,7 +575,14 @@ private fun AppearanceCard(
             options = com.jmnext.ui.components.LoadingAnim.entries.map { it to stringResource(it.labelRes) },
             selected = uiOptions.loadingAnim,
             onSelect = { onUiOptionsChange(uiOptions.copy(loadingAnim = it)) },
-            summary = stringResource(R.string.appearance_loading_anim_desc),
+            // 不传 summary：组件默认显示"当前选项"（例如「经典（GIF）」）。
+            // 之前这里传了说明文案，头行永远显示「关闭」开头的那句，看起来像选项被写死。
+        )
+        Text(
+            text = stringResource(R.string.appearance_loading_anim_desc),
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(bottom = Spacing.xs),
         )
 
         // ---- 2.3.3 桌面图标可选 ----
@@ -596,7 +603,13 @@ private fun AppearanceCard(
                     iconPrefs.appIcon = it.id
                     AppIcons.apply(iconCtx, it.id)
                 },
-                summary = stringResource(R.string.appearance_app_icon_desc),
+                // 同样不传 summary：长说明把标题挤得很窄，且看不到当前选的是哪套
+            )
+            Text(
+                text = stringResource(R.string.appearance_app_icon_desc),
+                style = MaterialTheme.typography.labelSmall,
+                color = c.textTertiary,
+                modifier = Modifier.padding(bottom = Spacing.xs),
             )
         }
 

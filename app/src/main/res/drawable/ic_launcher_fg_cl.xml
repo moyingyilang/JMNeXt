@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.3.3：自适应图标前景，取自 docs/branding/svg/adaptive-foreground-*.svg。
+     结构一一对应：JM 字母（#FF0C1626）+ 加号（#FF0891B2），统一缩放 0.92 居中。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.92"
+        android:scaleY="0.92">
+        <path
+            android:pathData="M47.75,38 V65.75 A9,9 0 0 1 29.75,65.75 V58"
+            android:strokeColor="#FF0C1626"
+            android:strokeWidth="9.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M60,74.5 V38 L65,52 Q68.5,58 72,52 L75,38 V74.5"
+            android:strokeColor="#FF0C1626"
+            android:strokeWidth="9.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M68,30 H82"
+            android:strokeColor="#FF0891B2"
+            android:strokeWidth="9.5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M75,23 V38"
+            android:strokeColor="#FF0891B2"
+            android:strokeWidth="9.5"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
