@@ -88,6 +88,15 @@ JMNeXt-<版本>_<平台>.<架构>[.<类型>].<扩展名>
 - 同一版本要重打，用第四段 +1，**不覆盖已发布的包**（覆盖会改变校验值，用户无法比对）
 - 草案（draft）不对外可见，可放心反复构建
 
+### 4.1 产物矩阵：正式版与 nightly 不同
+
+| 通道 | 产物 |
+| --- | --- |
+| 正式版 | **全矩阵**：Android 4 个（full/lite × release/tracer）、Linux aarch64 4 个 + Linux x86_64 4 个、Windows 5 个（x64/arm64 的 zip+exe、universal exe） |
+| nightly | **只出 3 个**：Android full tracer APK、Linux aarch64 便携包 tar.gz、Windows universal exe |
+
+早期有一次把「三件」当成了正式版的矩阵，导致 2.3.3.0 只发了三件——正式版必须全矩阵，三件是 nightly 的规格。
+
 ### 5. 正文
 
 固定结构，顺序不变：

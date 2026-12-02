@@ -1287,14 +1287,14 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 
 **修掉的**：应用图标改用 `docs/branding` 四套原素材（此前是自绘复刻，浅底白底白字→看起来图标没了）；加载动画与图标选项行的头行一直显示说明文案（应显示当前选项）；检查更新拼错的附件直链（`Android-full-*.apk` → `JMNeXt-*_android...apk`）。
 
-**产物精简为三件**（按用户要求）：Android full tracer、Linux aarch64 便携包、Windows 通用单体 exe。
+**产物**：正式版按全矩阵出包（Android 4 + Linux 8 + Windows 5）；「三件」是 **nightly** 的规格，不是正式版。
 
 **历史 release 标题统一**：2.x → `JMNeXt <版本>`，1.x（改名前）→ `JMComic_Next <版本>`；旧标题里的一句话描述挪进正文首行。资产名不做回溯改名（会让历史下载链接全部失效）。
 
 ## nightly 通道（2026-12-02 定）
 
 - 单仓双轨：长期分支 `nightly`，试验代码只推它；发正式版时 cherry-pick 回 `main`，不整分支 merge
-- **只出 full**，不出 lite / tracer
+- **只出三件**：Android full tracer APK、Linux aarch64 便携包 tar.gz、Windows universal exe（不出 lite / 其余平台包）
 - 包名：正式 `com.jmnext`（lite 为 `com.jmnext.lite`）；nightly 为 `com.jmnext.nightly`
   （tracer 变体自带 `.tracer` 后缀，和 nightly 是两件不同的事）
 - 版本线 `0.<构建号>`，与正式线 `2.x` 互不比较
