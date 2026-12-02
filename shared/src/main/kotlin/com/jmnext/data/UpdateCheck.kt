@@ -141,12 +141,15 @@ object UpdateCheck {
         val isWin = o.contains("win")
         return if (isWin) {
             // 统一包（两套运行时）排第一：用户不用分辨架构
-            listOf("Windows-universal-$v.exe", "Windows-" + (if (isArm) "arm64" else "x64") + "-$v.zip")
+            listOf(
+                "JMNeXt-${v}_windows.universal.exe",
+                "JMNeXt-${v}_windows." + (if (isArm) "arm64" else "x64") + ".zip",
+            )
         } else if (isArm) {
             // Linux aarch64 的实际命名带 _linux.arm64.standard 后缀
             listOf("JMNeXt-${v}_linux.arm64.standard.tar.gz")
         } else {
-            listOf("Linux-x86_64-$v.tar.gz")
+            listOf("JMNeXt-${v}_linux.x86_64.standard.tar.gz")
         }
     }
 

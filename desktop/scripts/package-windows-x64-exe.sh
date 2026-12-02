@@ -13,7 +13,7 @@ set -euo pipefail
 OUT_DIR="${1:-dist-win64}"
 VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
 . "$(dirname "$0")/lib-gate.sh"
-GATE_EXPECT="$OUT_DIR/Windows-x64-$VERSION.exe"
+GATE_EXPECT="$OUT_DIR/JMNeXt-${VERSION}_windows.x64.exe"
 if ! gate_begin win-x64-exe "$OUT_DIR" src/main/kotlin ../shared/src/main/kotlin build.gradle.kts ../gradle/libs.versions.toml; then exit 0; fi
 W=$(mktemp -d); trap 'rm -rf "$W" "${CHK:-}"' EXIT
 STAGE="$W/stage"; mkdir -p "$STAGE"
@@ -78,8 +78,8 @@ SectionEnd
 NSI
 ( cd "$W" && makensis -V2 "app.nsi" >/dev/null )
 mkdir -p "$OUT_DIR"
-cp "$W/$OUT_EXE" "$OUT_DIR/Windows-x64-$VERSION.exe"
-EXE="$OUT_DIR/Windows-x64-$VERSION.exe"
+cp "$W/$OUT_EXE" "$OUT_DIR/JMNeXt-${VERSION}_windows.x64.exe"
+EXE="$OUT_DIR/JMNeXt-${VERSION}_windows.x64.exe"
 
 echo "== 验收 =="
 printf "  %s  %s 字节\n" "$(basename "$EXE")" "$(stat -c %s "$EXE")"

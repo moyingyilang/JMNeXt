@@ -17,7 +17,7 @@ V=${VERSION:-$(grep -oE '[0-9]+.[0-9]+.[0-9]+.[0-9]+' src/main/kotlin/com/jmnext
 [ -n "$V" ] || { echo '拿不到版本号（Version.kt）'; exit 1; }
 OUT=${1:-dist-x64}
 . "$(dirname "$0")/lib-gate.sh"
-GATE_EXPECT="$OUT/Linux-x86_64-$V.tar.gz $OUT/Linux-x86_64-$V.deb $OUT/Linux-x86_64-$V.rpm $OUT/Linux-x86_64-$V.AppImage"
+GATE_EXPECT="$OUT/JMNeXt-${V}_linux.x86_64.standard.tar.gz $OUT/JMNeXt-${V}_linux.x86_64.standard.deb $OUT/JMNeXt-${V}_linux.x86_64.standard.rpm $OUT/JMNeXt-${V}_linux.x86_64.standard.AppImage"
 if ! gate_begin linux-x86_64 "$OUT" build/compose/binaries/main/app/jmnext src/main/resources/icon.png; then exit 0; fi
 APP=build/compose/binaries/main/app/jmnext
 X64_RUNTIME=${X64_RUNTIME:-/root/x64-runtime}
@@ -59,7 +59,7 @@ file "$STAGE/lib/runtime/bin/java" | grep -q "x86-64" || { echo "  失败：运�
 echo "  运行时 x86-64、Skiko x86_64、Arm 原生库已清"
 
 echo "== 3/5 便携包 =="
-tar czf "$OUT/Linux-x86_64-$V.tar.gz" -C "$STAGE" .
+tar czf "$OUT/JMNeXt-${V}_linux.x86_64.standard.tar.gz" -C "$STAGE" .
 
 echo "== 4/5 deb(amd64) 与 rpm(x86_64) =="
 DBASE=$(mktemp -d)
@@ -83,7 +83,7 @@ Description: JMNeXt desktop client (x86_64)
  A third-party JMComic client built with Kotlin and Compose Desktop.
 CTL
 sed -i "s/@V@/$V/" "$D/DEBIAN/control"
-dpkg-deb -Zzstd -z3 --build --root-owner-group "$D" "$OUT/Linux-x86_64-$V.deb" >/dev/null
+dpkg-deb -Zzstd -z3 --build --root-owner-group "$D" "$OUT/JMNeXt-${V}_linux.x86_64.standard.deb" >/dev/null
 
 TOP=$(mktemp -d)
 mkdir -p "$TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -140,7 +140,7 @@ if true; then  # 原生 rpmbuild + 自定义 rpmrc，见 docs/DESKTOP-PACKAGING.
   [ "$RPM_OK" = 1 ] || { echo "  rpmbuild 完整输出的末尾 25 行（含失败的那条命令）:"; tail -30 /tmp/rpm-x64.log | sed 's/^/    /'; }
 fi
 if [ "$RPM_OK" = 1 ]; then
-  find "$TOP/RPMS" -name "*.rpm" -exec cp {} "$OUT/Linux-x86_64-$V.rpm" \;
+  find "$TOP/RPMS" -name "*.rpm" -exec cp {} "$OUT/JMNeXt-${V}_linux.x86_64.standard.rpm" \;
   echo "  rpm 成功"
 else
   echo "  rpm 失败：需在 x86_64 环境构建（已记档，不影响其它三类产物）"
@@ -157,8 +157,8 @@ if [ -f /root/runtime-x86_64 ]; then
   printf '[Desktop Entry]\nType=Application\nName=JMNeXt\nExec=jmnext\nIcon=jmnext\nTerminal=false\nCategories=Utility;Graphics;\n' > "$AD/jmnext.desktop"
   SQ=$(mktemp -u).squashfs
   mksquashfs "$AD" "$SQ" -root-owned -noappend -comp gzip -quiet
-  cat /root/runtime-x86_64 "$SQ" > "$OUT/Linux-x86_64-$V.AppImage"
-  chmod 755 "$OUT/Linux-x86_64-$V.AppImage"
+  cat /root/runtime-x86_64 "$SQ" > "$OUT/JMNeXt-${V}_linux.x86_64.standard.AppImage"
+  chmod 755 "$OUT/JMNeXt-${V}_linux.x86_64.standard.AppImage"
   rm -f "$SQ"
 else
   echo "  跳过：缺少 x86_64 的 AppImage runtime"

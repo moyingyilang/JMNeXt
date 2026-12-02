@@ -12,7 +12,7 @@ set -euo pipefail
 OUT_DIR="${1:-dist-win64}"
 VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
 . "$(dirname "$0")/lib-gate.sh"
-GATE_EXPECT="$OUT_DIR/Windows-x64-$VERSION.zip"
+GATE_EXPECT="$OUT_DIR/JMNeXt-${VERSION}_windows.x64.zip"
 if ! gate_begin win-x64 "$OUT_DIR" src/main/kotlin ../shared/src/main/kotlin build.gradle.kts ../gradle/libs.versions.toml; then exit 0; fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 STAGE="$W/stage"; mkdir -p "$STAGE"
@@ -57,8 +57,8 @@ printf '@echo off\r\ncd /d "%%~dp0"\r\nset OUT=diag.txt\r\necho ==== JMNeXt diag
 
 echo "== 5/5 打包 + 验收 =="
 mkdir -p "$OUT_DIR"
-ABS="$(cd "$OUT_DIR" && pwd)/Windows-x64-$VERSION.zip"
-Z="$OUT_DIR/Windows-x64-$VERSION.zip"
+ABS="$(cd "$OUT_DIR" && pwd)/JMNeXt-${VERSION}_windows.x64.zip"
+Z="$OUT_DIR/JMNeXt-${VERSION}_windows.x64.zip"
 rm -f "$Z"; (cd "$STAGE" && zip -qr "$(cd "$OLDPWD" && pwd)/$Z" . 2>/dev/null) || (cd "$STAGE" && zip -qr "$ABS" .)
 for must in runtime/bin/java.exe skiko-windows-x64.jar jmnext.jar jmnext.bat diag.bat; do
   unzip -l "$Z" > "$W/list.txt" 2>/dev/null; grep -q "$must" "$W/list.txt" || { echo "  验收失败：缺 $must"; exit 1; }

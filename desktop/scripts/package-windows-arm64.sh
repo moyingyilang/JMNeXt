@@ -20,7 +20,7 @@ OUT_DIR="${1:-dist-win}"
 VERSION="$(grep -oE '[0-9]+.[0-9]+.[0-9]+.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)"
 [ -n "$VERSION" ] || { echo "没能从 Version.kt 读出版本号，中止"; exit 1; }
 JAR="build/libs/jmnext-windows-arm64.jar"
-ZIP_NAME="jmnext-${VERSION}-windows-arm64.zip"
+ZIP_NAME="JMNeXt-${VERSION}_windows.arm64.zip"
 
 [ -f "$JAR" ] || { echo "缺少单体 jar：$JAR"; echo "先执行：gradle fatJar -Ptarget=windows-arm64"; exit 1; }
 [ -f "$JRE_DIR/bin/java.exe" ] || { echo "运行时不像 Windows：缺 $JRE_DIR/bin/java.exe"; exit 1; }
