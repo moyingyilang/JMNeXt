@@ -453,6 +453,16 @@ class JmRepository(
         },
     )
 
+    /**
+     * 调试用：拿某个接口的**解密后原文**，不做 DTO 解析。
+     *
+     * 为什么需要：`history` / `favorite` 的响应字段目前只按保守 DTO 反序列化，
+     * 服务端到底给了哪些字段（时间、顺序、总量）无法从代码反推。tracer 变体会用它
+     * 把原始 JSON 落盘，供人工核对后再定合并规则。**正式版没有任何调用点。**
+     */
+    suspend fun rawResponse(path: String, params: Map<String, String> = emptyMap()): String =
+        remote.getRaw(path, params)
+
     /** 观看历史。 */
     suspend fun history(page: Int = 1): HistoryPayload = remote.get(
         JmPaths.WATCH_LIST,

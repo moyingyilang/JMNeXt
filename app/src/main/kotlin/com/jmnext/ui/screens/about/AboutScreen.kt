@@ -101,6 +101,9 @@ fun AboutScreen(
     val prefs = remember(ctx) { AppPrefs(SharedPrefsKeyValueStore(ctx, "jm_prefs")) }
     var sourceId by remember { mutableStateOf(prefs.updateSource) }
     var testing by remember { mutableStateOf(false) }
+    // 调试导出（仅 tracer/debug 构建可见）
+    var dumping by remember { mutableStateOf(false) }
+    var dumpOut by remember { mutableStateOf<String?>(null) }
 
     val variant = buildString {
         append(if (LiteFeatures.ENABLED) "lite" else "full")
@@ -292,6 +295,37 @@ fun AboutScreen(
                                 color = c.textSecondary,
                             )
                         }
+                    }
+                }
+            }
+
+            if (com.jmnext.data.DebugExport.available()) {
+                InfoCard("调试：导出服务端原始响应") {
+                    Text(
+                        text = "登录后点下面的按钮，把「历史」和「收藏」的原始 JSON 写到手机「下载/JMNeXt-trace/」。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                    )
+                    Button(
+                        enabled = !dumping,
+                        onClick = {
+                            dumping = true
+                            dumpOut = null
+                            scope.launch {
+                                val out = com.jmnext.data.DebugExport.dumpServerRaw(ctx, repo)
+                                dumping = false
+                                dumpOut = out.joinToString("\n").ifBlank { "没有拿到任何响应（未登录？）" }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                    ) { Text(if (dumping) "导出中…" else "导出原始响应") }
+                    dumpOut?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.textSecondary,
+                            modifier = Modifier.padding(top = Spacing.xs),
+                        )
                     }
                 }
             }
