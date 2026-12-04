@@ -60,24 +60,24 @@ class UpdateCheckTest {
 
     @Test
     fun `android asset name matches the release naming and covers both architectures`() {
-        assertEquals("Android-full-2.1.7.apk", UpdateCheck.androidAssetName("v2.1.7", lite = false))
-        assertEquals("Android-lite-2.1.7.apk", UpdateCheck.androidAssetName("v2.1.7", lite = true))
+        assertEquals("JMNeXt-2.1.7_android.universal.full.release.apk", UpdateCheck.androidAssetName("v2.1.7", lite = false))
+        assertEquals("JMNeXt-2.1.7_android.universal.lite.release.apk", UpdateCheck.androidAssetName("v2.1.7", lite = true))
         // 本机版本带变体后缀时也要归一化，否则拼出的附件名不存在
-        assertEquals("Android-lite-2.1.7.apk", UpdateCheck.androidAssetName("2.1.7.lite", lite = true))
+        assertEquals("JMNeXt-2.1.7_android.universal.lite.release.apk", UpdateCheck.androidAssetName("2.1.7.lite", lite = true))
     }
 
     @Test
     fun `desktop asset names prefer the universal package per platform`() {
         val win = UpdateCheck.desktopAssetNames("v2.1.7", "Windows 10", "amd64")
-        assertEquals("Windows-universal-2.1.7.exe", win.first())
-        assertTrue(win.contains("Windows-x64-2.1.7.zip"))
+        assertEquals("JMNeXt-2.1.7_windows.universal.exe", win.first())
+        assertTrue(win.contains("JMNeXt-2.1.7_windows.x64.zip"))
         val winArm = UpdateCheck.desktopAssetNames("v2.1.7", "Windows 11", "aarch64")
-        assertTrue(winArm.contains("Windows-arm64-2.1.7.zip"))
+        assertTrue(winArm.contains("JMNeXt-2.1.7_windows.arm64.zip"))
         val linux = UpdateCheck.desktopAssetNames("v2.1.7", "Linux", "aarch64")
-        assertEquals("Linux-universal-2.1.7.tar.gz", linux.first())
-        assertTrue(linux.contains("Linux-aarch64-2.1.7.tar.gz"))
+        assertEquals("JMNeXt-2.1.7_linux.arm64.standard.tar.gz", linux.first())
+        assertTrue(linux.contains("JMNeXt-2.1.7_linux.arm64.standard.tar.gz"))
         val linuxX64 = UpdateCheck.desktopAssetNames("v2.1.7", "Linux", "amd64")
-        assertTrue(linuxX64.contains("Linux-x86_64-2.1.7.tar.gz"))
+        assertTrue(linuxX64.contains("JMNeXt-2.1.7_linux.x86_64.standard.tar.gz"))
     }
 
     @Test

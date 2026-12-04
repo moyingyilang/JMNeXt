@@ -21,6 +21,20 @@ import java.io.File
  */
 object DebugExport {
 
+    /** 带重试的请求：服务端在连续导出时会偶发 500（实测），重试三次再放弃。 */
+    private suspend fun fetch(repo: JmRepository, path: String, params: Map<String, String>): String {
+        var last: Throwable? = null
+        repeat(3) { attempt ->
+            runCatching { repo.rawResponse(path, params) }
+                .onSuccess { return it }
+                .onFailure {
+                    last = it
+                    runCatching { kotlinx.coroutines.delay(1500L * (attempt + 1)) }
+                }
+        }
+        throw last ?: IllegalStateException("未知错误")
+    }
+
     /** 是否允许导出：debug 或 tracer 变体。 */
     fun available(): Boolean =
         BuildConfig.DEBUG || BuildConfig.APPLICATION_ID.endsWith(".tracer")
@@ -40,7 +54,7 @@ object DebugExport {
             // 历史：前 10 页。失败时把异常写进文件而不是静默 break —— 上一版就是这么丢掉了历史。
             for (page in 1..10) {
                 val res = runCatching {
-                    repo.rawResponse(JmPaths.WATCH_LIST, mapOf("page" to page.toString()))
+                    fetch(repo, JmPaths.WATCH_LIST, mapOf("page" to page.toString()))
                 }
                 val body = res.getOrNull()
                 if (body == null) {
@@ -76,6 +90,60 @@ object DebugExport {
                 put("jmnext-trace-$stamp-favorite-p$page.json", body)
             }
 
+            // 取前三个收藏作品的下载响应：验证 download_url 是否支持 Range（决定要不要多连接）
+            firstFavoriteBody?.let { body ->
+                val ids = runCatching {
+                    val root = kotlinx.serialization.json.Json.parseToJsonElement(body)
+                    val list = (root as? kotlinx.serialization.json.JsonObject)
+                        ?.get("list") as? kotlinx.serialization.json.JsonArray
+                    list?.take(3)?.mapNotNull { item ->
+                        ((item as? kotlinx.serialization.json.JsonObject)
+                            ?.get("id") as? kotlinx.serialization.json.JsonPrimitive)?.content
+                    }.orEmpty()
+                }.getOrDefault(emptyList())
+                // 服务端对这些作品的打包下载不稳定（实测连续 500、"dir missing!"）。
+                // 多试几个：成功一个就够我们判定 Range 支持。
+                for (aid in ids.take(6)) {
+                    val res = runCatching {
+                        fetch(repo, "${JmPaths.ALBUM_DOWNLOAD}/$aid", emptyMap())
+                    }
+                    val b = res.getOrNull()
+                    put(
+                        "jmnext-trace-$stamp-download-$aid.json",
+                        b ?: ("失败：" + (res.exceptionOrNull()?.toString() ?: "返回为 null")),
+                    )
+                    // 链接只有 ~2 分钟有效期（expires 参数），必须拿到后立刻探测
+                    val url = b?.let {
+                        runCatching {
+                            (kotlinx.serialization.json.Json.parseToJsonElement(it)
+                                as kotlinx.serialization.json.JsonObject)["download_url"]
+                                ?.let { v -> (v as kotlinx.serialization.json.JsonPrimitive).content }
+                        }.getOrNull()
+                    }
+                    if (!url.isNullOrBlank()) {
+                        val probe = runCatching {
+                            val req = okhttp3.Request.Builder()
+                                .url(url)
+                                .header("Range", "bytes=0-1023")
+                                .build()
+                            repo.okHttp.newCall(req).execute().use { r ->
+                                "status=${r.code}\n" +
+                                    "content-length=${r.header("Content-Length")}\n" +
+                                    "content-range=${r.header("Content-Range")}\n" +
+                                    "accept-ranges=${r.header("Accept-Ranges")}\n" +
+                                    "content-type=${r.header("Content-Type")}\n" +
+                                    "final-url=${r.request.url}\n" +
+                                    "protocol=${r.protocol}"
+                            }
+                        }
+                        put(
+                            "jmnext-trace-$stamp-download-probe-$aid.txt",
+                            probe.getOrElse { "探测失败：" + it.toString() },
+                        )
+                    }
+                }
+            }
+
             // 每个收藏夹各自拉一页：条目本身没有 folder_id，归属只能靠"按夹查询"判断
             firstFavoriteBody?.let { body ->
                 val fids = runCatching {
@@ -89,7 +157,7 @@ object DebugExport {
                 }.getOrDefault(emptyList())
                 for (fid in fids) {
                     val res = runCatching {
-                        repo.rawResponse(
+                        fetch(repo,
                             JmPaths.FAVORITE,
                             mapOf("page" to "1", "o" to "mr", "folder_id" to fid),
                         )

@@ -226,8 +226,12 @@ fun AboutScreen(
                         sourceId = it
                         prefs.updateSource = it
                     },
-                    summary = stringResource(R.string.about_update_source_desc),
                     modifier = Modifier.padding(top = Spacing.sm),
+                )
+                Text(
+                    text = stringResource(R.string.about_update_source_desc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textTertiary,
                 )
                 TextButton(
                     enabled = !testing,
@@ -235,19 +239,18 @@ fun AboutScreen(
                         testing = true
                         result = null
                         scope.launch {
-                            val url = UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId).first()
                             val started = System.currentTimeMillis()
-                            val ok = runCatching {
-                                val req = Request.Builder().url(url)
-                                    .header("Accept", "application/vnd.github+json").build()
-                                repo.okHttp.newCall(req).execute().use { it.isSuccessful }
-                            }.getOrDefault(false)
+                            // 测试要测"真实的检查路径"（先网页跳转、再 API），而不是只 ping 一个 API
+                            val tag = runCatching {
+                                com.jmnext.data.UpdateFetcher.latest(repo.okHttp, sourceId)?.tag
+                            }.getOrNull()
                             val ms = System.currentTimeMillis() - started
                             testing = false
-                            result = ctx.getString(
-                                if (ok) R.string.about_update_source_ok else R.string.about_update_source_bad,
-                                ms.toString(),
-                            )
+                            result = if (tag != null) {
+                                ctx.getString(R.string.about_update_source_ok, ms.toString()) + " · $tag"
+                            } else {
+                                ctx.getString(R.string.about_update_source_bad)
+                            }
                         }
                     },
                 ) {

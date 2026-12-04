@@ -80,12 +80,26 @@ object UpdateCheck {
         client: OkHttpClient,
         sourceId: String = UpdateSources.AUTO,
     ): String? = withContext(Dispatchers.IO) {
+        lastTried = 0
+
+        // 先走发布页 302 跳转（GitHub API 对共享出口 IP 限流很紧，网页跳转几乎不限）
+        for (url in UpdateSources.webCandidates(REPO, sourceId)) {
+            lastTried += 1
+            val tag = runCatching {
+                val request = Request.Builder().url(url).header("Accept", "text/html").build()
+                client.newCall(request).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use null
+                    resp.request.url.toString().substringAfter("/tag/", "").takeIf { it.isNotBlank() }
+                }
+            }.getOrNull()
+            if (tag != null) return@withContext tag
+        }
+
         val candidates = if (sourceId == UpdateSources.AUTO) {
             LATEST_RELEASE_APIS
         } else {
             UpdateSources.apiCandidates(REPO, sourceId)
         }
-        lastTried = 0
         for (url in candidates) {
             lastTried += 1
             val tag = runCatching {

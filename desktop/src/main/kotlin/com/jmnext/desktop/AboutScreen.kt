@@ -90,18 +90,15 @@ fun AboutScreen(repository: JmRepository) {
                                     testing = true
                                     result = null
                                     scope.launch {
-                                        val url = UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId).first()
                                         val started = System.currentTimeMillis()
-                                        val ok = runCatching {
-                                            repository.okHttp.newCall(
-                                                okhttp3.Request.Builder().url(url)
-                                                    .header("Accept", "application/vnd.github+json").build(),
-                                            ).execute().use { it.isSuccessful }
-                                        }.getOrDefault(false)
+                                        // 测真实检查路径（网页跳转 + API 回落），不是只 ping 一个 API
+                                        val tag = runCatching {
+                                            UpdateCheck.fetchLatestTag(repository.okHttp, sourceId)
+                                        }.getOrNull()
                                         val ms = System.currentTimeMillis() - started
                                         testing = false
-                                        result = if (ok) {
-                                            String.format(stringTable["about_update_source_ok"] ?: "", ms.toString())
+                                        result = if (tag != null) {
+                                            String.format(stringTable["about_update_source_ok"] ?: "", ms.toString()) + " · $tag"
                                         } else {
                                             stringTable["about_update_source_bad"] ?: ""
                                         }

@@ -163,6 +163,14 @@ private fun runApp() = application {
         title = "JMNeXt",
         state = rememberWindowState(width = 1100.dp, height = 820.dp),
     ) {
+        // 启动时检查一次更新（每天最多一次）；与 Android 端行为一致
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            runCatching {
+                StartupUpdateCheck.run(repository.okHttp)?.let { tag ->
+                    Notices.show("有新版本 $tag（当前 $DESKTOP_VERSION），可在「关于」查看")
+                }
+            }
+        }
         var locale by remember { mutableStateOf(resolveLocaleFromPrefs()) }
         val table = remember(locale) { com.jmnext.desktop.i18n.stringsFor(locale) }
         androidx.compose.runtime.CompositionLocalProvider(

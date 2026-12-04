@@ -43,6 +43,26 @@ object UpdateSources {
     }
 
     /**
+     * 发布页候选（不经过 API）：`github.com/REPO/releases/latest` 会 302 到带 tag 的地址。
+     *
+     * 为什么需要这条路：GitHub API 对共享出口 IP 有很紧的限流（实测国内出口经常 403
+     * "rate limit exceeded"），而 releases/latest 这个网页跳转几乎不限流，302 的
+     * Location 里就带着版本号。多个公共代理也支持透传这个跳转。
+     */
+    fun webCandidates(repo: String, sourceId: String?): List<String> {
+        val web = "https://github.com/$repo/releases/latest"
+        val proxies = builtin.filter { it.prefix.isNotEmpty() }.map { it.prefix + web }
+        return when (byId(sourceId).id) {
+            AUTO -> listOf(web) + proxies
+            OFFICIAL -> listOf(web)
+            else -> {
+                val chosen = byId(sourceId).prefix + web
+                listOf(chosen, web) + proxies.filter { it != chosen }
+            }
+        }
+    }
+
+    /**
      * API 候选地址，按尝试顺序。
      *
      * - `auto`：官方优先，再依次试各个代理；

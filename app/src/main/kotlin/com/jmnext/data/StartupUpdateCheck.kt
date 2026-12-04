@@ -35,7 +35,13 @@ object StartupUpdateCheck {
         if (!shouldCheck(app, force = force)) return@withContext null
         val sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-        val tag = UpdateFetcher.latest(app.repository.okHttp)?.tag
+        // 跟随用户在「关于 → 更新源」里的选择；没选过就是自动
+        val sourceId = runCatching {
+            com.jmnext.data.prefs.AppPrefs(
+                com.jmnext.data.prefs.SharedPrefsKeyValueStore(app, "jm_prefs"),
+            ).updateSource
+        }.getOrDefault(com.jmnext.data.UpdateSources.AUTO)
+        val tag = UpdateFetcher.latest(app.repository.okHttp, sourceId)?.tag
         // 成功失败都记时间：失败时也不该频繁重试，避免离线用户被反复打网络
         sp.edit().putLong(KEY_LAST_AT, System.currentTimeMillis()).apply()
         if (tag == null) return@withContext null

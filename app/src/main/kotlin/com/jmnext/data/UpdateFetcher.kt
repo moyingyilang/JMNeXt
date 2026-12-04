@@ -37,9 +37,34 @@ object UpdateFetcher {
         client: OkHttpClient,
         sourceId: String = UpdateSources.AUTO,
     ): Latest? = withContext(Dispatchers.IO) {
-        val candidates = UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId)
         lastTried = 0
-        for (url in candidates) {
+        // 每个源最多 8 秒：死掉的代理不该把"检查更新"拖成半分钟
+        val client = client.newBuilder()
+            .callTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+
+        // 方案 1：发布页跳转（不限流）。302 的最终 URL 形如 .../releases/tag/v2.3.3.0
+        for (url in UpdateSources.webCandidates(UpdateCheck.REPO, sourceId)) {
+            lastTried += 1
+            val tag = runCatching {
+                val req = Request.Builder().url(url).header("Accept", "text/html").build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use null
+                    // 跟随跳转后，最终地址里带 tag；没有跳转（直接 200）就说明取不到
+                    val finalUrl = resp.request.url.toString()
+                    finalUrl.substringAfter("/tag/", "")
+                        .takeIf { it.isNotBlank() }
+                }
+            }.getOrNull()
+            if (tag != null) {
+                // 说明文本尽力而为：拿不到就留空，不影响"有新版本"这个结论
+                val notes = runCatching { fetchNotes(client, sourceId) }.getOrNull().orEmpty()
+                return@withContext Latest(tag = tag, notes = notes)
+            }
+        }
+
+        // 方案 2：API（官方 + 镜像）。gh-proxy 这类代理会把整个 release JSON 包一层，但字段仍在。
+        for (url in UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId)) {
             lastTried += 1
             val got = runCatching {
                 val req = Request.Builder()
@@ -48,7 +73,9 @@ object UpdateFetcher {
                     .build()
                 client.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) return@use null
-                    val obj = Json.parseToJsonElement(resp.body.string()).jsonObject
+                    val text = resp.body.string()
+                    val obj = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull()
+                        ?: return@use null
                     val tag = obj["tag_name"]?.jsonPrimitive?.content ?: return@use null
                     val body = obj["body"]?.jsonPrimitive?.content.orEmpty()
                     Latest(tag = tag, notes = body)
@@ -56,7 +83,27 @@ object UpdateFetcher {
             }.getOrNull()
             if (got != null) return@withContext got
         }
+
         null
+    }
+
+    /** 只取更新说明（发布页跳转方案里没有正文，用它补一次，失败就当没有）。 */
+    private suspend fun fetchNotes(client: OkHttpClient, sourceId: String): String? {
+        for (url in UpdateSources.apiCandidates(UpdateCheck.REPO, sourceId)) {
+            val notes = runCatching {
+                val req = Request.Builder()
+                    .url(url)
+                    .header("Accept", "application/vnd.github+json")
+                    .build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use null
+                    Json.parseToJsonElement(resp.body.string()).jsonObject["body"]
+                        ?.jsonPrimitive?.content
+                }
+            }.getOrNull()
+            if (notes != null) return notes
+        }
+        return null
     }
 
     /** 把 release 说明压成一段适合塞进提示条的短文本（去掉 Markdown 标题与多余空行）。 */
