@@ -24,10 +24,16 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
@@ -36,8 +42,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -297,47 +309,25 @@ fun CategoryScreen(
 
             else -> {
                 val parent = state.parent
-                CategoryChipRow(
-                    label = stringResource(R.string.cat_label),
-                    options = state.categories.map { it.slug to (it.name ?: it.slug) },
-                    selected = parent?.slug.orEmpty(),
-                    onSelect = { slug ->
+                // 2.4.0：三行筛选条收成**一条可横滑的筛选栏**（父分类 / 子分类 / 排序），
+                // 每项点开是下拉菜单。原来的三行 chip 把类目页顶掉了三分之一屏。
+                CategoryFilterBar(
+                    parents = state.categories.map { it.slug to (it.name ?: it.slug) },
+                    selectedParent = parent?.slug.orEmpty(),
+                    subs = (if (parent?.subCategories.isNullOrEmpty()) emptyList() else {
+                        listOf("" to stringResource(R.string.cat_all)) +
+                            parent?.subCategories.orEmpty().map { it.slug to (it.name ?: it.slug) }
+                    }),
+                    selectedSub = state.sub?.slug.orEmpty(),
+                    sorts = CategorySort.entries.map { it.key to stringResource(it.labelRes) },
+                    selectedSort = state.sort.key,
+                    onParent = { slug ->
                         state.categories.find { it.slug == slug }?.let { vm.selectParent(it) }
                     },
-                )
-
-                val subs = parent?.subCategories.orEmpty()
-                if (subs.isNotEmpty()) {
-                    CategoryChipRow(
-                        label = stringResource(R.string.cat_sub_label),
-                        options = listOf("" to stringResource(R.string.cat_all)) + subs.map { it.slug to (it.name ?: it.slug) },
-                        selected = state.sub?.slug.orEmpty(),
-                        onSelect = { slug ->
-                            vm.selectSub(if (slug.isEmpty()) null else subs.find { it.slug == slug })
-                        },
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.cat_creator_lib),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.textTertiary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onOpenCreators) {
-                        Text(stringResource(R.string.cat_enter), color = c.accent)
-                    }
-                }
-
-                CategoryChipRow(
-                    label = stringResource(R.string.cat_sort),
-                    options = CategorySort.entries.map { it.key to stringResource(it.labelRes) },
-                    selected = state.sort.key,
-                    onSelect = { key ->
+                    onSub = { slug ->
+                        vm.selectSub(if (slug.isEmpty()) null else parent?.subCategories?.find { it.slug == slug })
+                    },
+                    onSort = { key ->
                         CategorySort.entries.find { it.key == key }?.let { vm.setSort(it) }
                     },
                 )
@@ -411,6 +401,105 @@ private fun CategoryChipRow(
  * 触底加载用一个铺满整行的页脚项实现 —— LazyVerticalGrid 只组合可见项，
  * 因此「页脚可见」等价于「已滑到底」，不需要额外监听滚动位置。
  */
+/**
+ * 分类页的一条筛选栏（2.4.0）。
+ *
+ * 父分类 / 子分类 / 排序各是一颗胶囊，点开在下拉菜单里选。
+ * 之前是「三行 chip，每行一个标签 + 横向滚动」，占了整屏三分之一还读不出层级。
+ */
+@Composable
+private fun CategoryFilterBar(
+    parents: List<Pair<String, String>>,
+    selectedParent: String,
+    subs: List<Pair<String, String>>,
+    selectedSub: String,
+    sorts: List<Pair<String, String>>,
+    selectedSort: String,
+    onParent: (String) -> Unit,
+    onSub: (String) -> Unit,
+    onSort: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilterPill(
+            label = parents.firstOrNull { it.first == selectedParent }?.second
+                ?: stringResource(R.string.cat_label),
+            options = parents,
+            selected = selectedParent,
+            onSelect = onParent,
+        )
+        if (subs.isNotEmpty()) {
+            FilterPill(
+                label = subs.firstOrNull { it.first == selectedSub }?.second
+                    ?: stringResource(R.string.cat_sub_label),
+                options = subs,
+                selected = selectedSub,
+                onSelect = onSub,
+            )
+        }
+        FilterPill(
+            label = sorts.firstOrNull { it.first == selectedSort }?.second
+                ?: stringResource(R.string.cat_sort),
+            options = sorts,
+            selected = selectedSort,
+            onSelect = onSort,
+        )
+    }
+}
+
+@Composable
+private fun FilterPill(
+    label: String,
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    val c = JmTheme.colors
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(Radius.pill))
+                .background(c.surface2)
+                .clickable { expanded = true }
+                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
+        ) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = c.text)
+            Icon(
+                imageVector = Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = c.textTertiary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { (key, text) ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text,
+                            color = if (key == selected) c.accent else c.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(key)
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun CategoryGrid(
     comics: List<ListItem>,
