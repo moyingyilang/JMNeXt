@@ -2,6 +2,9 @@ package com.jmnext.ui.screens.week
 
 import androidx.compose.ui.res.stringResource
 import com.jmnext.R
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -242,23 +245,31 @@ fun WeekScreen(
             },
         )
 
+        // 2.4.0：期刊与类型两行 chip 收成一条筛选栏
         if (state.issues.isNotEmpty()) {
-            ChipRow(
-                label = stringResource(R.string.week_issue_label),
-                options = state.issues,
-                selectedId = state.issue?.id.orEmpty(),
-                labelOf = { it.label },
-                onSelect = { vm.selectIssue(it) },
-            )
-        }
-        if (state.types.isNotEmpty()) {
-            ChipRow(
-                label = stringResource(R.string.week_type_label),
-                options = state.types,
-                selectedId = state.type?.id.orEmpty(),
-                labelOf = { it.label },
-                onSelect = { vm.selectType(it) },
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                com.jmnext.ui.components.JmFilterPill(
+                    label = state.issue?.label ?: stringResource(R.string.week_issue_label),
+                    options = state.issues.map { it.id to it.label },
+                    selected = state.issue?.id.orEmpty(),
+                    onSelect = { id -> vm.selectIssue(state.issues.first { it.id == id }) },
+                )
+                if (state.types.isNotEmpty()) {
+                    com.jmnext.ui.components.JmFilterPill(
+                        label = state.type?.label ?: stringResource(R.string.week_type_label),
+                        options = state.types.map { it.id to it.label },
+                        selected = state.type?.id.orEmpty(),
+                        onSelect = { id -> vm.selectType(state.types.first { it.id == id }) },
+                    )
+                }
+            }
         }
 
         when {

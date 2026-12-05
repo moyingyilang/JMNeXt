@@ -427,7 +427,7 @@ private fun CategoryFilterBar(
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilterPill(
+        com.jmnext.ui.components.JmFilterPill(
             label = parents.firstOrNull { it.first == selectedParent }?.second
                 ?: stringResource(R.string.cat_label),
             options = parents,
@@ -435,7 +435,7 @@ private fun CategoryFilterBar(
             onSelect = onParent,
         )
         if (subs.isNotEmpty()) {
-            FilterPill(
+            com.jmnext.ui.components.JmFilterPill(
                 label = subs.firstOrNull { it.first == selectedSub }?.second
                     ?: stringResource(R.string.cat_sub_label),
                 options = subs,
@@ -443,60 +443,13 @@ private fun CategoryFilterBar(
                 onSelect = onSub,
             )
         }
-        FilterPill(
+        com.jmnext.ui.components.JmFilterPill(
             label = sorts.firstOrNull { it.first == selectedSort }?.second
                 ?: stringResource(R.string.cat_sort),
             options = sorts,
             selected = selectedSort,
             onSelect = onSort,
         )
-    }
-}
-
-@Composable
-private fun FilterPill(
-    label: String,
-    options: List<Pair<String, String>>,
-    selected: String,
-    onSelect: (String) -> Unit,
-) {
-    val c = JmTheme.colors
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(Radius.pill))
-                .background(c.surface2)
-                .clickable { expanded = true }
-                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
-        ) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = c.text)
-            Icon(
-                imageVector = Icons.Filled.ExpandMore,
-                contentDescription = null,
-                tint = c.textTertiary,
-                modifier = Modifier.size(16.dp),
-            )
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { (key, text) ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text,
-                            color = if (key == selected) c.accent else c.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelect(key)
-                    },
-                )
-            }
-        }
     }
 }
 
