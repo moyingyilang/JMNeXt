@@ -31,6 +31,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.jmnext.data.remote.dto.NotificationItem
@@ -119,16 +121,20 @@ fun NotificationsScreen(
             loading -> Hint(stringResource(R.string.notif_loading))
             error != null -> Hint(stringResource(R.string.notif_failed_fmt, error ?: ""))
             items_.isEmpty() -> Hint(stringResource(R.string.notif_empty))
-            else -> LazyColumn(
+            else -> com.jmnext.ui.components.GlassSurface(
+                modifier = Modifier.fillMaxSize(),
+                level = com.jmnext.ui.components.GlassLevel.Card,
+            ) {
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = Spacing.lg, end = Spacing.lg, bottom = Spacing.xxl,
+                    start = Spacing.md, end = Spacing.md, bottom = Spacing.xxl,
                 ),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 items(items_, key = { it.idText ?: it.hashCode().toString() }) { n ->
                     NotificationCard(
                         item = n,
+                        grouped = true,
                         onOpenComic = onOpenComic,
                         onMarkRead = {
                             val id = n.idText ?: return@NotificationCard
@@ -152,6 +158,7 @@ fun NotificationsScreen(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -171,14 +178,12 @@ private fun NotificationCard(
     item: NotificationItem,
     onOpenComic: (String) -> Unit,
     onMarkRead: () -> Unit,
+    /** 分组模式：行透明 + 底部 1px 分隔线，由外层容器画整块表面（2.4.0）。 */
+    grouped: Boolean = false,
 ) {
     val c = JmTheme.colors
     val updates = item.followedUpdates()
-    com.jmnext.ui.components.JmCard(
-        shape = RoundedCornerShape(Radius.md),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-        onClick = onMarkRead,
-    ) {
+    val cardContent: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 if (!item.isRead) {
                     // 未读用一个圆点表示，而不是整行加粗 —— 加粗会让整屏都在喊
@@ -227,6 +232,29 @@ private fun NotificationCard(
                     Text(text = body, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                 }
             }
+    }
+    if (grouped) {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onMarkRead)
+                .drawBehind {
+                    drawLine(
+                        color = c.stroke,
+                        start = Offset(0f, size.height),
+                        end = Offset(size.width, size.height),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                }
+                .padding(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            content = cardContent,
+        )
+    } else {
+        com.jmnext.ui.components.JmCard(
+            shape = RoundedCornerShape(Radius.md),
+            onClick = onMarkRead,
+        ) { cardContent() }
     }
 }
 
