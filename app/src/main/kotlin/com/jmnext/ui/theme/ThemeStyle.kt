@@ -282,7 +282,9 @@ object Styles {
             display = FontSize.display, title = FontSize.title, subtitle = FontSize.subtitle,
             body = FontSize.body, label = FontSize.label, caption = FontSize.caption,
             titleWeight = FontWeight.SemiBold, subtitleWeight = FontWeight.Medium,
-            bodyWeight = FontWeight.Normal, lineHeightFactor = 1.72f,
+            // 1.72 是博客正文的行高，搬到界面控件上会显得松散、"一条条飘着"。
+            // 2.3.4 收到 1.52：接近 HyperOS 的界面排版密度，长文仍可读。
+            bodyWeight = FontWeight.Normal, lineHeightFactor = 1.52f,
         ),
         // springy 打开：HyperOS 的按压/切换是带阻尼的弹簧，纯 tween 会显得"软而迟钝"
         motion = MotionSpec(Motion.FAST, Motion.BASE, Motion.SLOW, springy = true),
