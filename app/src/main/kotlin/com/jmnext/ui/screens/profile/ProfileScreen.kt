@@ -725,25 +725,19 @@ private fun OptionSwitch(
 
     val c = JmTheme.colors
     // HyperOS/Miuix 的分组行：56dp 行高、行间 1px 分隔线，不再每行自己加 12dp 上边距。
-    val miuix = JmTheme.spec.surface.craft == SurfaceCraft.Card
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .then(
-                if (miuix) {
-                    Modifier.drawBehind {
-                        drawLine(
-                            color = c.stroke,
-                            start = Offset(0f, size.height),
-                            end = Offset(size.width, size.height),
-                            strokeWidth = 1.dp.toPx(),
-                        )
-                    }
-                } else {
-                    Modifier
-                },
-            )
+            // 行间分隔线对所有材质生效：HyperOS 的分组列表就是靠这条线读"行"的
+            .drawBehind {
+                drawLine(
+                    color = c.stroke,
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
             .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

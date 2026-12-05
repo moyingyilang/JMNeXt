@@ -49,7 +49,7 @@ fun <T> ExpandableOptionRow(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val arrow by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
+        targetValue = if (expanded) 90f else 0f,
         // HyperOS：头行按压/箭头用轻微欠阻尼，不过冲
         animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
         label = "desktop-arrow",
@@ -60,7 +60,7 @@ fun <T> ExpandableOptionRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 40.dp)
+                .heightIn(min = 56.dp)
                 .clickable { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -76,7 +76,9 @@ fun <T> ExpandableOptionRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "▾",
+                // 桌面端没有 material-icons 依赖（见 ChapterPickerDialog 的说明），
+                // 用同形状的字符 › 代替图标，展开时同样转 90°
+                text = "›",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.rotate(arrow),
