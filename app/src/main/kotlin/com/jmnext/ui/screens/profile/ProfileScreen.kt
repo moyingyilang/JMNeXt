@@ -1210,56 +1210,14 @@ private fun ServerCard() {
 
 @Composable
 private fun SettingCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    val c = JmTheme.colors
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        level = GlassLevel.Card,
-    ) {
-        Column(Modifier.fillMaxWidth().padding(Spacing.lg)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = c.text,
-                modifier = Modifier.padding(bottom = Spacing.sm),
-            )
-            content()
-        }
-    }
+    // 统一到 JmSectionCard：与关于页、详情页的信息块同一套几何与间距
+    com.jmnext.ui.components.JmSectionCard(title = title, content = content)
 }
 
 @Composable
 private fun InfoRow(label: String, value: String) {
-    val c = JmTheme.colors
-    // 分层手段按材质分：Miuix（实心卡片）靠 1px 分隔线，Material 靠间距与 tonal 色阶。
-    val miuix = JmTheme.spec.surface.craft == SurfaceCraft.Card
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .then(
-                if (miuix) {
-                    Modifier.drawBehind {
-                        drawLine(
-                            color = c.stroke,
-                            start = Offset(0f, 0f),
-                            end = Offset(size.width, 0f),
-                            strokeWidth = 1.dp.toPx(),
-                        )
-                    }
-                } else {
-                    Modifier
-                },
-            )
-            .padding(vertical = Spacing.xs),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = c.textSecondary,
-            modifier = Modifier.weight(1f),
-        )
-        Text(text = value, style = MaterialTheme.typography.bodyMedium, color = c.text)
-    }
+    // 统一到 JmInfoRow：分隔线与排版只有一处实现（2.3.4.x）
+    com.jmnext.ui.components.JmInfoRow(label, value)
 }
 
 /** 从 `2026-10-01` 这类日期串里取出"几号"（1..31）；取不出来返回 null。 */
