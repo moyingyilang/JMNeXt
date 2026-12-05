@@ -22,6 +22,9 @@ class DesignAuditTest {
 
     /** 圆角字面量只允许在 theme 里（Radius 定义处）。 */
     private val shapePattern = Regex("""RoundedCornerShape\(\s*[0-9]""")
+
+    /** 间距必须走 Spacing token（4dp 栅格）。 */
+    private val spacingPattern = Regex("""spacedBy\([0-9]+\.dp\)|\.padding\([0-9]+\.dp\)""")
     private val colorPattern = Regex("""Color\(0x[0-9A-Fa-f]{8}\)""")
 
     @Test
@@ -29,6 +32,7 @@ class DesignAuditTest {
         assertTrue("找不到源码目录：${rootDir.absolutePath}", rootDir.isDirectory)
         val colorOffenders = mutableListOf<String>()
         val shapeOffenders = mutableListOf<String>()
+        val spacingOffenders = mutableListOf<String>()
 
         rootDir.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
             val rel = f.relativeTo(rootDir).invariantSeparatorsPath
@@ -43,6 +47,9 @@ class DesignAuditTest {
                 if (shapePattern.containsMatchIn(line)) {
                     shapeOffenders += "$rel:${i + 1}  ${line.trim()}"
                 }
+                if (spacingPattern.containsMatchIn(line)) {
+                    spacingOffenders += "$rel:${i + 1}  ${line.trim()}"
+                }
             }
         }
 
@@ -53,6 +60,10 @@ class DesignAuditTest {
         assertTrue(
             "UI 层出现了写死的圆角，应改用 Radius.*：\n" + shapeOffenders.joinToString("\n"),
             shapeOffenders.isEmpty(),
+        )
+        assertTrue(
+            "UI 层出现了写死的间距，应改用 Spacing.*：\n" + spacingOffenders.joinToString("\n"),
+            spacingOffenders.isEmpty(),
         )
     }
 }

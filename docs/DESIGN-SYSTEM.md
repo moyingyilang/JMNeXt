@@ -87,7 +87,8 @@ Miuix 是实心卡片 + 大圆角——两套风格不会撞成一样。
 | `JmSectionCard` | 设置页 `SettingCard` 与关于页 `InfoCard` 原是两份几乎一样的实现，现共用一份（标题 titleMedium、16dp 内边距、8dp 间距） |
 | `JmCard` | 详情页 6 处「GlassSurface + 各自 padding」收敛为一种无标题卡片；内边距固定 Spacing.md，外层水平留白由列表统一给 |
 | `JmInfoRow` | 两页的「标签 + 值」行合并；实心材质带 1px 分隔线，玻璃材质只靠间距——这条判断也只保留一处 |
-| `DesignAuditTest` | 新增：UI 层出现颜色字面量或写死圆角即失败 |
+| `DesignAuditTest` | UI 层出现颜色字面量、写死圆角或写死间距（`spacedBy(12.dp)` / `.padding(8.dp)`）即失败 |
+| 间距 token 化 | Android UI 里写死间距清零（随机页、WebDAV、签到）；桌面收藏/历史列表的 10/14/16/12/8/4dp 全部换成 Spacing |
 | 手写圆角清理 | 7 处（4 处 0dp → RectangleShape、Notices 10dp → Radius.sm、RealGlass 默认 16dp → Radius.glass） |
 
 ## 四、迁移顺序（按用户感知排序）
