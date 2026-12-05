@@ -131,6 +131,10 @@
     <string name="home_latest">新着</string>
     <string name="home_tab_featured">おすすめ</string>
     <string name="home_tab_latest">最新</string>
+    <string name="home_tracking_empty">フォロー中の作品はまだありません</string>
+    <string name="home_tracking_title">更新</string>
+    <string name="home_c108_empty">C108 の結果はまだありません</string>
+    <string name="list_load_more">もっと読み込む</string>
     <string name="home_more">もっと見る</string>
     <string name="home_tracking_updated">フォロー中の %1$d 作品に更新があります</string>
     <string name="glass_high">高</string>

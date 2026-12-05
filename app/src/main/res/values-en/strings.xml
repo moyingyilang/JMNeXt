@@ -131,6 +131,10 @@
     <string name="home_latest">Just added</string>
     <string name="home_tab_featured">Featured</string>
     <string name="home_tab_latest">Latest</string>
+    <string name="home_tracking_empty">No followed works yet</string>
+    <string name="home_tracking_title">Updates</string>
+    <string name="home_c108_empty">No C108 results yet</string>
+    <string name="list_load_more">Load more</string>
     <string name="home_more">More</string>
     <string name="home_tracking_updated">%1$d of your subscriptions have updates</string>
     <string name="glass_high">High</string>

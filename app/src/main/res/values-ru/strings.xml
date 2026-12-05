@@ -131,6 +131,10 @@
     <string name="home_latest">Только что добавлено</string>
     <string name="home_tab_featured">Избранное</string>
     <string name="home_tab_latest">Новое</string>
+    <string name="home_tracking_empty">Нет отслеживаемых работ</string>
+    <string name="home_tracking_title">Обновления</string>
+    <string name="home_c108_empty">Пока нет результатов C108</string>
+    <string name="list_load_more">Загрузить ещё</string>
     <string name="home_more">Ещё</string>
     <string name="home_tracking_updated">Обновились %1$d из ваших подписок</string>
     <string name="glass_high">Высокое</string>

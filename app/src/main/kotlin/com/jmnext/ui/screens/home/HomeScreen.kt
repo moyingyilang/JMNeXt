@@ -35,6 +35,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -102,7 +104,7 @@ fun HomeScreen(
     // 首页三个标签：精选 / 最新 / C108（C108 直接搜关键词，结果当作一列作品）
     var homeTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(homeTab) {
-        if (homeTab == 2) vm.loadC108()
+        if (homeTab == 0) vm.loadTracking() else vm.loadC108()
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -150,6 +152,8 @@ fun HomeScreen(
                         if (it == 2) vm.loadC108()
                     },
                     onLoadMoreC108 = { vm.loadMoreC108() },
+                    onMoreFeed = { if (homeTab == 0) vm.loadMoreTracking() else vm.loadMoreC108() },
+                    onRetryFeed = { if (homeTab == 0) vm.loadTracking(force = true) else vm.loadC108(force = true) },
                 )
                 DailyQuickFab(
                     repo = repo,
@@ -187,6 +191,8 @@ private fun HomeContent(
     homeTab: Int,
     onSelectTab: (Int) -> Unit,
     onLoadMoreC108: () -> Unit,
+    onMoreFeed: () -> Unit,
+    onRetryFeed: () -> Unit,
 ) {
     val c = JmTheme.colors
     // 大标题随列表滚动收起：0 = 完全展开，1 = 已收起（显示紧凑顶栏）
@@ -297,128 +303,57 @@ private fun HomeContent(
             }
         }
 
-        // 推荐分区（只在「推荐」页）
-        if (homeTab == 0) {
-        sections.forEach { section ->
-            if (section.content.isEmpty()) return@forEach
+        // 首页只剩两路数据：连载更新 / C108。Bento 与下方列表都吃同一路数据。
+        val feed = if (homeTab == 0) state.tracking else state.c108
+        val feedLoading = if (homeTab == 0) state.trackingLoading else state.c108Loading
+        val feedError = if (homeTab == 0) state.trackingError else state.c108Error
 
-            item(key = "sec-${section.id}-head") {
-                HomeSectionHeader(
-                    title = section.title.orEmpty(),
-                    onMore = { onOpenSection(section) },
-                    updatedCount = section.content.count { it.id in updatedIds },
-                )
-            }
-            item(key = "sec-${section.id}-row") {
-                // 只在这一行里收集：后台扫标签的结果变化时，重组范围是这一行而不是整页
-                val hiddenIds by hiddenFlow.collectAsStateWithLifecycle()
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = Spacing.lg),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                ) {
-                    // 命中标签规则的作品直接滤掉（标签是异步取回来的，所以列表会随结果收敛）。
-                    items(
-                        items = section.content.filterNot { it.id in hiddenIds },
-                        key = { it.id },
-                        // 同一行里都是封面卡：声明 contentType，列表可跨 section 复用同一批组合
-                        contentType = { "cover" },
-                    ) { comic ->
-                        // 条目可见才去取它的详情（拿标签）。**没有标签规则时 request 内部首行就返回**，
-                        // 一个请求都不会发；并发上限与缓存都在解析器里。
-                        LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
-                        // 封面地址顺手算一次：卡片自己要用，导航参数也要用
-                        val cover = repo.coverUrl(comic)
-                        ComicCard(
-                            item = comic,
-                            coverUrl = cover,
-                            // 封面与标题跟着路由一起走：详情页第一帧才有"触发后的位置"
-                            onClick = {
-                                onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
-                            },
-                            sharedKey = if (comic.id in duplicatedComicIds) {
-                                null
-                            } else {
-                                jmComicSharedKey(comic.id)
-                            },
-                            updated = comic.id in updatedIds,
-                            // 被滤掉时下面的条目**平滑上移**而不是跳一下
-                            modifier = Modifier.jmAnimateItem(this),
-                        )
-                    }
+        if (feed.isEmpty()) {
+            item(key = "feed-empty") {
+                when {
+                    feedLoading -> LoadingBox()
+                    feedError != null -> ErrorBox(message = feedError, onRetry = onRetryFeed)
+                    else -> com.jmnext.ui.components.MessageState(
+                        title = if (homeTab == 0) {
+                            stringResource(R.string.home_tracking_empty)
+                        } else {
+                            stringResource(R.string.home_c108_empty)
+                        },
+                        icon = if (homeTab == 0) Icons.Filled.Notifications else Icons.Filled.Search,
+                    )
                 }
             }
-        }
-
-        if (state.promoteError != null && state.sections.isEmpty()) {
-            item { ErrorBox(message = state.promoteError, onRetry = onRetryRefresh) }
-        }
-
-        // 还有未展开的分区时给一个入口，避免默认就堆出几十行
-        val remaining = state.sections.count { it.content.isNotEmpty() } - sections.size
-        if (remaining > 0) {
-            item(key = "more-sections") {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    // 与分区标题旁的「更多」用同一种玻璃胶囊，而不是裸文字按钮
-                    GlassSurface(
-                        level = GlassLevel.Card,
-                        shape = RoundedCornerShape(Radius.pill),
-                        onClick = { visibleSections += SECTION_STEP },
-                    ) {
-                        Text(
-                            text = stringResource(R.string.home_expand_more, remaining),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = JmTheme.colors.accent,
-                            modifier = Modifier.padding(
-                                horizontal = Spacing.lg,
-                                vertical = Spacing.sm,
-                            ),
-                        )
-                    }
-                }
-            }
-        }
-
-        }
-
-        // 最新上架（只在「最新」页）
-        if (homeTab == 1) {
-        item(key = "latest-head") { HomeSectionHeader(stringResource(R.string.home_latest)) }
-
-        if (state.latestError != null && state.latest.isEmpty()) {
-            item { ErrorBox(message = state.latestError, onRetry = onRetryRefresh) }
-        }
-
-        // 最新上架也要过屏蔽：与上面的分区同一套（标签异步取回，命中即滤掉）。
-        // 注：这里的集合在父级收集，后台每扫出一条结果会让本列表重组一次——这是把过滤做在
-        // 同一个 LazyColumn 里的代价（LazyListScope 不是 composable 作用域，无法下沉到这一行）。
-        items(state.latest.filterNot { it.id in latestHiddenIds }, key = { "latest-${it.id}" }) { comic ->
-            LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
-            val cover = repo.coverUrl(comic)
-            Box(Modifier.padding(horizontal = Spacing.lg)) {
-                ComicRow(
-                    item = comic,
-                    coverUrl = cover,
-                    onClick = {
+        } else {
+            item(key = "feed-bento") {
+                BentoGrid(
+                    items = feed.take(4),
+                    coverUrl = { repo.coverUrl(it) },
+                    onOpen = { comic, cover ->
                         onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                     },
                 )
             }
-        }
-
-        if (state.latest.isNotEmpty()) {
-            item(key = "latest-more") {
-                LoadMoreFooter(
-                    loading = state.loadingMore,
-                    error = state.loadMoreError,
-                    exhausted = state.latestExhausted,
-                    onLoadMore = onLoadMore,
-                    onRetry = onRetryLoadMore,
-                )
+            items(feed.drop(4), key = { it.id }) { comic ->
+                val cover = repo.coverUrl(comic)
+                Box(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs)) {
+                    ComicRow(
+                        item = comic,
+                        coverUrl = cover,
+                        onClick = {
+                            onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
+                        },
+                    )
+                }
             }
-        }
+            if (!feedLoading) {
+                item(key = "feed-more") {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        TextButton(onClick = onMoreFeed) {
+                            Text(stringResource(R.string.list_load_more), color = JmTheme.colors.accent)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -455,8 +390,7 @@ private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         listOf(
-            stringResource(R.string.home_tab_featured),
-            stringResource(R.string.home_tab_latest),
+            stringResource(R.string.home_tracking_title),
             "C108",
         ).forEachIndexed { index, label ->
                 val active = index == selected

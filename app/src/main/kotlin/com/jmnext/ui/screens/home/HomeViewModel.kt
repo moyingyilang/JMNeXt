@@ -25,7 +25,12 @@ data class HomeUiState(
     val latest: List<ListItem> = emptyList(),
     val latestTotal: Int = 0,
     val latestError: String? = null,
-    /** C108 标签页（首页第三个可选源）：直接搜关键词，结果当作一列作品。 */
+    /** 连载更新（首页第一个源）：追更列表里最近更新的作品。 */
+    val tracking: List<ListItem> = emptyList(),
+    val trackingLoading: Boolean = false,
+    val trackingError: String? = null,
+    val trackingExhausted: Boolean = false,
+    /** C108 标签页（首页第二个源）：直接搜关键词，结果当作一列作品。 */
     val c108: List<ListItem> = emptyList(),
     val c108Loading: Boolean = false,
     val c108Error: String? = null,
@@ -112,6 +117,54 @@ class HomeViewModel(private val repo: JmRepository) : ViewModel() {
     private var c108Page = 0
 
     /** 首次切到 C108 标签时拉一页；已经拉过就不重复请求。 */
+    private var trackingPage = 0
+
+    /** 首次进入首页/切到连载更新时拉一页追更列表。 */
+    fun loadTracking(force: Boolean = false) {
+        val s = _state.value
+        if (!force && (s.trackingLoading || s.tracking.isNotEmpty())) return
+        trackingPage = 0
+        _state.update { it.copy(trackingLoading = true, trackingError = null, trackingExhausted = false) }
+        viewModelScope.launch {
+            runCatching { repo.trackingList(page = 1) }
+                .onSuccess { paged ->
+                    trackingPage = 1
+                    _state.update {
+                        it.copy(
+                            tracking = paged.items,
+                            trackingLoading = false,
+                            trackingExhausted = paged.items.isEmpty(),
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(trackingLoading = false, trackingError = e.message) }
+                }
+        }
+    }
+
+    fun loadMoreTracking() {
+        val s = _state.value
+        if (s.trackingLoading || s.tracking.isEmpty() || s.trackingExhausted || s.trackingError != null) return
+        _state.update { it.copy(trackingLoading = true) }
+        viewModelScope.launch {
+            runCatching { repo.trackingList(page = trackingPage + 1) }
+                .onSuccess { paged ->
+                    trackingPage += 1
+                    _state.update {
+                        it.copy(
+                            tracking = it.tracking + paged.items,
+                            trackingLoading = false,
+                            trackingExhausted = paged.items.isEmpty(),
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(trackingLoading = false, trackingError = e.message) }
+                }
+        }
+    }
+
     fun loadC108(force: Boolean = false) {
         val s = _state.value
         if (!force && (s.c108Loading || s.c108.isNotEmpty())) return
