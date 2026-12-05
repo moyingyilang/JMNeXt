@@ -112,13 +112,31 @@ class JmRemote(
         return call(url, deserializer, retryable = false) { api.post(url, params) }
     }
 
+    /**
+     * 拉一次响应；遇到 5xx 时（仅幂等请求）自动再拉一次。
+     *
+     * 这个服务端的 500 更像"这一台抽风"而不是接口坏了：实测同一个请求隔几百毫秒重发
+     * 经常就成功。之前 500 直接抛给界面，用户看到「服务端返回 500」，只能自己再点一次。
+     */
+    private suspend fun fetchWith5xxRetry(
+        retryable: Boolean,
+        fetch: suspend () -> Response<Envelope>,
+    ): Response<Envelope> {
+        val first = runCatching { fetch() }.getOrElse { throw it.toJmException() }
+        if (retryable && first.code() in 500..599) {
+            kotlinx.coroutines.delay(400)
+            return runCatching { fetch() }.getOrElse { throw it.toJmException() }
+        }
+        return first
+    }
+
     private suspend fun <T> call(
         url: String,
         deserializer: DeserializationStrategy<T>,
         retryable: Boolean,
         fetch: suspend () -> Response<Envelope>,
     ): T = withContext(Dispatchers.IO) {
-        val first = runCatching { fetch() }.getOrElse { throw it.toJmException() }
+        val first = fetchWith5xxRetry(retryable, fetch)
         val envelope = first.envelopeOrThrow()
         // 业务码非 200、或服务端给了 errorMsg（实测 HTTP 200 + code 200 + errorMsg 也会出现，
         // 例如路径不合法），都先按错误处理 —— 否则会拿一个空数组去反序列化目标类型
@@ -141,7 +159,7 @@ class JmRemote(
 
         // 解不开：可能是时间戳过期（服务端按时间戳校验密钥）。换一个时间戳原样重试一次。
         session.refresh()
-        val second = runCatching { fetch() }.getOrElse { throw it.toJmException() }
+        val second = fetchWith5xxRetry(retryable, fetch)
         val retryEnvelope = second.envelopeOrThrow()
         if (retryEnvelope.code != 200 || (retryEnvelope.errorMsg?.isNotBlank() == true)) {
             throw apiFailure(retryEnvelope)
@@ -208,7 +226,13 @@ class JmRemote(
     private fun httpFailure(status: Int, serverMessage: String?): JmException {
         // 5xx 也可能是当前随机选中的 API 主机不健康（实测同一接口换主机即恢复）。
         // 标记可疑，让下一次 bootstrap 重新发现主机；不在这里直接重试，避免写操作重复。
-        if (status >= 500) session.hostSuspect = true
+        if (status >= 500) {
+            session.hostSuspect = true
+            return JmException(
+                "服务端暂时出错了（$status），已自动重试过一次，稍后再试或下拉刷新",
+                JmException.Kind.Api,
+            )
+        }
         if (status == 401) {
             val wasLoggedIn = authStore.isLoggedIn
             authStore.clear()

@@ -137,6 +137,9 @@ object JmHostDiscovery {
         session: JmSession,
         pick: (List<String>) -> String? = { it.randomOrNull() },
     ): String? = withContext(Dispatchers.IO) {
+        // 当前源被标记可疑（连接失败/5xx）时清掉缓存，重新测速一次再选 ——
+        // 这是「下次启动前不换源」唯一的例外：源已经不可用时不换就等于卡死。
+        if (session.hostSuspect) cachedBase = null
         cachedBase?.let { base ->
             session.useHost(base)
             return@withContext base
