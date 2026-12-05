@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,7 +45,7 @@ fun GlassTopBar(
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
         level = GlassLevel.Raised,
-        shape = RoundedCornerShape(0.dp),
+        shape = RectangleShape,
         tinted = false,   // 纯粹的玻璃：不要暖→冷渐变层（用户明确要去掉栏上的渐变残留）
     ) {
         Row(

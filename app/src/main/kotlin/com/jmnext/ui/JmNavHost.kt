@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntOffset
@@ -884,7 +885,7 @@ private fun DockedBottomBar(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         level = GlassLevel.Raised,
-        shape = RoundedCornerShape(0.dp),
+        shape = RectangleShape,
         tinted = true,
     ) {
         NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {

@@ -51,7 +51,13 @@ enum class ThemeStyle(
     ;
 
     companion object {
-        val Default = WindowGlass
+        /**
+         * 2.3.4.x：默认风格改为 [Miuix]（HyperOS 取向）。
+         *
+         * 用户明确「主要沿用 HyperOS 的动画/观感」，而且我们的组件里 Miuix 这套
+         * 圆角尺度（20dp）、字阶与按压反馈最完整 —— 默认给它，其它风格保留为可选项。
+         */
+        val Default = Miuix
 
         /** 从持久化的名字还原，认不出来就用默认 —— 不因为一个脏值让应用起不来。 */
         fun fromName(name: String?): ThemeStyle =

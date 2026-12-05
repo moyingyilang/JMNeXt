@@ -1,0 +1,74 @@
+# 设计系统：把「拼出来的」变成「长出来的」（2026-12-05）
+
+用户的原话：**应有尽有，但太僵、太硬，像拼出来的。**
+这份文档目标是把那句话拆成可执行的东西，而不是再调一轮颜色。
+
+## 一、为什么会有"拼凑感"（对照证据）
+
+| 现象 | 证据 |
+| --- | --- |
+| 五套风格并存，每套只覆盖一部分组件 | `ThemeStyle` 有 WindowGlass / FlatBlur / Miuix / Material；`GlassSurface` 21 个文件在用，而各屏幕自己还拼 12 处 `Card(` |
+| 圆角到处手写 | 非 theme 目录里有 **38 处** `RoundedCornerShape(...)`，本该全部走 `Radius.*` |
+| 颜色有 1 处脱离令牌 | `AmbientBackdrop.kt` 里还有 `Color(0x...)`，其余都在 theme（145 处里绝大部分是调色板定义，正常） |
+| 组件形态不统一 | 顶栏 18 个屏都用 `GlassTopBar`（这块是好的），但卡片、分段、列表行各有各的画法 |
+| 动效刚分档 | 2.3.4 才引入 `JmSpring`（press/snap/page/expand），此前全局一个 `springy` |
+| 两端是两套实现 | Android 用 `JmTheme` + 玻璃；桌面用 `BlogTheme` + 自己的 `Motion.kt`，视觉靠"人肉对齐" |
+
+**结论**：功能层面确实齐了，缺的是**一套所有页面都服从的几何、层级与节奏**。HyperOS 的"整"不是靠某个特效，而是靠"同一套 token + 同一族组件"。
+
+## 二、HyperOS / Miuix 的做法（可直接抄的部分）
+
+Miuix（小米社区的开源 HyperOS 风格 Compose 库）把自己的体系讲得很清楚：
+
+- **53 个语义色槽 × 明暗两套**：不是"一堆色值"，而是按用途命名的角色（背景/容器/描边/强调…）
+- **14 档字阶**：标题、正文、辅助各自固定，页面里不许临时定字号
+- **20 项形状度量 + 超圆角（squircle）连续曲率**：卡片/按钮/弹层的圆角来自同一张表，且用连续曲率而不是简单圆弧
+- **组件族 + 统一按压反馈**：Card / Button / Switch / TextField 等共享同一套 press 反馈（按压缩放 + 无过冲）
+- **分层材质**：Surface（底层容器）与 Card（内容分组）职责分开，玻璃/模糊只是材质的一种
+
+来源：<https://github.com/compose-miuix-ui/miuix>、<https://deepwiki.com/compose-miuix-ui/miuix/6.2-cards-and-surface>
+
+## 三、我们该收敛成什么
+
+### 3.1 默认风格改为 HyperOS 取向
+
+`ThemeStyle.Default` 从 `WindowGlass` 改成 `Miuix`（2.3.4.x 已改）。
+其它三套保留为可选项，但**不再作为默认**——默认必须是最完整、最统一的那套。
+
+### 3.2 一份 token 合同（已有，补三条）
+
+| 维度 | 现状 | 补齐 |
+| --- | --- | --- |
+| 颜色 | `JmTheme.colors` 语义色 | 禁止 UI 层直接 `Color(0x...)`（`AmbientBackdrop` 唯一例外，写进白名单） |
+| 字阶 | `MaterialTheme.typography` + 风格 spec | 固定 6 档（标题/小标题/正文/辅助/标签/等宽数值），不允许临时 `fontSize=` |
+| 形状 | `Radius.xs..xl` + `pill` | 页面内一律用 `Radius.*`；38 处手写圆角逐步替换 |
+| 间距 | `Spacing.xxs..xl` | 已有，补齐"页面级"两个常量：内容左右边距、段落间距 |
+| 层级 | `GlassLevel`（Card/Raised/…） | 明确"一层只做一件事"：页面底 → 卡片 → 浮层，最多三层 |
+| 动效 | `JmMotion` + 新增 `JmSpring` | 按交互分档（press/snap/page/expand），不允许页面自写弹簧 |
+
+### 3.3 三个原语，所有页面都必须用
+
+1. **页面骨架**：顶栏 + 内容区 + 可选底部操作区，统一处理状态栏内边距、返回、标题层级
+2. **卡片**：`JmCard`（圆角、材质、press 反馈、内边距来自 token），替代各屏自己拼 `Card(` / `GlassSurface(`
+3. **列表行**：`JmRow`（左图标/封面、主标题、次标题、右侧箭头/开关），统一行高、分隔、点击反馈
+
+### 3.4 两端同源
+
+桌面端不许再"照着 Android 重画一遍"：几何与色值必须来自同一份 token 定义（可以共享到 `shared` 的纯数据层，Compose 层各自渲染）。
+
+## 四、迁移顺序（按用户感知排序）
+
+1. **默认风格切 Miuix**（已做）
+2. **圆角与间距收敛**：把 38 处手写 `RoundedCornerShape` 换成 `Radius.*`；跑一遍截图对比
+3. **卡片原语**：抽 `JmCard`，先替换设置页、关于页、详情页三处（用户最常看）
+4. **列表行原语**：收藏/历史/搜索/分类四个列表统一行高与间距
+5. **动效分档**：转场接 `JmSpring.page`、手势接速度继承（需真机验证）
+6. **两端对齐**：桌面端复用 token，逐屏核对
+
+## 五、判定标准（防止又回到"看着还行"）
+
+1. `DesignAuditTest`：UI 层不允许出现 `Color(0x…)`（theme 与白名单除外）、不允许直接 `RoundedCornerShape(<数字>)`
+2. 每个页面必须使用同一个页面骨架；新增页面不遵循就审查不过
+3. 卡片/列表行只有两种实现（`JmCard` / `JmRow`），出现第三种就是回归
+4. 动效只用 `JmMotion` / `JmSpring`，页面自写 `spring(` / `tween(` 报错
+5. 桌面端每个界面元素在 Android 有对应 token 或组件

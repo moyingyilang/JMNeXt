@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jmnext.ui.theme.Radius
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -47,7 +48,7 @@ fun Modifier.glassSource(state: HazeState): Modifier = hazeSource(state)
  */
 fun Modifier.glassSurface(
     state: HazeState,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(Radius.glass),
     blurRadius: Dp = 20.dp,
     tint: Color = Color.White.copy(alpha = 0.08f),
     noise: Float = 0.06f,
@@ -80,7 +81,7 @@ fun Modifier.glassSurface(
 fun GlassBox(
     state: HazeState,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(Radius.glass),
     tint: Color = Color.White.copy(alpha = 0.08f),
     content: @Composable BoxScope.() -> Unit,
 ) {

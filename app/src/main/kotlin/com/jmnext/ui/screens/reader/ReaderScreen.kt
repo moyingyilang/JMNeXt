@@ -78,6 +78,7 @@ import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -645,7 +646,7 @@ private fun ReaderBottomBar(
     } else {
         GlassSurface(
             level = GlassLevel.Flyout,
-            shape = RoundedCornerShape(0.dp),
+            shape = RectangleShape,
             tinted = true,
             modifier = Modifier.fillMaxWidth(),
         ) {

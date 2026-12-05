@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -89,7 +90,7 @@ fun NoticeHost(
                     },
                     modifier = Modifier
                         .padding(bottom = 28.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(Radius.sm))
                         .background(
                             when (cur.kind) {
                                 NoticeKind.ERROR -> MaterialTheme.colorScheme.errorContainer

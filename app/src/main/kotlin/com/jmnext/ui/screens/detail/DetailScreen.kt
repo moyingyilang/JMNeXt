@@ -1,5 +1,6 @@
 package com.jmnext.ui.screens.detail
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import com.jmnext.R
 import com.jmnext.data.prefs.FavoriteEntry
@@ -782,7 +783,7 @@ fun DetailScreen(
             GlassSurface(
                 modifier = Modifier.fillMaxWidth(),
                 level = GlassLevel.Card,
-                shape = RoundedCornerShape(0.dp),
+                shape = RectangleShape,
             ) {
                 Text(
                     text = notice,
