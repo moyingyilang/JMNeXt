@@ -94,6 +94,17 @@ enum class SurfaceCraft { Acrylic, Glass, Blur, Card, Tonal }
  * [fillAlphaScale] 是**乘在调色板 alpha 上的倍数**而不是绝对值：调色板里
  * 深浅色各自已经有一套不透明度（那是设计的一部分），风格只在此基础上做整体增减。
  */
+/**
+ * 按压反馈的三档（2.4.0，对齐 Miuix 的 `pressFeedbackType`）。
+ *
+ * - [None]：纯展示容器，按下去不该有"可点"的暗示
+ * - [Sink]：下沉 —— 缩放 0.97~0.99，像按下一块实体
+ * - [Highlight]：高亮 —— 不缩放，只把表面提亮一档（Material 的 tonal 卡片用这个）
+ *
+ * 之前全应用只有"缩放 0.97"这一种，等于把别人的一档当成了全部。
+ */
+enum class PressFeedback { None, Sink, Highlight }
+
 data class SurfaceSpec(
     val craft: SurfaceCraft,
     val fillAlphaScale: Float,
@@ -125,6 +136,8 @@ data class SurfaceSpec(
     val shadows: List<Dp>,
     /** 按下时的缩放（Miuix 的弹性手感），1f = 不缩放。 */
     val pressScale: Float = 1f,
+    /** 按压反馈类型；与 [pressScale] 配合：None 时忽略缩放。 */
+    val pressFeedback: PressFeedback = PressFeedback.Sink,
 ) {
     fun shadowOf(level: Int): Dp = shadows.getOrElse(level) { shadows.lastOrNull() ?: 0.dp }
 }
@@ -316,6 +329,7 @@ object Styles {
             // HyperOS 的卡片几乎不投影，层级靠「卡片比背景亮/暗一档」
             shadows = listOf(0.dp, 0.dp, 0.dp),   // Miuix 不投影（分层靠描边与色阶）
             pressScale = 0.97f,
+            pressFeedback = PressFeedback.Sink,
         ),
         type = TypeScale(
             // 对齐 miuix-kmp 的 TextStyles：32 / 24 / 20 / 17 / 14 / 11
@@ -353,6 +367,8 @@ object Styles {
             // 浮起与浮层按 M3 elevation level 留投影（level1 ≈ 1dp、level3 ≈ 6dp）；
             // 卡片本身在 M3 里靠 surfaceContainer 的色调表达，不靠投影
             shadows = listOf(0.dp, 1.dp, 6.dp),
+            // M3 的 tonal 表面按下是**提亮**而不是缩小（缩放留给有"实体厚度"的体系）
+            pressFeedback = PressFeedback.Highlight,
         ),
         type = TypeScale(
             // 对齐 M3 typescale：display 28 / title 22 / body 16 / label 14 / caption 12

@@ -597,6 +597,7 @@ fun JmNavHost(
                     },
                     onOpenWeek = { nav.push(ROUTE_WEEK) },
                     onOpenRandomList = { nav.push(ROUTE_RANDOM) },
+                    onOpenSearch = { q -> nav.push("search?$ARG_QUERY=${android.net.Uri.encode(q)}") },
                 )
                     }
             }

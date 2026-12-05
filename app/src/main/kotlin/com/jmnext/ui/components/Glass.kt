@@ -104,8 +104,11 @@ fun GlassSurface(
     // 按压反馈：HyperOS 的卡片按下会微微缩一下（弹性），其它风格保持 1f 不缩放
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    // 按压反馈类型来自 token（Miuix 的 pressFeedbackType 模型）：
+    // None 不缩放；Highlight 不缩放只提亮；Sink 走各风格自己的 pressScale。
+    val feedback = surface.pressFeedback
     val scale by animateFloatAsState(
-        targetValue = if (pressed) surface.pressScale else 1f,
+        targetValue = if (pressed && feedback == com.jmnext.ui.theme.PressFeedback.Sink) surface.pressScale else 1f,
         animationSpec = if (spec.motion.springy) {
             JmSpring.press
         } else {
@@ -185,6 +188,14 @@ fun GlassSurface(
                     )
                 } else {
                     Modifier.background(fill)
+                },
+            )
+            .then(
+                // Highlight 档（Material tonal）：按下不缩放，只把表面提亮一档
+                if (feedback == com.jmnext.ui.theme.PressFeedback.Highlight) {
+                    Modifier.background(c.text.copy(alpha = if (pressed) 0.06f else 0f))
+                } else {
+                    Modifier
                 },
             )
             .then(

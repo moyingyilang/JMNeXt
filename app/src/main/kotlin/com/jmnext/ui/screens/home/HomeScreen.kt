@@ -91,6 +91,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     /** 长按骰子去随机列表页（1.5.6）。 */
     onOpenRandomList: () -> Unit,
+    /** 快捷搜索（首页的 C108 等入口）：由导航层接到搜索页的 initialQuery。 */
+    onOpenSearch: (String) -> Unit = {},
 ) {
     val repo = LocalRepository.current
     val vm: HomeViewModel = viewModel(
@@ -136,6 +138,7 @@ fun HomeScreen(
                     onOpenWeek = onOpenWeek,
                     onToggleTheme = onToggleTheme,
                     onRefresh = { vm.refresh() },
+                    onOpenSearch = onOpenSearch,
                 )
                 DailyQuickFab(
                     repo = repo,
@@ -169,6 +172,7 @@ private fun HomeContent(
     onOpenWeek: () -> Unit,
     onToggleTheme: () -> Unit,
     onRefresh: () -> Unit,
+    onOpenSearch: (String) -> Unit,
 ) {
     val c = JmTheme.colors
     // 大标题随列表滚动收起：0 = 完全展开，1 = 已收起（显示紧凑顶栏）
@@ -261,7 +265,11 @@ private fun HomeContent(
         }
 
         item(key = "home-tabs") {
-            HomeTabs(selected = homeTab, onSelect = { homeTab = it })
+            HomeTabs(
+                selected = homeTab,
+                onSelect = { homeTab = it },
+                onOpenSearch = onOpenSearch,
+            )
         }
 
         // Bento 精选（2.4.0）：一大三小的不等宽栅格，取代"一行行同尺寸卡片"。
@@ -432,7 +440,11 @@ private const val SECTION_STEP = 6
  */
 /** 首页两屏切换：推荐 / 最新。用胶囊行，不用 Tab 下划线（HyperOS 的切换是胶囊）。 */
 @Composable
-private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
+private fun HomeTabs(
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onOpenSearch: (String) -> Unit,
+) {
     val c = JmTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
@@ -455,6 +467,20 @@ private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
                     )
                 }
             }
+        // C108 快捷入口：点一下直接带着关键词进搜索页
+        Box(
+            modifier = Modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.pill))
+                .background(c.accentSoft)
+                .clickable { onOpenSearch("C108") }
+                .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+        ) {
+            Text(
+                text = "C108",
+                style = MaterialTheme.typography.labelLarge,
+                color = c.accent,
+            )
+        }
     }
 }
 
