@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# 本机 nightly 构建（在 chroot 里跑）：Android tracer + Linux arm64 便携包 + Windows universal exe。
+# Linux x64 交给 CI 的 x86_64 runner 出（本机是 arm64，跨架构要额外的 x64 运行时）。
+# 用法：scripts/nightly-local.sh [输出目录]（默认 dist-nightly）
+set -uo pipefail
+cd "$(dirname "$0")/.."
+OUT=${1:-dist-nightly}
+mkdir -p "$OUT"
+V=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' app/build.gradle.kts | head -1)
+echo "nightly 版本：$V"
+fail=0
+
+echo "== 1/3 Android full tracer =="
+if /opt/gradle-9.8.0/bin/gradle --console=plain --init-script /mnt/home/mirror-settings.init.gradle -Pnightly :app:assembleFullTracer; then
+  cp -f app/build/outputs/apk/full/tracer/*.apk "$OUT/"
+else
+  echo "Android 构建失败"; fail=1
+fi
+
+echo "== 2/3 Linux arm64 便携包 =="
+if (cd desktop && ./scripts/package-linux.sh "$PWD/../$OUT"); then
+  echo "Linux arm64 通过"
+else
+  echo "Linux arm64 失败"; fail=1
+fi
+
+echo "== 3/3 Windows universal exe =="
+if (cd desktop && ./scripts/package-windows-universal-exe.sh "$PWD/../dist-win-universal"); then
+  cp -f desktop/dist-win-universal/*.exe "$OUT/" 2>/dev/null || true
+else
+  echo "Windows 打包失败"; fail=1
+fi
+
+echo "== 汇总 =="
+ls -lh "$OUT" | sed 's/^/  /'
+( cd "$OUT" && sha256sum * > SHA256SUMS.txt && echo "  SHA256SUMS.txt 已生成" )
+[ "$fail" -eq 0 ] && echo "nightly 完成" || echo "nightly 有失败项"
+exit "$fail"
