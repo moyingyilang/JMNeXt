@@ -39,8 +39,12 @@ android {
     compileSdk = 37
     compileSdkMinor = 2
 
+    // nightly 通道（-Pnightly）：独立 applicationId，可与正式版共存；
+    // 只在 nightly 分支的每日构建里开启，正式包不受影响。
+    val nightlyChannel = providers.gradleProperty("nightly").isPresent
+
     defaultConfig {
-        applicationId = "com.jmnext"
+        applicationId = if (nightlyChannel) "com.jmnext.nightly" else "com.jmnext"
         minSdk = 24
         targetSdk = 36
         // 1.1.0-beta.1 = 周刊 / 画师与作品库 / 随机推荐 + 一轮缺陷修复
@@ -71,7 +75,7 @@ android {
             PRODUCT_VERSION_MINOR * 10_000 +
             PRODUCT_VERSION_PATCH * 100 +
             PRODUCT_VERSION_FIX
-        versionName = PRODUCT_VERSION
+        versionName = if (nightlyChannel) "$PRODUCT_VERSION-nightly" else PRODUCT_VERSION
     }
 
     signingConfigs {

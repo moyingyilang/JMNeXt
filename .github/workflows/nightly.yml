@@ -1,0 +1,47 @@
+name: Nightly
+
+# 每日构建（北京时间 02:00 = UTC 18:00）。也支持手动触发。
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [nightly]
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android nightly APK（full tracer）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: nightly
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: 安装 SDK 组件
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0-2" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # -Pnightly：applicationId 变 com.jmnext.nightly，可与正式版共存
+      - name: 构建
+        run: ./gradlew --no-daemon -Pnightly :app:assembleFullTracer
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-android-${{ github.run_number }}
+          path: app/build/outputs/apk/full/tracer/*.apk
+          retention-days: 14
