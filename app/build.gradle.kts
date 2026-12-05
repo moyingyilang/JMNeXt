@@ -42,6 +42,9 @@ android {
     // nightly 通道（-Pnightly）：独立 applicationId，可与正式版共存；
     // 只在 nightly 分支的每日构建里开启，正式包不受影响。
     val nightlyChannel = providers.gradleProperty("nightly").isPresent
+    // nightly 的版本号由 CI 注入（时间戳 + 短哈希），不带产品版本号 ——
+    // 它和正式版不是一条版本线，写成 2.4.0-nightly 会让人误以为"基于 2.4.0 的预发布"。
+    val nightlyVersion = providers.gradleProperty("nightlyVersion").orNull
 
     defaultConfig {
         applicationId = if (nightlyChannel) "com.jmnext.nightly" else "com.jmnext"
@@ -77,7 +80,8 @@ android {
             PRODUCT_VERSION_MINOR * 10_000 +
             PRODUCT_VERSION_PATCH * 100 +
             PRODUCT_VERSION_FIX
-        versionName = if (nightlyChannel) "$PRODUCT_VERSION-nightly" else PRODUCT_VERSION
+        versionName = nightlyVersion
+            ?: if (nightlyChannel) "$PRODUCT_VERSION-nightly" else PRODUCT_VERSION
     }
 
     signingConfigs {
@@ -159,13 +163,15 @@ android {
             val base = variant.outputs.firstOrNull()?.versionName?.get() ?: return@onVariants
               // 变体信息进 SemVer 的构建元数据（+ 之后不参与比较）：
               // 2.3.0+android.universal.full.release
-              val buildId = "$PRODUCT_VERSION+android.universal.${variant.flavorName}.${variant.buildType}"
+              // nightly 例外：它跟正式版不是一条版本线，版本号就用 CI 注入的时间戳+短哈希。
+              val buildId = nightlyVersion
+                  ?: "$PRODUCT_VERSION+android.universal.${variant.flavorName}.${variant.buildType}"
               variant.outputs.forEach { it.versionName.set(buildId) }
                 // 产物名用 _ 代替 + 作分隔（有些下载站会把 + 当空格）；
                 // 构建标识本身仍是 2.3.0+android.universal.full.release。
               variant.outputs.forEach { output ->
                   output.outputFileName.set(
-                      "JMNeXt-${PRODUCT_VERSION}_android.universal.${variant.flavorName}.${variant.buildType}.apk",
+                      "JMNeXt-${nightlyVersion ?: PRODUCT_VERSION}_android.universal.${variant.flavorName}.${variant.buildType}.apk",
                   )
               }
         }

@@ -33,7 +33,8 @@ jobs:
         with:
           timeout_minutes: 40
           max_attempts: 3
-          command: ./gradlew --no-daemon -Pnightly :app:assembleFullTracer
+          # nightly 的版本号 = 时间戳 + 短哈希（不挂产品版本号）
+          command: ./gradlew --no-daemon -Pnightly -PnightlyVersion="nightly-$(date -u +%Y%m%d-%H%M)-$(echo $GITHUB_SHA | cut -c1-7)" :app:assembleFullTracer
       - uses: actions/upload-artifact@v4
         with:
           name: android

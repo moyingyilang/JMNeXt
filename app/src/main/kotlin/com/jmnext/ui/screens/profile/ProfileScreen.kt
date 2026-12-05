@@ -477,6 +477,16 @@ private fun AppearanceCard(
             modifier = Modifier.padding(top = Spacing.lg),
         )
         ExpandableOptionRow(
+            title = stringResource(R.string.profile_home_layout),
+            options = listOf(
+                com.jmnext.ui.HomeLayout.Bento to stringResource(R.string.profile_home_layout_bento),
+                com.jmnext.ui.HomeLayout.Classic to stringResource(R.string.profile_home_layout_classic),
+            ),
+            selected = uiOptions.homeLayout,
+            onSelect = { onUiOptionsChange(uiOptions.copy(homeLayout = it)) },
+        )
+
+        ExpandableOptionRow(
             title = stringResource(R.string.profile_theme),
             options = listOf(
                 ThemeMode.System to stringResource(R.string.profile_theme_system),

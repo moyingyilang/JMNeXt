@@ -173,6 +173,11 @@ private fun HomeContent(
     val c = JmTheme.colors
     // 大标题随列表滚动收起：0 = 完全展开，1 = 已收起（显示紧凑顶栏）
     val listState = rememberLazyListState()
+    // 版面可换：Bento 精选 / 经典列表（纯列表，不推图）
+    val bento = com.jmnext.ui.LocalUiOptions.current.homeLayout == com.jmnext.ui.HomeLayout.Bento
+    // 首页分成两屏（2.4.0）：推荐（Bento + 分区）与最新（纯列表）。
+    // 之前两块堆在一个长列表里，"只想刷最新"的人要滚过一整屏推荐。
+    var homeTab by rememberSaveable { mutableIntStateOf(0) }
 
     // 服务端的 promote 会一次性回几十个分区（实测 40+，且标题大量重复），
     // 全部铺成横向行会让首页变成一条没有尽头的滚轴，也失去了「推荐」的意义。
@@ -255,12 +260,16 @@ private fun HomeContent(
             )
         }
 
+        item(key = "home-tabs") {
+            HomeTabs(selected = homeTab, onSelect = { homeTab = it })
+        }
+
         // Bento 精选（2.4.0）：一大三小的不等宽栅格，取代"一行行同尺寸卡片"。
         // 取材顺序：分区里的作品优先，不够再补「最新」，去重后取前四个。
         val featured = (sections.flatMap { it.content } + state.latest)
             .distinctBy { it.id }
             .take(4)
-        if (featured.isNotEmpty()) {
+        if (bento && featured.isNotEmpty()) {
             item(key = "featured-bento") {
                 BentoGrid(
                     items = featured,
@@ -272,7 +281,8 @@ private fun HomeContent(
             }
         }
 
-        // 推荐分区
+        // 推荐分区（只在「推荐」页）
+        if (homeTab == 0) {
         sections.forEach { section ->
             if (section.content.isEmpty()) return@forEach
 
@@ -355,7 +365,10 @@ private fun HomeContent(
             }
         }
 
-        // 最新上架
+        }
+
+        // 最新上架（只在「最新」页）
+        if (homeTab == 1) {
         item(key = "latest-head") { HomeSectionHeader(stringResource(R.string.home_latest)) }
 
         if (state.latestError != null && state.latest.isEmpty()) {
@@ -390,6 +403,7 @@ private fun HomeContent(
                 )
             }
         }
+        }
     }
 
     HomeCompactBar(
@@ -416,6 +430,34 @@ private const val SECTION_STEP = 6
  * 分区标题里那句「→右滑看更多→」（实测第一个分区的标题就是这个）就成了空话 ——
  * 用户能滑到的只有首页带出来的那一小段。
  */
+/** 首页两屏切换：推荐 / 最新。用胶囊行，不用 Tab 下划线（HyperOS 的切换是胶囊）。 */
+@Composable
+private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
+    val c = JmTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        listOf(stringResource(R.string.home_tab_featured), stringResource(R.string.home_tab_latest))
+            .forEachIndexed { index, label ->
+                val active = index == selected
+                Box(
+                    modifier = Modifier
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.pill))
+                        .background(if (active) c.accent else c.surface2)
+                        .clickable { onSelect(index) }
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (active) c.textOnAccent else c.textSecondary,
+                    )
+                }
+            }
+    }
+}
+
 /**
  * Bento 精选栅格（2.4.0）。
  *

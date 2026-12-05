@@ -49,6 +49,9 @@
     <string name="profile_manage_block">Управлять списком блокировок</string>
     <string name="profile_appearance">Оформление</string>
     <string name="profile_style">Стиль</string>
+    <string name="profile_home_layout">Макет главной</string>
+    <string name="profile_home_layout_bento">Bento-подборка</string>
+    <string name="profile_home_layout_classic">Классический список</string>
     <string name="profile_theme">Тема</string>
     <string name="profile_theme_system">Как в системе</string>
     <string name="profile_theme_light">Светлая</string>
@@ -126,6 +129,8 @@
     <string name="home_to_dark">Тёмная тема</string>
     <string name="home_expand_more">Показать больше разделов (осталось %1$d)</string>
     <string name="home_latest">Только что добавлено</string>
+    <string name="home_tab_featured">Избранное</string>
+    <string name="home_tab_latest">Новое</string>
     <string name="home_more">Ещё</string>
     <string name="home_tracking_updated">Обновились %1$d из ваших подписок</string>
     <string name="glass_high">Высокое</string>

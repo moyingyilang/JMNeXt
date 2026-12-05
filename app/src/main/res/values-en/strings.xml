@@ -49,6 +49,9 @@
     <string name="profile_manage_block">Manage block list</string>
     <string name="profile_appearance">Appearance</string>
     <string name="profile_style">Style</string>
+    <string name="profile_home_layout">Home layout</string>
+    <string name="profile_home_layout_bento">Bento picks</string>
+    <string name="profile_home_layout_classic">Classic list</string>
     <string name="profile_theme">Theme</string>
     <string name="profile_theme_system">Follow system</string>
     <string name="profile_theme_light">Light</string>
@@ -126,6 +129,8 @@
     <string name="home_to_dark">Switch to dark</string>
     <string name="home_expand_more">Show more sections (%1$d left)</string>
     <string name="home_latest">Just added</string>
+    <string name="home_tab_featured">Featured</string>
+    <string name="home_tab_latest">Latest</string>
     <string name="home_more">More</string>
     <string name="home_tracking_updated">%1$d of your subscriptions have updates</string>
     <string name="glass_high">High</string>

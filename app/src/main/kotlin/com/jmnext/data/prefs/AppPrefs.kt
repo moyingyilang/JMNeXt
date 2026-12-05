@@ -130,6 +130,7 @@ class AppPrefs(private val sp: KeyValueStore) {
             motionStyle = motionStyle,
             glassQuality = glassQuality,
             loadingAnim = loadingAnim,
+            homeLayout = homeLayout,
         )
         set(value) {
             floatingBottomBar = value.floatingBottomBar
@@ -139,6 +140,7 @@ class AppPrefs(private val sp: KeyValueStore) {
             motionStyle = value.motionStyle
             glassQuality = value.glassQuality
             loadingAnim = value.loadingAnim
+            homeLayout = value.homeLayout
         }
 
     /**
@@ -197,6 +199,12 @@ class AppPrefs(private val sp: KeyValueStore) {
         get() = sp.getString(KEY_APP_ICON, null) ?: com.jmnext.data.AppIcon.OrangeDark.id
         set(value) = sp.putString(KEY_APP_ICON, value)
 
+    var homeLayout: com.jmnext.ui.HomeLayout
+        get() = runCatching {
+            com.jmnext.ui.HomeLayout.valueOf(sp.getString(KEY_HOME_LAYOUT, null) ?: "")
+        }.getOrDefault(com.jmnext.ui.HomeLayout.Bento)
+        set(value) = sp.putString(KEY_HOME_LAYOUT, value.name)
+
     var loadingAnim: com.jmnext.ui.components.LoadingAnim
         get() = runCatching {
             com.jmnext.ui.components.LoadingAnim.valueOf(sp.getString(KEY_LOADING_ANIM, null) ?: "")
@@ -228,6 +236,7 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_SEARCH_HISTORY = "search_history"
         const val KEY_UPDATE_SOURCE = "update_source"
         const val KEY_LOADING_ANIM = "loading_anim"
+        const val KEY_HOME_LAYOUT = "home_layout"
         const val KEY_APP_ICON = "app_icon"
         const val SEARCH_HISTORY_LIMIT = 20
     }

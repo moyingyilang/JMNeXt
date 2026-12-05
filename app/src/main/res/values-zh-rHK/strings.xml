@@ -52,6 +52,9 @@
     <string name="profile_manage_block">管理屏蔽名單</string>
     <string name="profile_appearance">外觀</string>
     <string name="profile_style">風格</string>
+    <string name="profile_home_layout">首頁版面</string>
+    <string name="profile_home_layout_bento">Bento 精選</string>
+    <string name="profile_home_layout_classic">經典列表</string>
     <string name="profile_theme">主題</string>
     <string name="profile_theme_system">跟隨系統</string>
     <string name="profile_theme_light">淺色</string>
@@ -134,6 +137,8 @@
     <string name="home_to_dark">切換到深色</string>
     <string name="home_expand_more">展開更多分區（還有 %1$d 個）</string>
     <string name="home_latest">最新上架</string>
+    <string name="home_tab_featured">精選</string>
+    <string name="home_tab_latest">最新</string>
     <string name="home_more">更多</string>
     <string name="home_tracking_updated">你追的 %1$d 部有更新</string>
 

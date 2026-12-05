@@ -40,7 +40,15 @@ data class UiOptions(
      * 加载指示器样式（2.3.3）。默认保持现状的圆环，升级不改观感。
      */
     val loadingAnim: LoadingAnim = LoadingAnim.Classic,
+    /**
+     * 首页版面（2.4.0）。用户反馈"纯连载不爱吃"——Bento 是给人看图的，
+     * 想踏实刷列表的人应该能换回经典版面。默认 Bento（新的默认观感）。
+     */
+    val homeLayout: HomeLayout = HomeLayout.Bento,
 )
+
+/** 首页版面：Bento 精选栅格 / 经典列表。 */
+enum class HomeLayout { Bento, Classic }
 
 /** 当前生效的可选开关。拿不到时用全默认值 —— 这些开关不该让界面崩掉。 */
 val LocalUiOptions = staticCompositionLocalOf { UiOptions() }

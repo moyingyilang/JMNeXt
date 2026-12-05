@@ -49,6 +49,9 @@
     <string name="profile_manage_block">차단 목록 관리</string>
     <string name="profile_appearance">화면</string>
     <string name="profile_style">스타일</string>
+    <string name="profile_home_layout">홈 레이아웃</string>
+    <string name="profile_home_layout_bento">Bento 추천</string>
+    <string name="profile_home_layout_classic">클래식 목록</string>
     <string name="profile_theme">테마</string>
     <string name="profile_theme_system">시스템 따르기</string>
     <string name="profile_theme_light">라이트</string>
@@ -126,6 +129,8 @@
     <string name="home_to_dark">다크로 전환</string>
     <string name="home_expand_more">섹션 더 보기(%1$d개 남음)</string>
     <string name="home_latest">최신 등록</string>
+    <string name="home_tab_featured">추천</string>
+    <string name="home_tab_latest">최신</string>
     <string name="home_more">더 보기</string>
     <string name="home_tracking_updated">구독 중인 %1$d개 작품에 업데이트가 있습니다</string>
     <string name="glass_high">높음</string>
