@@ -1,6 +1,6 @@
 # JMNeXt
-[![CI](https://github.com/moyingyilang/JMNeXt/actions/workflows/ci.yml/badge.svg)](https://github.com/moyingyilang/JMNeXt/actions/workflows/ci.yml)
-[![Nightly](https://github.com/moyingyilang/JMNeXt/actions/workflows/nightly.yml/badge.svg?branch=nightly)](https://github.com/moyingyilang/JMNeXt/actions/workflows/nightly.yml)
+
+[![Nightly 下载](https://img.shields.io/badge/nightly-%E6%AF%8F%E6%97%A5%E6%9E%84%E5%BB%BA-2ea44f?logo=github)](https://github.com/moyingyilang/JMNeXt/releases/tag/nightly)
 
 JMComic 的第三方客户端，Kotlin + Compose 写的。Android 是主项目，桌面端（Linux / Windows）从 Android 移植出去，两边共用一个 `shared` 数据层。
 

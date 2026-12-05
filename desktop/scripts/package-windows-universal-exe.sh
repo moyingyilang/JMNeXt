@@ -33,7 +33,7 @@ STAGE="$W/stage"; mkdir -p "$STAGE"
 
 echo "== 1/5 两套胖 jar（x64 与 arm64）=="
 for a in x64 arm64; do
-  /opt/gradle-9.8.0/bin/gradle --console=plain fatJar -Ptarget=windows-$a >/dev/null
+  "${GRADLE:-/opt/gradle-9.8.0/bin/gradle}" --console=plain fatJar -Ptarget=windows-$a >/dev/null
   JAR="build/libs/jmnext-windows-$a.jar"
   [ -f "$JAR" ] || { echo "  找不到 $JAR"; exit 1; }
   cp "$JAR" "$STAGE/jmnext-$a.jar"

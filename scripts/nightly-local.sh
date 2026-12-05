@@ -3,10 +3,12 @@
 # Linux x64 交给 CI 的 x86_64 runner 出（本机是 arm64，跨架构要额外的 x64 运行时）。
 # 用法：scripts/nightly-local.sh [输出目录]（默认 dist-nightly）
 set -uo pipefail
+# chroot 里 TMPDIR 可能指向不存在/不可执行的目录（/data/local/tmp 是宿主的）
+export TMPDIR=${TMPDIR:-/tmp}
 cd "$(dirname "$0")/.."
 OUT=${1:-dist-nightly}
 mkdir -p "$OUT"
-V=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' app/build.gradle.kts | head -1)
+V=$(grep -oE 'PRODUCT_VERSION = "[0-9.]+' app/build.gradle.kts | head -1 | grep -oE '[0-9.]+')
 echo "nightly 版本：$V"
 fail=0
 

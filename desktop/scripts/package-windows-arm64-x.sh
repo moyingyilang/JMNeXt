@@ -8,7 +8,7 @@ GATE_EXPECT="$OUT_DIR/Windows-arm64-$VERSION.zip"
 if ! gate_begin win-arm64 "$OUT_DIR" src/main/kotlin ../shared/src/main/kotlin build.gradle.kts ../gradle/libs.versions.toml; then exit 0; fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; STAGE="$W/stage"; mkdir -p "$STAGE"
 echo "== 1/4 fatJar(arm64) + Skiko 原生库 =="
-/opt/gradle-9.8.0/bin/gradle --console=plain fatJar -Ptarget=windows-arm64 >/dev/null
+"${GRADLE:-/opt/gradle-9.8.0/bin/gradle}" --console=plain fatJar -Ptarget=windows-arm64 >/dev/null
 cp build/libs/jmnext-windows-arm64.jar "$STAGE/jmnext.jar"
 curl -sL --max-time 300 -o "$W/skiko.jar" "https://repo1.maven.org/maven2/org/jetbrains/skiko/skiko-awt-runtime-windows-arm64/0.150.1/skiko-awt-runtime-windows-arm64-0.150.1.jar"
 unzip -l "$W/skiko.jar" | grep -q "skiko-windows-arm64.dll" || { echo "  缺 skiko-windows-arm64.dll，拒绝出包"; exit 1; }
