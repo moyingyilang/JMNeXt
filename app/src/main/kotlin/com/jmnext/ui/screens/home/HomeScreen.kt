@@ -12,12 +12,16 @@ import androidx.compose.ui.platform.LocalContext
 import com.jmnext.ui.LocalTagBlocker
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -251,6 +255,23 @@ private fun HomeContent(
             )
         }
 
+        // Bento 精选（2.4.0）：一大三小的不等宽栅格，取代"一行行同尺寸卡片"。
+        // 取材顺序：分区里的作品优先，不够再补「最新」，去重后取前四个。
+        val featured = (sections.flatMap { it.content } + state.latest)
+            .distinctBy { it.id }
+            .take(4)
+        if (featured.isNotEmpty()) {
+            item(key = "featured-bento") {
+                BentoGrid(
+                    items = featured,
+                    coverUrl = { repo.coverUrl(it) },
+                    onOpen = { comic, cover ->
+                        onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
+                    },
+                )
+            }
+        }
+
         // 推荐分区
         sections.forEach { section ->
             if (section.content.isEmpty()) return@forEach
@@ -395,6 +416,118 @@ private const val SECTION_STEP = 6
  * 分区标题里那句「→右滑看更多→」（实测第一个分区的标题就是这个）就成了空话 ——
  * 用户能滑到的只有首页带出来的那一小段。
  */
+/**
+ * Bento 精选栅格（2.4.0）。
+ *
+ * 一大三小：左边一张竖长图（主推），右边三张横条。官方客户端与 HyperOS 的首页
+ * 都是这种"不等宽"的版面，而不是把作品排成一样大小的格子 —— 后者一眼就是列表。
+ */
+@Composable
+private fun BentoGrid(
+    items: List<com.jmnext.data.remote.dto.ListItem>,
+    coverUrl: (com.jmnext.data.remote.dto.ListItem) -> String,
+    onOpen: (com.jmnext.data.remote.dto.ListItem, String) -> Unit,
+) {
+    val big = items.first()
+    val rest = items.drop(1).take(3)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.lg)
+            .height(340.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        BentoTile(
+            item = big,
+            coverUrl = coverUrl(big),
+            onOpen = { onOpen(big, coverUrl(big)) },
+            big = true,
+            modifier = Modifier.weight(1.25f).fillMaxHeight(),
+        )
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            rest.forEach { comic ->
+                BentoTile(
+                    item = comic,
+                    coverUrl = coverUrl(comic),
+                    onOpen = { onOpen(comic, coverUrl(comic)) },
+                    big = false,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+/** Bento 里的一格：封面 + 渐变 + 标题；大格额外给「开始阅读」。 */
+@Composable
+private fun BentoTile(
+    item: com.jmnext.data.remote.dto.ListItem,
+    coverUrl: String,
+    onOpen: () -> Unit,
+    big: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.lg))
+            .clickable(onClick = onOpen),
+    ) {
+        coil3.compose.AsyncImage(
+            model = coverUrl,
+            contentDescription = item.name,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(
+                        com.jmnext.ui.theme.Overlay.scrim.copy(alpha = 0f),
+                        com.jmnext.ui.theme.Overlay.scrim,
+                    ),
+                ),
+            ),
+        )
+        Column(
+            modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.sm),
+        ) {
+            Text(
+                text = item.name.orEmpty(),
+                style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
+                color = com.jmnext.ui.theme.Overlay.onImage,
+                maxLines = if (big) 2 else 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (big) {
+                item.author?.takeIf { it.isNotBlank() }?.let { author ->
+                    Text(
+                        text = author,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = com.jmnext.ui.theme.Overlay.onImageSecondary,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.height(Spacing.xs))
+                Box(
+                    modifier = Modifier
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.pill))
+                        .background(com.jmnext.ui.theme.Overlay.pill)
+                        .padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.detail_start),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = com.jmnext.ui.theme.Overlay.onPill,
+                    )
+                }
+            }
+        }
+    }
+}
+
 /**
  * 首页大标题（2.3.5，HyperOS 式）。
  *

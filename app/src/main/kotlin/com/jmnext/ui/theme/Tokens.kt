@@ -278,3 +278,22 @@ object FontSize {
     val label = 13.sp
     val caption = 11.5.sp
 }
+
+/**
+ * 压在图片上的前景令牌（2.4.0）。
+ *
+ * 封面/hero/Bento 这类"图上叠字"的场景不能用语义色 —— 主题色是给"界面表面"用的，
+ * 压在照片上会随主题变而失去对比。这里集中定义在图片上的遮罩与文字颜色，
+ * 避免各页面自己写 `Color(0xD9000000)` 这种魔法值。
+ */
+object Overlay {
+    /** 底部的黑遮罩：图上的白字靠它保证可读。 */
+    val scrim = Color(0xD9000000)
+    /** 图上的主文字。 */
+    val onImage = Color.White
+    /** 图上的次要文字（作者、说明）。 */
+    val onImageSecondary = Color(0xCCFFFFFF)
+    /** 遮罩上的实心胶囊（浅色）+ 其上的字。 */
+    val pill = Color(0xCCFFFFFF)
+    val onPill = Color.Black
+}
