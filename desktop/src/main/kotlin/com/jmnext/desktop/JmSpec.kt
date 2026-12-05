@@ -79,22 +79,25 @@ data class JmSpec(
 
 object JmSpecs {
 
-    /** Windows 11：窗口 8、控件 4；Acrylic 有描边与高光。 */
+    /**
+     * Windows 11 气质 + HyperOS 几何（2.3.4.x，与 Android 的 windowGlass 同步）：
+     * 圆角 8/10/12/16/20、按压改弹簧。旧的 2/4/6/8/12 在手机上显得方硬，桌面同样跟着改。
+     */
     val windowGlass = JmSpec(
         wallpaperScrim = 0.34f,
-        radius = RadiusScale(xs = 2.dp, sm = 4.dp, md = 6.dp, lg = 8.dp, xl = 12.dp),
+        radius = RadiusScale(xs = 8.dp, sm = 10.dp, md = 12.dp, lg = 16.dp, xl = 20.dp),
         surface = SurfaceSpec(
             fillAlphaScale = 1f,
             accentTint = 0f,
             hairline = 1.dp,
             innerHighlight = true,
             backdropSaturate = 1.65f,
-            noise = 0.5f,
+            noise = 0.6f,
             shadows = listOf(0.dp, 0.dp, 0.dp),
             pressScale = 0.985f,
         ),
         type = standardType(),
-        motion = MotionSpec(fast = 120, base = 200, slow = 320, springy = false),
+        motion = MotionSpec(fast = 120, base = 200, slow = 320, springy = true),
     )
 
     /** 半透明：与 WindowGlass 同一套几何，差别在填充更透、铺一点强调色。 */
