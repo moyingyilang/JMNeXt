@@ -25,6 +25,11 @@ data class HomeUiState(
     val latest: List<ListItem> = emptyList(),
     val latestTotal: Int = 0,
     val latestError: String? = null,
+    /** C108 标签页（首页第三个可选源）：直接搜关键词，结果当作一列作品。 */
+    val c108: List<ListItem> = emptyList(),
+    val c108Loading: Boolean = false,
+    val c108Error: String? = null,
+    val c108Exhausted: Boolean = false,
     val loadingMore: Boolean = false,
     /**
      * 「续加」这一路自己的错误。
@@ -104,6 +109,56 @@ class HomeViewModel(private val repo: JmRepository) : ViewModel() {
      * 服务端给 total 时按其判断是否到底；只给裸数组时无法预知终点，
      * 就以「本页返回为空」为界停止追加。
      */
+    private var c108Page = 0
+
+    /** 首次切到 C108 标签时拉一页；已经拉过就不重复请求。 */
+    fun loadC108(force: Boolean = false) {
+        val s = _state.value
+        if (!force && (s.c108Loading || s.c108.isNotEmpty())) return
+        c108Page = 0
+        _state.update { it.copy(c108Loading = true, c108Error = null, c108Exhausted = false) }
+        viewModelScope.launch {
+            runCatching { repo.search("C108", page = 1) }
+                .onSuccess { result ->
+                    c108Page = 1
+                    val list = result.page.items
+                    _state.update {
+                        it.copy(
+                            c108 = list,
+                            c108Loading = false,
+                            c108Exhausted = list.size < pageSize,
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(c108Loading = false, c108Error = e.message) }
+                }
+        }
+    }
+
+    fun loadMoreC108() {
+        val s = _state.value
+        if (s.c108Loading || s.c108.isEmpty() || s.c108Exhausted || s.c108Error != null) return
+        _state.update { it.copy(c108Loading = true) }
+        viewModelScope.launch {
+            runCatching { repo.search("C108", page = c108Page + 1) }
+                .onSuccess { result ->
+                    c108Page += 1
+                    val list = result.page.items
+                    _state.update {
+                        it.copy(
+                            c108 = it.c108 + list,
+                            c108Loading = false,
+                            c108Exhausted = list.isEmpty() || list.size < pageSize,
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(c108Loading = false, c108Error = e.message) }
+                }
+        }
+    }
+
     fun loadMore() {
         val s = _state.value
         if (s.loading || s.loadingMore || s.latest.isEmpty()) return

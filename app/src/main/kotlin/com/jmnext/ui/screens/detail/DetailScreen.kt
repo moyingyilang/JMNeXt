@@ -1423,30 +1423,53 @@ private fun ChapterPager(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        slice.forEachIndexed { index, chapter ->
-            val number = safePage * chunkSize + index + 1
-            com.jmnext.ui.components.JmCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { onReadChapter(chapter.id) },
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = chapter.sort ?: number.toString(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = c.accent,
-                        modifier = Modifier.width(48.dp),
-                    )
-                    Text(
-                        text = chapter.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.reader_chapter_fmt, number),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = c.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
+        // 章节目录改成一组行（分组列表）：一块表面 + 行内分隔线 + 行尾箭头，
+        // 不再每话一张卡 —— 一部作品几十话，卡片会叠成一堵墙。
+        com.jmnext.ui.components.GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            level = GlassLevel.Card,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.md)) {
+                slice.forEachIndexed { index, chapter ->
+                    val number = safePage * chunkSize + index + 1
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable { onReadChapter(chapter.id) }
+                            .drawBehind {
+                                if (index != slice.lastIndex) {
+                                    drawLine(
+                                        color = c.stroke,
+                                        start = Offset(0f, size.height),
+                                        end = Offset(size.width, size.height),
+                                        strokeWidth = 1.dp.toPx(),
+                                    )
+                                }
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = chapter.sort ?: number.toString(),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = c.accent,
+                            modifier = Modifier.width(48.dp),
+                        )
+                        Text(
+                            text = chapter.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.reader_chapter_fmt, number),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = c.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = c.textTertiary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         }

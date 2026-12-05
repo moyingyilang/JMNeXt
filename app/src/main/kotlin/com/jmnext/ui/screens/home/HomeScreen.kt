@@ -99,6 +99,11 @@ fun HomeScreen(
         factory = viewModelFactory { initializer { HomeViewModel(repo) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
+    // 首页三个标签：精选 / 最新 / C108（C108 直接搜关键词，结果当作一列作品）
+    var homeTab by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(homeTab) {
+        if (homeTab == 2) vm.loadC108()
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         // 2.3.5：首页不再用固定顶栏，改成「大标题随滚动收起」的 HyperOS 式头部
@@ -139,6 +144,12 @@ fun HomeScreen(
                     onToggleTheme = onToggleTheme,
                     onRefresh = { vm.refresh() },
                     onOpenSearch = onOpenSearch,
+                    homeTab = homeTab,
+                    onSelectTab = {
+                        homeTab = it
+                        if (it == 2) vm.loadC108()
+                    },
+                    onLoadMoreC108 = { vm.loadMoreC108() },
                 )
                 DailyQuickFab(
                     repo = repo,
@@ -173,15 +184,16 @@ private fun HomeContent(
     onToggleTheme: () -> Unit,
     onRefresh: () -> Unit,
     onOpenSearch: (String) -> Unit,
+    homeTab: Int,
+    onSelectTab: (Int) -> Unit,
+    onLoadMoreC108: () -> Unit,
 ) {
     val c = JmTheme.colors
     // 大标题随列表滚动收起：0 = 完全展开，1 = 已收起（显示紧凑顶栏）
     val listState = rememberLazyListState()
     // 版面可换：Bento 精选 / 经典列表（纯列表，不推图）
     val bento = com.jmnext.ui.LocalUiOptions.current.homeLayout == com.jmnext.ui.HomeLayout.Bento
-    // 首页分成两屏（2.4.0）：推荐（Bento + 分区）与最新（纯列表）。
-    // 之前两块堆在一个长列表里，"只想刷最新"的人要滚过一整屏推荐。
-    var homeTab by rememberSaveable { mutableIntStateOf(0) }
+    // 三个标签的状态由 HomeScreen 持有（切到 C108 时要触发它自己的加载）
 
     // 服务端的 promote 会一次性回几十个分区（实测 40+，且标题大量重复），
     // 全部铺成横向行会让首页变成一条没有尽头的滚轴，也失去了「推荐」的意义。
@@ -265,11 +277,7 @@ private fun HomeContent(
         }
 
         item(key = "home-tabs") {
-            HomeTabs(
-                selected = homeTab,
-                onSelect = { homeTab = it },
-                onOpenSearch = onOpenSearch,
-            )
+            HomeTabs(selected = homeTab, onSelect = onSelectTab)
         }
 
         // Bento 精选（2.4.0）：一大三小的不等宽栅格，取代"一行行同尺寸卡片"。
@@ -440,18 +448,17 @@ private const val SECTION_STEP = 6
  */
 /** 首页两屏切换：推荐 / 最新。用胶囊行，不用 Tab 下划线（HyperOS 的切换是胶囊）。 */
 @Composable
-private fun HomeTabs(
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    onOpenSearch: (String) -> Unit,
-) {
+private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
     val c = JmTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        listOf(stringResource(R.string.home_tab_featured), stringResource(R.string.home_tab_latest))
-            .forEachIndexed { index, label ->
+        listOf(
+            stringResource(R.string.home_tab_featured),
+            stringResource(R.string.home_tab_latest),
+            "C108",
+        ).forEachIndexed { index, label ->
                 val active = index == selected
                 Box(
                     modifier = Modifier
@@ -467,20 +474,6 @@ private fun HomeTabs(
                     )
                 }
             }
-        // C108 快捷入口：点一下直接带着关键词进搜索页
-        Box(
-            modifier = Modifier
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.pill))
-                .background(c.accentSoft)
-                .clickable { onOpenSearch("C108") }
-                .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-        ) {
-            Text(
-                text = "C108",
-                style = MaterialTheme.typography.labelLarge,
-                color = c.accent,
-            )
-        }
     }
 }
 

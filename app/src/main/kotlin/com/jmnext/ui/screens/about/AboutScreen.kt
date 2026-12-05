@@ -376,8 +376,8 @@ private suspend fun fetchLatestTag(client: okhttp3.OkHttpClient): String? = with
 
 @Composable
 private fun InfoCard(title: String, content: @Composable () -> Unit) {
-    // 统一到 JmSectionCard（与设置页同一份实现）
-    com.jmnext.ui.components.JmSectionCard(title = title) { content() }
+    // 2.4.0：关于页也走**扁平分组**，和设置页同一套排法（标题在面上、无卡片）
+    com.jmnext.ui.components.JmSettingsSection(title = title) { content() }
 }
 
 @Composable
