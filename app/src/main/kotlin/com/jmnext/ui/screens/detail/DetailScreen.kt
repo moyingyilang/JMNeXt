@@ -9,6 +9,7 @@ import com.jmnext.data.prefs.FavoriteStore
 import com.jmnext.data.prefs.SharedPrefsKeyValueStore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -60,6 +61,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
@@ -872,10 +875,37 @@ private fun DetailHeader(
     onBlockAuthor: (() -> Unit)?,
 ) {
     val c = JmTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
+    // HyperOS 式 hero（2.4.0）：封面自身做背景并高斯模糊 + 渐变遮罩，前景再放封面与标题。
+    // 模糊只作用在这一块 hero 上，滚动时它会随列表滚出，不会给整页持续付费。
+    Box(Modifier.fillMaxWidth()) {
+        AsyncImage(
+            model = coverUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .matchParentSize()
+                .blur(28.dp)
+                .alpha(0.45f),
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(
+                        c.backdrop.first().copy(alpha = 0.10f),
+                        c.backdrop.first().copy(alpha = 0.92f),
+                    ),
+                ),
+            ),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(
+                start = Spacing.lg,
+                end = Spacing.lg,
+                top = Spacing.xl,
+                bottom = Spacing.md,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
         AsyncImage(
             model = coverUrl,
             contentDescription = title,
@@ -962,6 +992,7 @@ private fun DetailHeader(
             addTime?.takeIf { it.isNotBlank() }?.let {
                 Text(stringResource(R.string.detail_updated_fmt, it), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
+        }
         }
     }
 }
