@@ -16,7 +16,7 @@
 #   jre-win-x64.zip     https://mirrors.tuna.tsinghua.edu.cn/Adoptium/17/jre/x64/windows/
 #                       OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip
 #   jre-win-arm64.zip   https://mirrors.tuna.tsinghua.edu.cn/Adoptium/21/jre/aarch64/windows/
-#                       OpenJDK21U-jre_aarch64_windows_hotspot_21.0.12.1_1.zip
+#                       OpenJDK21U-jre_aarch64_windows_hotspot_21.0.10_7.zip
 #   （x64 用 17、arm64 用 21 是因为 Adoptium 没有 17 的 windows-aarch64 JRE；
 #     两套运行时只需能跑同一份 jar，版本不同无影响）
 # 本机注意：环境里没有 curl，回退下载走 python3，且 AppImage/NSIS 相关工具需 apt 装（nsis、p7zip-full、file）。
@@ -55,8 +55,8 @@ for a in x64 arm64; do
 done
 
 echo "== 3/5 两套 Temurin 21 运行时（缓存优先，两个架构都校验是有效 zip）=="
-for pair in "x64:$HOME/.cache/win-jre-x64.zip:OpenJDK21U-jre_x64_windows_hotspot_21.0.12.1_1.zip:x64" \
-            "arm64:$HOME/.cache/win-jre-arm64.zip:OpenJDK21U-jre_aarch64_windows_hotspot_21.0.12.1_1.zip:aarch64"; do
+for pair in "x64:$HOME/.cache/win-jre-x64.zip:OpenJDK21U-jre_x64_windows_hotspot_21.0.10_7.zip:x64" \
+            "arm64:$HOME/.cache/win-jre-arm64.zip:OpenJDK21U-jre_aarch64_windows_hotspot_21.0.10_7.zip:aarch64"; do
   a=${pair%%:*}; rest=${pair#*:}; CACHE=${rest%%:*}; rest=${rest#*:}; FILE=${rest%%:*}; dir=${rest##*:}
   JREZ="$W/jre-$a.zip"
   if [ -s "$CACHE" ]; then
@@ -68,7 +68,7 @@ for pair in "x64:$HOME/.cache/win-jre-x64.zip:OpenJDK21U-jre_x64_windows_hotspot
     for base in \
       "https://mirrors.tuna.tsinghua.edu.cn/Adoptium/21/jre/$dir/windows" \
       "https://mirror.nju.edu.cn/Adoptium/21/jre/$dir/windows" \
-      "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1" ; do
+      "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.10%2B7" ; do
       [ -s "$JREZ" ] && [ "$(stat -c %s "$JREZ")" -gt 1000000 ] && break
       python3 -c 'import urllib.request,sys
 try: urllib.request.urlretrieve(sys.argv[1],sys.argv[2])

@@ -4,7 +4,7 @@
 # 用法：scripts/nightly-local.sh [输出目录]（默认 dist-nightly）
 set -uo pipefail
 # chroot 里 TMPDIR 可能指向不存在/不可执行的目录（/data/local/tmp 是宿主的）
-export TMPDIR=${TMPDIR:-/tmp}
+export TMPDIR=/tmp
 cd "$(dirname "$0")/.."
 OUT=${1:-dist-nightly}
 mkdir -p "$OUT"
