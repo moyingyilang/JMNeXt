@@ -174,16 +174,11 @@ private fun NotificationCard(
 ) {
     val c = JmTheme.colors
     val updates = item.followedUpdates()
-    GlassSurface(
-        level = GlassLevel.Card,
+    com.jmnext.ui.components.JmCard(
         shape = RoundedCornerShape(Radius.md),
-        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         onClick = onMarkRead,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 if (!item.isRead) {
                     // 未读用一个圆点表示，而不是整行加粗 —— 加粗会让整屏都在喊
@@ -232,7 +227,6 @@ private fun NotificationCard(
                     Text(text = body, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                 }
             }
-        }
     }
 }
 

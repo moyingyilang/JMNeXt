@@ -664,9 +664,9 @@ private fun TagBlockedNotice(
     modifier: Modifier = Modifier,
 ) {
     val c = JmTheme.colors
-    GlassSurface(modifier = modifier.fillMaxWidth(), level = GlassLevel.Card) {
+    com.jmnext.ui.components.JmCard(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(

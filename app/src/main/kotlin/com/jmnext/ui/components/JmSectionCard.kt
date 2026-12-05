@@ -108,10 +108,18 @@ fun JmCard(
     padding: androidx.compose.ui.unit.Dp = Spacing.md,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     tinted: Boolean = false,
+    /** 需要更小圆角的场景（如通知卡）显式传；默认跟主题走。 */
+    shape: androidx.compose.ui.graphics.Shape? = null,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    GlassSurface(modifier = modifier.fillMaxWidth(), level = level, tinted = tinted, onClick = onClick) {
+    GlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        level = level,
+        shape = shape ?: androidx.compose.foundation.shape.RoundedCornerShape(com.jmnext.ui.theme.Radius.lg),
+        tinted = tinted,
+        onClick = onClick,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(padding),
             verticalArrangement = verticalArrangement,
