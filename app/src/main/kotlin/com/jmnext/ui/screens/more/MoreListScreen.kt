@@ -3,6 +3,8 @@ package com.jmnext.ui.screens.more
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.jmnext.R
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -322,7 +324,7 @@ fun MoreListScreen(
     }
 }
 
-/** 连载更新的两个筛选维度：作品类型 / 星期。 */
+/** 连载更新的两个筛选维度：作品类型 / 星期 —— 一条胶囊筛选栏。 */
 @Composable
 private fun WeeklyFilterBar(
     type: WeeklyType,
@@ -330,47 +332,25 @@ private fun WeeklyFilterBar(
     onType: (WeeklyType) -> Unit,
     onDay: (WeeklyDay) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        ChipRow(
-            label = stringResource(R.string.more_type_label),
-            options = WeeklyType.entries.map { it to stringResource(it.labelRes) },
-            selected = type,
-            onSelect = onType,
-        )
-        ChipRow(
-            label = stringResource(R.string.more_day_label),
-            options = WeeklyDay.entries.map { it to stringResource(it.labelRes) },
-            selected = day,
-            onSelect = onDay,
-        )
-    }
-}
-
-@Composable
-private fun <T> ChipRow(
-    label: String,
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = JmTheme.colors.textTertiary,
-            modifier = Modifier.padding(start = Spacing.lg, end = Spacing.sm),
+        com.jmnext.ui.components.JmFilterPill(
+            label = stringResource(type.labelRes),
+            options = WeeklyType.entries.map { it.key to stringResource(it.labelRes) },
+            selected = type.key,
+            onSelect = { key -> WeeklyType.entries.find { it.key == key }?.let(onType) },
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            items(options) { (value, text) ->
-                FilterChip(
-                    selected = selected == value,
-                    onClick = { if (selected != value) onSelect(value) },
-                    label = { Text(text, style = MaterialTheme.typography.labelSmall) },
-                )
-            }
-        }
+        com.jmnext.ui.components.JmFilterPill(
+            label = stringResource(day.labelRes),
+            options = WeeklyDay.entries.map { it.key.toString() to stringResource(it.labelRes) },
+            selected = day.key.toString(),
+            onSelect = { key -> WeeklyDay.entries.find { it.key.toString() == key }?.let(onDay) },
+        )
     }
 }
