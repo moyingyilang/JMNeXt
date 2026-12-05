@@ -146,24 +146,11 @@ StatusLine(status, busy)
 
 @Composable
 private fun Card(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp)
-                .clip(RoundedCornerShape(Radius.md))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) { content() }
-    }
+    // 统一到 JmSectionCard（与 Android 的 JmSectionCard 同构，间距全部走 token）
+    JmSectionCard(title = title, content = content)
 }
 
 @Composable
 private fun InfoRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
-    }
+    JmInfoRow(label, value)
 }
