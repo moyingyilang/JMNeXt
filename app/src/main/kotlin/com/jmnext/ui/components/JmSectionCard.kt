@@ -93,3 +93,23 @@ fun JmInfoRow(
         Text(text = value, style = MaterialTheme.typography.bodyMedium, color = c.text)
     }
 }
+
+/**
+ * 无标题卡片：详情页的简介、下载入口、标签收藏、评论入口都是同一个形状。
+ *
+ * 之前每处都写 `GlassSurface(...) { Column/Row(Modifier.padding(...)) }`，内边距一会 12 一会 16，
+ * 这就是"拼出来的"来源之一。现在统一：外层的水平留白由调用方给（列表页统一 16dp），
+ * 卡片内部的 padding 固定走 [Spacing.md]，要更松用参数显式声明。
+ */
+@Composable
+fun JmCard(
+    modifier: Modifier = Modifier,
+    level: GlassLevel = GlassLevel.Card,
+    padding: androidx.compose.ui.unit.Dp = Spacing.md,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GlassSurface(modifier = modifier.fillMaxWidth(), level = level, onClick = onClick) {
+        Column(modifier = Modifier.fillMaxWidth().padding(padding), content = content)
+    }
+}

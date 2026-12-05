@@ -1191,15 +1191,14 @@ private fun DetailContent(
         // 简介
         detail.description?.takeIf { it.isNotBlank() }?.let { desc ->
             item(key = "desc") {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                    level = GlassLevel.Card,
+                com.jmnext.ui.components.JmCard(
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
+                    padding = Spacing.lg,
                 ) {
                     Text(
                         text = desc,
                         style = MaterialTheme.typography.bodyLarge,
                         color = c.textSecondary,
-                        modifier = Modifier.padding(Spacing.lg),
                     )
                 }
             }
@@ -1209,13 +1208,12 @@ private fun DetailContent(
         // 这里做成一个动作 —— 拿到服务端给的 download_url 后交给系统下载器，
         // 不在应用里另造一个下载管理器（系统那个能断点续传、能后台、能通知）。
         item(key = "download") {
-            GlassSurface(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                level = GlassLevel.Card,
+            com.jmnext.ui.components.JmCard(
+                modifier = Modifier.padding(horizontal = Spacing.lg),
                 onClick = onDownload,
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
