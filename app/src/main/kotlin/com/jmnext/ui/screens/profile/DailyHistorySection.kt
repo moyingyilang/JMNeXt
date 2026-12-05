@@ -180,7 +180,7 @@ fun DailyHistorySection(
                             style = MaterialTheme.typography.labelSmall,
                             color = c.textOnAccent,
                             modifier = Modifier
-                                .padding(2.dp)
+                                .padding(Spacing.xxs)
                                 .clip(RoundedCornerShape(Radius.sm))
                                 .background(c.accent)
                                 .padding(horizontal = 4.dp, vertical = 1.dp),

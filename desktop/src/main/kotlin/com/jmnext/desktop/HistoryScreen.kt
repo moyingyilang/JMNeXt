@@ -158,7 +158,7 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 tl("历史"),
@@ -184,9 +184,9 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(168.dp),
-                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 items(items, key = { it.id }) { item ->

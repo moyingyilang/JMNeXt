@@ -109,7 +109,7 @@ fun RandomFab(
                 contentDescription = stringResource(R.string.random_fab_cd),
                 tint = c.accent,
                 modifier = Modifier
-                    .padding(14.dp)
+                    .padding(Spacing.md)
                     .rotate(spin.value),
             )
         }
@@ -227,7 +227,7 @@ fun DailyQuickFab(
                 imageVector = if (signedToday) Icons.Filled.Check else Icons.Filled.CalendarMonth,
                 contentDescription = if (signedToday) stringResource(R.string.checkin_today_done) else stringResource(R.string.checkin_quick),
                 tint = c.text,
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(Spacing.md),
             )
         }
     }

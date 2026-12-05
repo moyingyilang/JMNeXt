@@ -3,6 +3,7 @@ package com.jmnext.ui.screens.settings
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.jmnext.R
+import com.jmnext.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,8 +66,8 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.dav_back)) }
@@ -129,7 +130,7 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
             style = MaterialTheme.typography.labelSmall,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 enabled = !busy && cfg.isUsable,
                 onClick = {
@@ -143,7 +144,7 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
                     }
                 },
             ) { Text(if (busy) stringResource(R.string.dav_syncing) else stringResource(R.string.dav_sync_now)) }
-            if (busy) CircularProgressIndicator(Modifier.padding(4.dp))
+            if (busy) CircularProgressIndicator(Modifier.padding(Spacing.xs))
         }
 
         if (message.isNotEmpty()) {
