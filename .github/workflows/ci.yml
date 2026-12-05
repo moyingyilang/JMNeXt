@@ -21,11 +21,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
-      # compileSdk / build-tools 从项目里读，别在 CI 里再写死一份
+      # ubuntu-latest 自带 Android SDK（ANDROID_HOME 已设置），直接用它的 sdkmanager
+      # 装需要的 platform/build-tools。setup-android 动作在 CI 上会先失败一次，去掉更稳。
       - name: 安装 SDK 组件
         run: |
+          sdkmanager --version
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0-2" > /dev/null
 
