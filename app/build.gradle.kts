@@ -199,8 +199,10 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
             isDebuggable = true
-            applicationIdSuffix = ".tracer"
-            versionNameSuffix = "-tracer"
+            // nightly 通道要求包名就是 com.jmnext.nightly（不带 .tracer 后缀），
+            // 这样与正式包（com.jmnext）共存且身份明确；只有 nightly 分支的构建会走到这里。
+            applicationIdSuffix = if (nightlyChannel) "" else ".tracer"
+            versionNameSuffix = if (nightlyChannel) "-nightly" else "-tracer"
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "DEBUG_LOG", "true")
         }

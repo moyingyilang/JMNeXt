@@ -1,9 +1,9 @@
 name: Nightly
 
-# 每日构建（北京时间 02:00 = UTC 18:00）。也支持手动触发。
+# 每日构建：北京时间 00:00（= UTC 16:00）。也支持手动触发。
 on:
   schedule:
-    - cron: '0 18 * * *'
+    - cron: '0 16 * * *'
   workflow_dispatch:
   push:
     branches: [nightly]
