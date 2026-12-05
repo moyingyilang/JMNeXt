@@ -76,7 +76,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
       - name: 交叉打包
-        run: GRADLE=./gradlew ./scripts/ci-linux-arm64.sh "$PWD/dist-nightly"
+        run: GRADLE="$PWD/gradlew" ./scripts/ci-linux-arm64.sh "$PWD/dist-nightly"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-arm64
