@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.jmnext.ui.theme.JmSpring
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
 
@@ -64,8 +65,8 @@ fun <T> ExpandableOptionRow(
     val arrow by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         // 阻尼 0.55：比展开动画更“脆”，点下去箭头立刻甩过去
-        animationSpec = if (com.jmnext.LiteFeatures.ENABLED) tween(0) else
-        spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        // HyperOS：箭头旋转用轻微欠阻尼，快且不拖
+        animationSpec = if (com.jmnext.LiteFeatures.ENABLED) tween(0) else JmSpring.snap,
         label = "arrow",
     )
     val current = options.firstOrNull { it.first == selected }?.second ?: ""
@@ -76,7 +77,8 @@ fun <T> ExpandableOptionRow(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.98f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        // HyperOS：按压是临界阻尼，按下只缩一点、抬起立刻回位，不过冲
+        animationSpec = if (com.jmnext.LiteFeatures.ENABLED) tween(0) else JmSpring.press,
         label = "press-scale",
     )
 

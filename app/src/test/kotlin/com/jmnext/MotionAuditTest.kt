@@ -18,6 +18,7 @@ class MotionAuditTest {
     /** 允许出现字面量的文件（相对 app/src/main/kotlin/）。 */
     private val allowed = mapOf(
         "com/jmnext/ui/theme/JmMotion.kt" to "token 定义本身",
+        "com/jmnext/ui/theme/JmSpring.kt" to "HyperOS 风格弹簧分档的定义处（物理参数，不是时长 token）",
         "com/jmnext/ui/theme/ReduceMotion.kt" to "退化时的 120ms 常量",
         "com/jmnext/ui/JmNavHost.kt" to "reduce-motion 退化与 Tab spring（物理/降级分支）",
         "com/jmnext/ui/components/FloatingBottomBar.kt" to "拖拽回弹的物理弹簧",

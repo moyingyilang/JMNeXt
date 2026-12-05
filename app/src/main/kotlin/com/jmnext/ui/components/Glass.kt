@@ -40,6 +40,7 @@ import com.jmnext.ui.LocalWallpaper
 import com.jmnext.ui.LocalUiOptions
 import com.jmnext.ui.theme.jmShape
 import com.jmnext.ui.theme.Elevation
+import com.jmnext.ui.theme.JmSpring
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Sizing
@@ -106,7 +107,7 @@ fun GlassSurface(
     val scale by animateFloatAsState(
         targetValue = if (pressed) surface.pressScale else 1f,
         animationSpec = if (spec.motion.springy) {
-            spring(dampingRatio = 0.55f, stiffness = 900f)
+            JmSpring.press
         } else {
             tween(spec.motion.fast)
         },

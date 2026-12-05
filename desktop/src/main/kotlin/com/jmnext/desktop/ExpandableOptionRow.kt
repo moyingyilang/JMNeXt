@@ -50,7 +50,8 @@ fun <T> ExpandableOptionRow(
     var expanded by remember { mutableStateOf(false) }
     val arrow by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        // HyperOS：头行按压/箭头用轻微欠阻尼，不过冲
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
         label = "desktop-arrow",
     )
     val current = options.firstOrNull { it.first == selected }?.second ?: ""
@@ -85,7 +86,7 @@ fun <T> ExpandableOptionRow(
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(
-                animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
             ) + fadeIn(tween(140)),
             exit = shrinkVertically(
                 animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
