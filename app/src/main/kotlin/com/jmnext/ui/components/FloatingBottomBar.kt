@@ -146,7 +146,8 @@ fun FloatingBottomBar(
     // 底栏是"定位"用的，晃两下会让人怀疑是不是没点中。
     val snapSpec = remember(motion.springy) {
         if (motion.springy) {
-            spring<Float>(dampingRatio = 0.72f, stiffness = 420f)
+            // HyperOS：欠阻尼但收得住（0.72 会来回晃，底栏不该晃两下）
+            spring<Float>(dampingRatio = 0.85f, stiffness = 450f)
         } else {
             spring<Float>(dampingRatio = 1f, stiffness = 300f)
         }
@@ -188,10 +189,18 @@ fun FloatingBottomBar(
                 val itemWidthPx = with(LocalDensity.current) { itemWidth.toPx() }
 
                 // 松手：吸附到最近一栏并切过去（拖动期间不切页）。
-                fun settleToNearest() {
+                /**
+                 * 松手吸附。
+                 *
+                 * [velocityTabs] 是松手瞬间的速度（单位：栏/秒，来自 VelocityTracker）。
+                 * 交给 `animateTo` 的 initialVelocity 后，胶囊会**顺着手指方向继续滑**再收住 ——
+                 * 这就是"跟手"的实质；没有速度继承时，快速甩动会突然一顿然后从头开始。
+                 */
+                fun settleToNearest(velocityTabs: Float = 0f) {
                     val target = nearestTab(pill.value, tabCount)
                     dragging = false
-                    scope.launch { pill.animateTo(target.toFloat(), snapSpec) }
+                    val v = velocityTabs.coerceIn(-12f, 12f)
+                    scope.launch { pill.animateTo(target.toFloat(), snapSpec, initialVelocity = v) }
                     if (target != latestSelectedIndex) latestOnSelect(target)
                 }
 
@@ -216,18 +225,26 @@ fun FloatingBottomBar(
                         .fillMaxSize()
                         .selectableGroup()
                         .pointerInput(tabCount, itemWidthPx) {
+                            val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
                             detectHorizontalDragGestures(
-                                onDragStart = { dragging = true },
+                                onDragStart = {
+                                    dragging = true
+                                    tracker.resetTracking()
+                                },
                                 onHorizontalDrag = { change, dragAmount ->
                                     // 自己消费掉：否则同一次横拖会被下面的可点区域当成滑动
                                     change.consume()
+                                    tracker.addPosition(change.uptimeMillis, change.position)
                                     scope.launch {
                                         pill.snapTo(
                                             clampPill(pill.value + dragAmount / itemWidthPx, tabCount),
                                         )
                                     }
                                 },
-                                onDragEnd = { settleToNearest() },
+                                onDragEnd = {
+                                    val vx = tracker.calculateVelocity().x / itemWidthPx
+                                    settleToNearest(vx)
+                                },
                                 onDragCancel = {
                                     dragging = false
                                     scope.launch {
