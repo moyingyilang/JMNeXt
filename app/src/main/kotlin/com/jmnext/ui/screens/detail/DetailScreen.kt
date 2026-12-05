@@ -1129,14 +1129,10 @@ private fun DetailContent(
         // 之前只给第一个标签一个「不再屏蔽」，用户点下去会以为全部撤销了。
         if (blockedTags.isNotEmpty() || blockedAuthor) {
             item(key = "blocked") {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                    level = GlassLevel.Card,
+                com.jmnext.ui.components.JmCard(
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
-                    ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Filled.Block,
@@ -1182,7 +1178,6 @@ private fun DetailContent(
                                     Text(stringResource(R.string.detail_block_remove), color = c.accent)
                                 }
                             }
-                        }
                     }
                 }
             }
@@ -1240,13 +1235,12 @@ private fun DetailContent(
         // 标签收藏：把这部作品的标签加进「我的 → 标签收藏」
         if (detail.tags.isNotEmpty()) {
             item(key = "tag-favorite") {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                    level = GlassLevel.Card,
+                com.jmnext.ui.components.JmCard(
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                     onClick = onOpenTagPicker,
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
@@ -1269,13 +1263,13 @@ private fun DetailContent(
         // 评论入口。做成入口而不是内嵌列表：评论是无限分页的，
         // 内嵌会把章节目录推到很远，而两者都是用户会主动去找的内容，不该互相挡路
         item(key = "comments") {
-            GlassSurface(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                level = GlassLevel.Card,
+            com.jmnext.ui.components.JmCard(
+                modifier = Modifier.padding(horizontal = Spacing.lg),
+                padding = Spacing.lg,
                 onClick = onOpenComments,
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -1309,14 +1303,15 @@ private fun DetailContent(
         // 无章节的作品（series 为空）同样有入口，走作品 id 自身。
         readEntry?.let { entry ->
             item(key = "read-entry") {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+                com.jmnext.ui.components.JmCard(
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                     level = GlassLevel.Raised,
+                    padding = Spacing.lg,
                     tinted = true,
                     onClick = { onReadChapter(entry.chapterId) },
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
@@ -1407,13 +1402,12 @@ private fun ChapterPager(
     ) {
         slice.forEachIndexed { index, chapter ->
             val number = safePage * chunkSize + index + 1
-            GlassSurface(
+            com.jmnext.ui.components.JmCard(
                 modifier = Modifier.fillMaxWidth(),
-                level = GlassLevel.Card,
                 onClick = { onReadChapter(chapter.id) },
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(

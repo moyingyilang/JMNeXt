@@ -106,10 +106,16 @@ fun JmCard(
     modifier: Modifier = Modifier,
     level: GlassLevel = GlassLevel.Card,
     padding: androidx.compose.ui.unit.Dp = Spacing.md,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    tinted: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    GlassSurface(modifier = modifier.fillMaxWidth(), level = level, onClick = onClick) {
-        Column(modifier = Modifier.fillMaxWidth().padding(padding), content = content)
+    GlassSurface(modifier = modifier.fillMaxWidth(), level = level, tinted = tinted, onClick = onClick) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(padding),
+            verticalArrangement = verticalArrangement,
+            content = content,
+        )
     }
 }
