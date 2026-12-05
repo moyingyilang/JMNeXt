@@ -597,7 +597,8 @@ fun SearchScreen(
                     // 悬浮底栏会盖住列表底部
                     bottom = Spacing.xxl + LocalBottomBarInset.current,
                 ),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                // 结果行是分组行（透明 + 行分隔线），行距设为 0
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 // 排序/检索筛选改放在列表首位（issue #3 的 C）：原来它们在滚动区之外常驻，
                 // 优先级过高——现在随内容一起滚动，且只在"有结果"这一支出现（未搜索那一屏本就不该显示它们）。
@@ -631,6 +632,7 @@ fun SearchScreen(
                         ComicRow(
                             item = comic,
                             coverUrl = cover,
+                            grouped = true,
                             onClick = {
                                 onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                             },
