@@ -38,9 +38,11 @@ import com.jmnext.ui.jmSharedElement
 import com.jmnext.data.remote.dto.ListItem
 import com.jmnext.ui.theme.jmShape
 import com.jmnext.ui.theme.JmTheme
+import com.jmnext.ui.theme.JmSpring
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.remember
 import com.jmnext.ui.jmPressScale
@@ -200,10 +202,19 @@ fun ComicRow(
 ) {
     val c = JmTheme.colors
     if (grouped) {
+        // 分组行也要有按压反馈：和卡片同一套临界阻尼（HyperOS），只是没有底色变化
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val scale by animateFloatAsState(
+            targetValue = if (pressed) 0.985f else 1f,
+            animationSpec = JmSpring.press,
+            label = "groupedRowPress",
+        )
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 .drawBehind {
                     drawLine(
                         color = c.stroke,
