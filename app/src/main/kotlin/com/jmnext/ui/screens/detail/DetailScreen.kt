@@ -10,12 +10,14 @@ import com.jmnext.data.prefs.SharedPrefsKeyValueStore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -61,7 +63,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -1233,100 +1237,88 @@ private fun DetailContent(
         // 下载：官方是独立页面（`/comic/detail/download`）并配了一段下载说明与验证码，
         // 这里做成一个动作 —— 拿到服务端给的 download_url 后交给系统下载器，
         // 不在应用里另造一个下载管理器（系统那个能断点续传、能后台、能通知）。
-        item(key = "download") {
-            com.jmnext.ui.components.JmCard(
-                modifier = Modifier.padding(horizontal = Spacing.lg),
-                onClick = onDownload,
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Download,
-                        contentDescription = null,
-                        tint = c.accent,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.detail_download_album),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.text,
-                        modifier = Modifier.weight(1f).padding(start = Spacing.sm),
-                    )
-                    Text(
-                        text = stringResource(R.string.detail_download_system),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.textTertiary,
-                    )
-                }
-            }
-        }
+        // 动作组（2.4.0）：下载 / 标签收藏 / 评论合并成**一张卡里的三行**。
+        // 之前是三个独立 item、三张卡，详情页越往下越像"控件堆场"；HyperOS 的做法是
+        // 一个分组只放一组同类动作，组内用分隔线读行。
+        item(key = "actions") {
+            com.jmnext.ui.components.JmCard(modifier = Modifier.padding(horizontal = Spacing.lg)) {
+                var rowIndex = 0
+                val totalRows = 2 + if (detail.tags.isNotEmpty()) 1 else 0
 
-        // 标签收藏：把这部作品的标签加进「我的 → 标签收藏」
-        if (detail.tags.isNotEmpty()) {
-            item(key = "tag-favorite") {
-                com.jmnext.ui.components.JmCard(
-                    modifier = Modifier.padding(horizontal = Spacing.lg),
-                    onClick = onOpenTagPicker,
+                @Composable
+                fun ActionRow(
+                    icon: androidx.compose.ui.graphics.vector.ImageVector,
+                    label: String,
+                    trailing: String?,
+                    onClick: () -> Unit,
                 ) {
+                    val isLast = rowIndex == totalRows - 1
+                    rowIndex++
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable(onClick = onClick)
+                            .then(
+                                if (!isLast) {
+                                    Modifier.drawBehind {
+                                        drawLine(
+                                            color = c.stroke,
+                                            start = Offset(0f, size.height),
+                                            end = Offset(size.width, size.height),
+                                            strokeWidth = 1.dp.toPx(),
+                                        )
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.BookmarkAdd,
-                            contentDescription = null,
-                            tint = c.accent,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(20.dp))
                         Text(
-                            text = stringResource(R.string.detail_favorite_tags),
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = c.text,
-                            modifier = Modifier.weight(1f).padding(start = Spacing.sm),
+                            modifier = Modifier.weight(1f),
+                        )
+                        trailing?.let {
+                            Text(it, style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
+                        }
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = c.textTertiary,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
-            }
-        }
 
-        // 评论入口。做成入口而不是内嵌列表：评论是无限分页的，
-        // 内嵌会把章节目录推到很远，而两者都是用户会主动去找的内容，不该互相挡路
-        item(key = "comments") {
-            com.jmnext.ui.components.JmCard(
-                modifier = Modifier.padding(horizontal = Spacing.lg),
-                padding = Spacing.lg,
-                onClick = onOpenComments,
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.ChatBubbleOutline,
-                        contentDescription = null,
-                        tint = c.accent,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.detail_comments),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = c.text,
-                        modifier = Modifier.weight(1f).padding(start = Spacing.sm),
-                    )
-                    Text(
-                        text = if (detail.commentTotal > 0) stringResource(R.string.detail_comment_total_fmt, detail.commentTotal) else stringResource(R.string.detail_no_comments),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.textTertiary,
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = null,
-                        tint = c.textTertiary,
-                        modifier = Modifier.size(18.dp),
+                ActionRow(
+                    icon = Icons.Filled.Download,
+                    label = stringResource(R.string.detail_download_album),
+                    trailing = stringResource(R.string.detail_download_system),
+                    onClick = onDownload,
+                )
+                if (detail.tags.isNotEmpty()) {
+                    ActionRow(
+                        icon = Icons.Filled.BookmarkAdd,
+                        label = stringResource(R.string.detail_favorite_tags),
+                        trailing = null,
+                        onClick = onOpenTagPicker,
                     )
                 }
+                ActionRow(
+                    icon = Icons.Filled.ChatBubbleOutline,
+                    label = stringResource(R.string.detail_comments),
+                    trailing = if (detail.commentTotal > 0) {
+                        stringResource(R.string.detail_comment_total_fmt, detail.commentTotal)
+                    } else {
+                        stringResource(R.string.detail_no_comments)
+                    },
+                    onClick = onOpenComments,
+                )
             }
         }
 
