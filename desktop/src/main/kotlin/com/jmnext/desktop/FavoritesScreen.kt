@@ -91,20 +91,50 @@ fun FavoriteScreen(
 
             var remoteTotal = 0
             var remoteFolders: List<FavoriteFolder> = emptyList()
+            // 2.3.4.0：与 Android 同步——首屏把账号收藏**全量**拉完（分页守卫：首条重复或本页不足 20 条即停）
             val remoteItems = if (loggedIn) {
-                runCatching { repository.favorites(page = next, folderId = selected) }
-                    .onSuccess { payload ->
-                        remoteTotal = payload.totalCount
-                        remoteFolders = payload.folderList
-                        payload.list.forEach { srcMap.putIfAbsent(it.id, "account") }
+                if (next == 1) {
+                    val out = LinkedHashMap<String, ListItem>()
+                    var p = 1
+                    var lastFirst: String? = null
+                    while (p <= 2000) {
+                        val payload = runCatching { repository.favorites(page = p, folderId = selected) }
+                            .getOrNull() ?: break
+                        if (p == 1) {
+                            remoteTotal = payload.totalCount
+                            remoteFolders = payload.folderList
+                        }
+                        if (payload.list.isEmpty()) break
+                        val firstId = payload.list.first().id
+                        if (firstId == lastFirst) break
+                        lastFirst = firstId
+                        payload.list.forEach { item ->
+                            out.getOrPut(item.id) { item }
+                            srcMap.putIfAbsent(item.id, "account")
+                        }
+                        if (payload.list.size < 20) break
+                        p++
                     }
-                    .getOrNull()?.list.orEmpty()
+                    out.values.toList()
+                } else {
+                    runCatching { repository.favorites(page = next, folderId = selected) }
+                        .onSuccess { payload ->
+                            remoteTotal = payload.totalCount
+                            remoteFolders = payload.folderList
+                            payload.list.forEach { srcMap.putIfAbsent(it.id, "account") }
+                        }
+                        .getOrNull()?.list.orEmpty()
+                }
             } else {
                 emptyList()
             }
 
+            // 本地删过的（墓碑）不要被账号数据带回来
+            val tombstones = runCatching {
+                localStore.tombstones(com.jmnext.data.prefs.LOCAL_NAMESPACE)
+            }.getOrDefault(emptySet())
             items = if (next == 1) {
-                localItems + remoteItems.filterNot { r -> localItems.any { it.id == r.id } }
+                localItems + remoteItems.filterNot { r -> localItems.any { it.id == r.id } || r.id in tombstones }
             } else {
                 items + remoteItems.filterNot { r -> items.any { it.id == r.id } }
             }
