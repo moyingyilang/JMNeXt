@@ -50,11 +50,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -449,6 +452,15 @@ fun JmNavHost(
 
     // 底栏实际占多大高度：**量**而不是写常数 —— 贴底/悬浮两套高度不同，
     // 悬浮那套还要加上让开系统手势条的 padding。
+    // 底栏随滚动收起 / 回弹（HyperOS OS4 的沉浸底栏）：向下滚藏起来，向上滚回来。
+    // 用 translationY 而不是 AnimatedVisibility —— 后者会把 measured 高度变 0，
+    // 内容占位跟着跳；这里保留原有布局高度，只让它在视觉上滑出去。
+    var barVisible by remember { mutableStateOf(true) }
+    val barShift by animateFloatAsState(
+        targetValue = if (barVisible) 0f else 1f,
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f),
+        label = "barHide",
+    )
     var barInsetPx by remember { mutableIntStateOf(0) }
     val barInset = with(LocalDensity.current) { barInsetPx.toDp() }
     // 真玻璃的宿主：组合完成后把 haze 状态挂上去，GlassSurface 由此走 backdrop blur。
@@ -475,7 +487,14 @@ fun JmNavHost(
         contentColor = JmTheme.colors.text,
         bottomBar = {
             if (showBottomBar) {
-                Box(Modifier.onSizeChanged { barInsetPx = it.height }) {
+                Box(
+                    Modifier
+                        .onSizeChanged { barInsetPx = it.height }
+                        .graphicsLayer {
+                            translationY = size.height * barShift
+                            alpha = 1f - 0.35f * barShift
+                        },
+                ) {
                     if (uiOptions.floatingBottomBar) {
                         FloatingBottomBar(
                             items = barItems,
@@ -495,6 +514,23 @@ fun JmNavHost(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .nestedScroll(
+                    remember {
+                        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                            override fun onPreScroll(
+                                available: androidx.compose.ui.geometry.Offset,
+                                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                            ): androidx.compose.ui.geometry.Offset {
+                                if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.Drag) {
+                                    // 向下滚（内容上移）→ 收起；向上滚 → 恢复
+                                    if (available.y > 6f) barVisible = false
+                                    else if (available.y < -6f) barVisible = true
+                                }
+                                return androidx.compose.ui.geometry.Offset.Zero
+                            }
+                        }
+                    },
+                )
                 .glassSource(hazeState)
                 // 越界回弹（整页被拉动 + spring 弹回）；lite 下 state 为 null，直接跳过
                 .then(if (rubberBandState == null) Modifier else Modifier.rubberBand(rubberBandState))
