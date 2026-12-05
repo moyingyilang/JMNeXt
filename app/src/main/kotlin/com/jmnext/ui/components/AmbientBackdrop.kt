@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.jmnext.ui.LocalUiOptions
 import com.jmnext.ui.LocalWallpaper
+import com.jmnext.ui.theme.SurfaceCraft
 import com.jmnext.ui.theme.JmTheme
 
 /**
@@ -48,6 +49,12 @@ fun AmbientBackdrop(
     val spec = JmTheme.spec
     val wall = LocalWallpaper.current
     val options = LocalUiOptions.current
+    // 实心体系（Miuix / Material）是**不透明为主**的设计：底就是纯色，
+    // 壁纸图不该透出来。之前壁纸对四套风格一视同仁，于是选 Miuix 却透出花壁纸，
+    // 既不像 HyperOS，也让文字可读性变差。
+    val solidCraft = spec.surface.craft == SurfaceCraft.Card ||
+        spec.surface.craft == SurfaceCraft.Tonal
+    val showWallpaper = wall.showsImage && !solidCraft
 
     // 底的模糊与饱和度：**只由用户的壁纸设置决定**。
     //
@@ -68,7 +75,7 @@ fun AmbientBackdrop(
 
     Box(modifier = modifier.fillMaxSize()) {
         // 1. 渐变网格（或实心风格的纯色底）
-        Box(modifier = Modifier.fillMaxSize().ambientBase(plain = wall.showsImage || wall.mode == WallpaperMode.Solid))
+        Box(modifier = Modifier.fillMaxSize().ambientBase(plain = showWallpaper || wall.mode == WallpaperMode.Solid))
 
         // 1b. 纯色壁纸：用用户选的颜色盖住渐变底（零请求、零解码）
         if (wall.mode == WallpaperMode.Solid) {
@@ -125,14 +132,15 @@ fun AmbientBackdrop(
         }
 
         // 4. 壁纸遮罩
-        if (wall.showsImage) {
+        if (showWallpaper) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         // 近黑遮罩（与博客一致：两层 rgba(6,8,14,dim)）
                         Color(0xFF06080E).copy(
-                            alpha = (wall.dim + spec.wallpaperScrim).coerceIn(0f, 0.86f),
+                            // 下限 0.42：壁纸再淡也要给文字留出可读的底（可读性优先于"透"）
+                            alpha = (wall.dim + spec.wallpaperScrim).coerceIn(0.42f, 0.86f),
                         ),
                     ),
             )

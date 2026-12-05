@@ -126,9 +126,16 @@ class JmRemote(
             throw apiFailure(envelope)
         }
 
-        resolvePayload(envelope, first)?.let { return@withContext decode(it, deserializer) }
-
-        if (!retryable) {
+        val firstPayload = resolvePayload(envelope, first)
+        if (firstPayload != null) {
+            try {
+                return@withContext decode(firstPayload, deserializer)
+            } catch (e: JmException) {
+                // 解析失败也重试一次：实测偶发「响应解析失败」是服务端返回了半截/错形的 JSON，
+                // 同一请求再发一次多半就好了；写操作不重发（不可幂等）。
+                if (e.kind != JmException.Kind.Parse || !retryable) throw e
+            }
+        } else if (!retryable) {
             throw JmException("响应解密失败，且该请求不可重发（写操作）", JmException.Kind.Decrypt)
         }
 
@@ -141,7 +148,7 @@ class JmRemote(
         }
         val payload = resolvePayload(retryEnvelope, second)
             ?: throw JmException("响应解密失败，可能是客户端版本过旧", JmException.Kind.Decrypt)
-        decode(payload, deserializer)
+        decode(payload, deserializer)   // 仍失败就如实抛出，不再无限重试
     }
 
     /**

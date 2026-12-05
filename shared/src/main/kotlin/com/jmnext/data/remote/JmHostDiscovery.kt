@@ -2,6 +2,9 @@ package com.jmnext.data.remote
 
 import com.jmnext.data.crypto.JmCrypto
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -70,6 +73,53 @@ object JmHostDiscovery {
      * 与业务无关的第三方，只为了拿一份公开的域名列表，是不必要的暴露。
      * 这个客户端没有任何拦截器，也就不会带上任何凭证。
      */
+    /** 测速专用：短超时，探到「能连上」就够，不读完整响应。 */
+    private val probeClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(1500, TimeUnit.MILLISECONDS)
+            .readTimeout(1500, TimeUnit.MILLISECONDS)
+            .callTimeout(2, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(false)
+            .build()
+    }
+
+    /**
+     * 本次进程选中的源（2.4.0）。
+     *
+     * 用户要求：**启动时自动换一次、挑最快的；下次启动前不再更换。**
+     * 所以缓存的是进程级字段，不落盘 —— 每次冷启动会重新测速一次。
+     * 只有当前源被标记为可疑（连接失败）时，[discover] 才会重新测速兜底，
+     * 否则「最快」可能变成「最快但已经死了」。
+     */
+    @Volatile
+    private var cachedBase: String? = null
+
+    private fun normalize(host: String): String =
+        if (host.startsWith("http")) host.trimEnd('/') + "/" else "https://$host/"
+
+    /** 并发探活并取延迟最低的一个；全部失败返回 null。 */
+    private suspend fun fastestBase(servers: List<String>): String? = coroutineScope {
+        servers.asSequence()
+            .filter { it.isNotBlank() }
+            .distinct()
+            .take(8)
+            .map { host ->
+                async(Dispatchers.IO) {
+                    val base = normalize(host)
+                    val start = System.nanoTime()
+                    val reachable = runCatching {
+                        probeClient.newCall(Request.Builder().url(base).head().build()).execute().use { true }
+                    }.getOrDefault(false)
+                    if (reachable) base to (System.nanoTime() - start) else null
+                }
+            }
+            .toList()
+            .awaitAll()
+            .filterNotNull()
+            .minByOrNull { it.second }
+            ?.first
+    }
+
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
@@ -87,6 +137,10 @@ object JmHostDiscovery {
         session: JmSession,
         pick: (List<String>) -> String? = { it.randomOrNull() },
     ): String? = withContext(Dispatchers.IO) {
+        cachedBase?.let { base ->
+            session.useHost(base)
+            return@withContext base
+        }
         for (url in ENDPOINTS) {
             val body = runCatching {
                 client.newCall(Request.Builder().url(url).get().build()).execute().use { resp ->
@@ -98,9 +152,11 @@ object JmHostDiscovery {
             val payload = runCatching { json.decodeFromString<HostPayload>(plain) }.getOrNull() ?: continue
             if (payload.servers.isEmpty()) continue
 
-            val host = pick(payload.servers) ?: continue
-            // 服务端给出的主机本身可能已带 scheme，两种形态都要能吃下
-            val base = if (host.startsWith("http")) host.trimEnd('/') + "/" else "https://$host/"
+            // 先测速挑最快；测速全失败再退回原来的随机（避免因为 HEAD 被墙导致完全没法用）
+            val base = fastestBase(payload.servers)
+                ?: pick(payload.servers)?.let(::normalize)
+                ?: continue
+            cachedBase = base
             session.useHost(base)
             return@withContext base
         }

@@ -122,7 +122,9 @@ val MiuixLight = LightPalette.copy(
 
     text = Color(0xFF0D0D0D),
     textSecondary = Color(0xFF666666),
-    textTertiary = Color(0xFF999999),
+    // 可读性（2.4.0）：#999 在白底上对比度约 2.8:1，低于 WCAG AA 的 4.5:1，
+    // 提示文字在浅色壁纸/玻璃上基本读不清。降到 #6E6E6E 后约 4.9:1。
+    textTertiary = Color(0xFF6E6E6E),
 
     tintWarm = Color(0x00000000),
     tintCool = Color(0x00000000),
@@ -151,7 +153,8 @@ val MiuixDark = DarkPalette.copy(
 
     text = Color(0xFFFFFFFF),
     textSecondary = Color(0xFFB3B3B3),
-    textTertiary = Color(0xFF808080),
+    // 同上：#808080 在深色底约 3.4:1，提到 #9E9E9E 约 5.2:1
+    textTertiary = Color(0xFF9E9E9E),
 
     tintWarm = Color(0x00000000),
     tintCool = Color(0x00000000),
