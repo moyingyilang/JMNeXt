@@ -717,13 +717,27 @@ private fun OptionSwitch(
     if (LiteFeatures.ENABLED) return
 
     val c = JmTheme.colors
+    // HyperOS/Miuix 的分组行：56dp 行高、行间 1px 分隔线，不再每行自己加 12dp 上边距。
+    val miuix = JmTheme.spec.surface.craft == SurfaceCraft.Card
     Row(
-        // 触控高度：规范要求可点区域 ≥48dp。用 heightIn 而非固定高度 ——
-        // 说明文字换行时行会自然变高，固定高度会把文字挤掉。
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .padding(top = Spacing.md),
+            .heightIn(min = 56.dp)
+            .then(
+                if (miuix) {
+                    Modifier.drawBehind {
+                        drawLine(
+                            color = c.stroke,
+                            start = Offset(0f, size.height),
+                            end = Offset(size.width, size.height),
+                            strokeWidth = 1.dp.toPx(),
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            )
+            .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = Spacing.md)) {
