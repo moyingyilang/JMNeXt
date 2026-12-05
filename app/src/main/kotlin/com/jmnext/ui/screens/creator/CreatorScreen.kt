@@ -275,18 +275,12 @@ fun CreatorScreen(
         )
 
         if (state.authorId == null) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            ) {
-                CreatorTab.entries.forEach { tab ->
-                    FilterChip(
-                        selected = state.tab == tab,
-                        onClick = { vm.setTab(tab) },
-                        label = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall) },
-                    )
-                }
-            }
+            // 2.4.0：作品/画师 改成实心胶囊（与首页三选一同一套），不再用 FilterChip
+            com.jmnext.ui.components.JmSegmentedPills(
+                options = CreatorTab.entries.map { stringResource(it.labelRes) },
+                selected = CreatorTab.entries.indexOf(state.tab),
+                onSelect = { index -> vm.setTab(CreatorTab.entries[index]) },
+            )
 
             OutlinedTextField(
                 value = state.query,

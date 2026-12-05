@@ -443,35 +443,18 @@ private const val SECTION_STEP = 6
  * 分区标题里那句「→右滑看更多→」（实测第一个分区的标题就是这个）就成了空话 ——
  * 用户能滑到的只有首页带出来的那一小段。
  */
-/** 首页两屏切换：推荐 / 最新。用胶囊行，不用 Tab 下划线（HyperOS 的切换是胶囊）。 */
+/** 顶部 Bento 的数据源切换（连载 / C108 / 追更），与创作者页共用同一套胶囊组件。 */
 @Composable
 private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
-    val c = JmTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        listOf(
+    com.jmnext.ui.components.JmSegmentedPills(
+        options = listOf(
             stringResource(R.string.home_feed_serial),
             "C108",
             stringResource(R.string.home_feed_tracking),
-        ).forEachIndexed { index, label ->
-                val active = index == selected
-                Box(
-                    modifier = Modifier
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.pill))
-                        .background(if (active) c.accent else c.surface2)
-                        .clickable { onSelect(index) }
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (active) c.textOnAccent else c.textSecondary,
-                    )
-                }
-            }
-    }
+        ),
+        selected = selected,
+        onSelect = onSelect,
+    )
 }
 
 /**
