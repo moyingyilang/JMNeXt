@@ -62,6 +62,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.AlertDialog
 
@@ -492,16 +493,26 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                     },
                 )
             }
-                // transitionSpec 的 lambda 不是 ，不能在里面读令牌，先取出来。
+                // transitionSpec 的 lambda 不是 @Composable，不能在里面读令牌，先取出来。
                 val routeSlow = JmMotion.slow
                 val routeFast = JmMotion.fast
+                val springyRoute = JmMotion.springy
+                // HyperOS：页面转场用欠阻尼弹簧（0.9 / 500），收尾干脆；非弹簧风格仍走 tween
+                val enterFade: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
+                    if (springyRoute) spring(dampingRatio = 0.9f, stiffness = 400f)
+                    else tween(durationMillis = routeSlow, easing = Motion.Enter)
+                val enterSlide: androidx.compose.animation.core.FiniteAnimationSpec<androidx.compose.ui.unit.IntOffset> =
+                    if (springyRoute) spring(dampingRatio = 0.9f, stiffness = 500f)
+                    else tween(durationMillis = routeSlow, easing = Motion.Enter)
+                val exitFade: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
+                    if (springyRoute) spring(dampingRatio = 0.95f, stiffness = 500f)
+                    else tween(durationMillis = routeFast, easing = Motion.Exit)
                 AnimatedContent(
                     targetState = screen,
                     modifier = Modifier.fillMaxSize(),
                     transitionSpec = {
-                        (fadeIn(tween(durationMillis = routeSlow, easing = Motion.Enter)) +
-                            slideInHorizontally(tween(durationMillis = routeSlow, easing = Motion.Enter)) { it / 14 })
-                            .togetherWith(fadeOut(tween(durationMillis = routeFast, easing = Motion.Exit)))
+                        (fadeIn(enterFade) + slideInHorizontally(enterSlide) { it / 14 })
+                            .togetherWith(fadeOut(exitFade))
                     },
                     label = "route",
                 ) { target ->

@@ -342,7 +342,8 @@ private fun tabSlideSpec(motion: MotionSpec, reduceMotion: Boolean = false): Fin
     if (reduceMotion) {
         tween(durationMillis = 120, easing = JmEasing.standard)
     } else if (motion.springy) {
-        spring(dampingRatio = 0.9f, stiffness = 320f)
+        // HyperOS：Tab 横滑用欠阻尼 + 更高刚度，收尾干脆（320 会显得"拖"）
+        spring(dampingRatio = 0.9f, stiffness = 500f)
     } else {
         tween(durationMillis = tabSlideDurationMs(motion), easing = motion.enter)
     }
