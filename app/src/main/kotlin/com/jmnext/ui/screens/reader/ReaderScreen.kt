@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -671,39 +672,59 @@ private fun PageSeekRow(
 ) {
     val c = JmTheme.colors
     val max = (totalPages - 1).coerceAtLeast(0)
+    // 2.4.0：页码从两段裸文字变成一颗胶囊「3 / 120」，上一个/下一个也收成圆形按块，
+    // 整行与设置页的行高语言一致（56dp 内可点）。
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xs),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        IconButton(onClick = onPrev, enabled = enabled && hasPrev) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(c.surface2)
+                .clickable(enabled = enabled && hasPrev, onClick = onPrev),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = Icons.Filled.ChevronLeft,
                 contentDescription = stringResource(R.string.reader_prev_chapter),
                 tint = if (enabled && hasPrev) c.text else c.textTertiary,
+                modifier = Modifier.size(20.dp),
             )
         }
-        Text(
-            text = "${currentPage + 1}",
-            style = MaterialTheme.typography.labelSmall,
-            color = c.textSecondary,
-        )
         Slider(
             value = currentPage.coerceIn(0, max).toFloat(),
             onValueChange = { onJump(it.roundToInt().coerceIn(0, max)) },
             valueRange = 0f..max.toFloat().coerceAtLeast(1f),
             modifier = Modifier.weight(1f),
         )
-        Text(
-            text = "$totalPages",
-            style = MaterialTheme.typography.labelSmall,
-            color = c.textSecondary,
-        )
-        IconButton(onClick = onNext, enabled = enabled && hasNext) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(Radius.pill))
+                .background(c.accentSoft)
+                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
+        ) {
+            Text(
+                text = "${currentPage + 1} / $totalPages",
+                style = MaterialTheme.typography.labelSmall,
+                color = c.accent,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(c.surface2)
+                .clickable(enabled = enabled && hasNext, onClick = onNext),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
                 contentDescription = stringResource(R.string.reader_next_chapter),
                 tint = if (enabled && hasNext) c.text else c.textTertiary,
+                modifier = Modifier.size(20.dp),
             )
         }
     }
