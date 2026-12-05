@@ -21,13 +21,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # ubuntu-latest 自带 Android SDK（ANDROID_HOME 已设置），直接用它的 sdkmanager
-      # 装需要的 platform/build-tools。setup-android 动作在 CI 上会先失败一次，去掉更稳。
-      - name: 安装 SDK 组件
+      # ubuntu-latest 自带 Android SDK，但 sdkmanager 不在 PATH 上。
+      # 这里只接受 licenses，具体 platform/build-tools 交给 AGP 按 compileSdk 自动下载。
+      - name: 准备 Android SDK
         run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/cmdline-tools/bin:$SDK/tools/bin:$PATH"
+          echo "SDK=$SDK"
           sdkmanager --version
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0-2" > /dev/null
 
       - uses: gradle/actions/setup-gradle@v4
 
