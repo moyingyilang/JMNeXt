@@ -2,6 +2,7 @@ package com.jmnext.desktop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -146,16 +149,32 @@ StatusLine(status, busy)
             }
         }
 
+        // HyperOS 分组列表（2.4.0）：整块表面 + 行分隔线，而不是每条通知一张卡
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = Spacing.lg)
+                .clip(RoundedCornerShape(Radius.lg))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.md),
         ) {
             items(items, key = { it.idText ?: it.hashCode().toString() }) { item ->
+                // drawBehind 的 lambda 不是 @Composable，颜色要先取出来
+                val dividerColor = MaterialTheme.colorScheme.outlineVariant
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Radius.lg))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .drawBehind {
+                            drawLine(
+                                color = dividerColor,
+                                start = Offset(0f, size.height),
+                                end = Offset(size.width, size.height),
+                                strokeWidth = 1.dp.toPx(),
+                            )
+                        }
                         .padding(Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -208,6 +227,7 @@ StatusLine(status, busy)
                     }
                 }
             }
+        }
         }
     }
 }
