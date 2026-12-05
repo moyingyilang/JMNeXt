@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -44,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,37 +95,17 @@ fun HomeScreen(
     val state by vm.state.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.fillMaxSize()) {
-        GlassTopBar(
-            title = stringResource(com.jmnext.R.string.app_name),
-            subtitle = if (state.loading) stringResource(R.string.home_loading) else null,
-            actions = {
-                // 周刊入口（官方在顶栏放的就是日历图标）
-                IconButton(onClick = onOpenWeek) {
-                    Icon(
-                        imageVector = Icons.Filled.CalendarMonth,
-                        contentDescription = stringResource(R.string.home_weekly),
-                        tint = JmTheme.colors.accent,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                IconButton(onClick = { vm.refresh() }) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = stringResource(R.string.home_refresh),
-                        tint = JmTheme.colors.accent,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                IconButton(onClick = onToggleTheme) {
-                    Icon(
-                        imageVector = if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                        contentDescription = if (dark) stringResource(R.string.home_to_light) else stringResource(R.string.home_to_dark),
-                        tint = JmTheme.colors.accent,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-            },
-        )
+        // 2.3.5：首页不再用固定顶栏，改成「大标题随滚动收起」的 HyperOS 式头部
+        // （见 HomeContent 里的 HomeHeader / HomeCompactBar）。加载与错误态仍保留一条简单顶栏，
+        // 因为它们没有可滚动的内容，大标题没有意义。
+        val ready = state.sections.isNotEmpty() || state.latest.isNotEmpty()
+
+        if (!ready) {
+            GlassTopBar(
+                title = stringResource(com.jmnext.R.string.app_name),
+                subtitle = if (state.loading) stringResource(R.string.home_loading) else null,
+            )
+        }
 
         when {
             state.loading && state.sections.isEmpty() && state.latest.isEmpty() -> LoadingBox()
@@ -145,6 +128,10 @@ fun HomeScreen(
                     onLoadMore = { vm.loadMore() },
                     onRetryLoadMore = { vm.retryLoadMore() },
                     onRetryRefresh = { vm.refresh() },
+                    dark = dark,
+                    onOpenWeek = onOpenWeek,
+                    onToggleTheme = onToggleTheme,
+                    onRefresh = { vm.refresh() },
                 )
                 DailyQuickFab(
                     repo = repo,
@@ -174,8 +161,14 @@ private fun HomeContent(
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
     onRetryRefresh: () -> Unit,
+    dark: Boolean,
+    onOpenWeek: () -> Unit,
+    onToggleTheme: () -> Unit,
+    onRefresh: () -> Unit,
 ) {
     val c = JmTheme.colors
+    // 大标题随列表滚动收起：0 = 完全展开，1 = 已收起（显示紧凑顶栏）
+    val listState = rememberLazyListState()
 
     // 服务端的 promote 会一次性回几十个分区（实测 40+，且标题大量重复），
     // 全部铺成横向行会让首页变成一条没有尽头的滚轴，也失去了「推荐」的意义。
@@ -239,13 +232,25 @@ private fun HomeContent(
             .keys
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         // 底栏是悬浮的：内容从它后面穿过去，这里留出能把它滚出去的空间
         contentPadding = PaddingValues(bottom = Spacing.xxl + LocalBottomBarInset.current),
         // 分区之间要拉开：原来 16dp，横向卡片行挨得太近，看不出「这是另一块」
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
+        item(key = "home-header") {
+            HomeHeader(
+                loading = state.loading,
+                dark = dark,
+                onOpenWeek = onOpenWeek,
+                onRefresh = onRefresh,
+                onToggleTheme = onToggleTheme,
+            )
+        }
+
         // 推荐分区
         sections.forEach { section ->
             if (section.content.isEmpty()) return@forEach
@@ -365,6 +370,15 @@ private fun HomeContent(
             }
         }
     }
+
+    HomeCompactBar(
+        listState = listState,
+        dark = dark,
+        onOpenWeek = onOpenWeek,
+        onRefresh = onRefresh,
+        onToggleTheme = onToggleTheme,
+    )
+    }
 }
 
 /** 首页默认展开的推荐分区数。 */
@@ -381,6 +395,109 @@ private const val SECTION_STEP = 6
  * 分区标题里那句「→右滑看更多→」（实测第一个分区的标题就是这个）就成了空话 ——
  * 用户能滑到的只有首页带出来的那一小段。
  */
+/**
+ * 首页大标题（2.3.5，HyperOS 式）。
+ *
+ * 之前首页和其它页一样用固定顶栏 + 小号标题，整屏像"列表页"。现在标题是滚动内容的一部分：
+ * 大字号、留白更大，动作图标跟在标题右侧；滚上去之后由 [HomeCompactBar] 接管。
+ */
+@Composable
+private fun HomeHeader(
+    loading: Boolean,
+    dark: Boolean,
+    onOpenWeek: () -> Unit,
+    onRefresh: () -> Unit,
+    onToggleTheme: () -> Unit,
+) {
+    val c = JmTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = Spacing.sm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(com.jmnext.R.string.app_name),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = c.text,
+                )
+                Text(
+                    text = if (loading) stringResource(R.string.home_loading) else stringResource(R.string.home_latest),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.textSecondary,
+                )
+            }
+            IconButton(onClick = onOpenWeek) {
+                Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(R.string.home_weekly), tint = c.accent, modifier = Modifier.size(22.dp))
+            }
+            IconButton(onClick = onRefresh) {
+                Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.home_refresh), tint = c.accent, modifier = Modifier.size(22.dp))
+            }
+            IconButton(onClick = onToggleTheme) {
+                Icon(
+                    imageVector = if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                    contentDescription = if (dark) stringResource(R.string.home_to_light) else stringResource(R.string.home_to_dark),
+                    tint = c.accent,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 紧凑顶栏：列表滚过大标题后才浮现。
+ *
+ * 用 `listState.firstVisibleItemIndex > 0` 判定（首页第一项永远是大标题），
+ * 不做逐像素渐变 —— 那需要一个额外的滚动监听，收益不值。
+ */
+@Composable
+private fun HomeCompactBar(
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    dark: Boolean,
+    onOpenWeek: () -> Unit,
+    onRefresh: () -> Unit,
+    onToggleTheme: () -> Unit,
+) {
+    val c = JmTheme.colors
+    val visible = listState.firstVisibleItemIndex > 0
+    if (!visible) return
+    GlassSurface(
+        modifier = Modifier.fillMaxWidth().statusBarsPadding(),
+        level = GlassLevel.Flyout,
+        shape = RectangleShape,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(com.jmnext.R.string.app_name),
+                style = MaterialTheme.typography.titleMedium,
+                color = c.text,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onOpenWeek) {
+                Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(R.string.home_weekly), tint = c.accent, modifier = Modifier.size(20.dp))
+            }
+            IconButton(onClick = onRefresh) {
+                Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.home_refresh), tint = c.accent, modifier = Modifier.size(20.dp))
+            }
+            IconButton(onClick = onToggleTheme) {
+                Icon(
+                    imageVector = if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                    contentDescription = if (dark) stringResource(R.string.home_to_light) else stringResource(R.string.home_to_dark),
+                    tint = c.accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
 /**
  * 首页的分区头：共享 [SectionTitle] + 可选「更新了 N 部」徽章 + 「更多」胶囊。
  *

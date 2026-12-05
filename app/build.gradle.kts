@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -76,7 +77,12 @@ android {
     signingConfigs {
         if (keystorePropsFile.exists()) {
             create("release") {
-                storeFile = file(keystoreProps.getProperty("storeFile"))
+                // keystore.properties 里的路径是给"平时那台环境"写的；同一个仓库在
+                // chroot / proot 两种环境里 HOME 不同，直接写死会出现"密钥库不存在"。
+                // 这里先按配置路径找，找不到再回退到 $HOME/.android（两端都放了一份）。
+                val configured = file(keystoreProps.getProperty("storeFile"))
+                storeFile = configured.takeIf { it.exists() }
+                    ?: File(System.getenv("HOME") ?: "/root", ".android/jm-release.jks")
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
