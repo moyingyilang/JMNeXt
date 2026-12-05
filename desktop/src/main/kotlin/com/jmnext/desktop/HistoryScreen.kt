@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jmnext.data.JmRepository
+import com.jmnext.data.prefs.HistoryEntry
 import com.jmnext.data.prefs.HistoryStore
 import com.jmnext.data.prefs.LOCAL_NAMESPACE
 import com.jmnext.data.remote.dto.ListItem
@@ -70,6 +71,44 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
     fun load(next: Int) {
         busy = true
         scope.launch {
+            // 2.3.4.0：与 Android 同步——首次加载把服务端历史**全量**拉回来，只补本地没有的，
+            // 用"比本地最小时间还早、按服务端顺序递增"的合成时间沉到列表底部。
+            if (next == 1 && loggedIn) {
+                runCatching {
+                    val existing = localStore.all(LOCAL_NAMESPACE)
+                    val known = existing.mapTo(HashSet()) { it.aid }
+                    val fresh = ArrayList<HistoryEntry>()
+                    var p = 1
+                    var lastFirst: String? = null
+                    while (p <= 2000) {
+                        val payload = repository.history(page = p).let { it }
+                        if (payload.list.isEmpty()) break
+                        val firstId = payload.list.first().id
+                        if (firstId == lastFirst) break
+                        lastFirst = firstId
+                        payload.list.forEach { item ->
+                            if (item.id !in known) {
+                                fresh += HistoryEntry(
+                                    aid = item.id,
+                                    title = item.name.orEmpty(),
+                                    cover = item.image,
+                                    source = "account",
+                                )
+                            }
+                        }
+                        if (payload.list.size < 20) break
+                        p++
+                    }
+                    if (fresh.isNotEmpty()) {
+                        val base = (existing.minOfOrNull { it.updatedAt } ?: Long.MAX_VALUE / 2) - 1
+                        localStore.mergeImported(
+                            LOCAL_NAMESPACE,
+                            fresh.mapIndexed { i, e -> e.copy(updatedAt = base - i) },
+                        )
+                    }
+                }
+            }
+
             // 本地优先：未登录也能看；登录后与服务端并集，同 id 保留本地那条。
             val localEntries = runCatching { localStore.all(LOCAL_NAMESPACE) }.getOrDefault(emptyList())
             val localItems = localEntries.map { entry ->

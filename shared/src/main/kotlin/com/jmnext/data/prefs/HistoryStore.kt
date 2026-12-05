@@ -42,16 +42,16 @@ data class HistoryEntry(
  * - **命名空间按调用传参，不存进实例**：如果用 `by lazy` 的单例把命名空间定死，
  *   那么"未登录时启动、之后登录"或"换号"都会继续写进旧命名空间 —— 隔离直接失效。
  *   所以 `namespace` 是每个方法的第一参数，调用方每次都传当前账号的命名空间。
- * - **上限 1000 条**，按 `updatedAt` 淘汰。宁可丢最早的，也不要让存储无限长。
+ * - **不设上限**（2.3.4.0 起）：重度用户要的是超长期记录，不再按条数淘汰。
  * - 写入是"整表重写"（条目量级是几百，JSON 序列化在毫秒级），
  *   这样进程被杀时要么旧表完整、要么新表完整，不会出现半条记录。
  */
 class HistoryStore(
     private val backend: LibraryBackend,
-    private val limit: Int = 1000,
+    private val limit: Int = Int.MAX_VALUE,
 ) {
     /** 兼容桌面端/旧测试：直接传 [KeyValueStore] 时走 JSON 后端。 */
-    constructor(kv: KeyValueStore, limit: Int = 1000) : this(JsonLibraryBackend(kv), limit)
+    constructor(kv: KeyValueStore, limit: Int = Int.MAX_VALUE) : this(JsonLibraryBackend(kv), limit)
 
     fun all(namespace: String): List<HistoryEntry> = backend.history(namespace)
 
@@ -66,6 +66,21 @@ class HistoryStore(
     }
 
     fun remove(namespace: String, aid: String) = save(namespace, all(namespace).filterNot { it.aid == aid })
+
+    /**
+     * 把服务端导入的条目并进本地（2.3.4.0）。
+     *
+     * 只写入本地没有的作品；`updatedAt` 由调用方给成「比所有本地记录都早、内部按服务端顺序递增」的合成值，
+     * 这样首次全量导入的记录会整体沉到列表底部，之后本地的真实阅读时间永远排在它们之上。
+     */
+    fun mergeImported(namespace: String, incoming: List<HistoryEntry>) {
+        if (incoming.isEmpty()) return
+        val merged = (all(namespace) + incoming)
+            .associateBy { it.aid }
+            .values
+            .sortedByDescending { it.updatedAt }
+        save(namespace, merged)
+    }
 
     fun clear(namespace: String) = backend.replaceHistory(namespace, emptyList())
 

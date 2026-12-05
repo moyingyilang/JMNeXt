@@ -215,12 +215,21 @@ class AccountListViewModel(
                         Triple(merged.map { it.toListItem() }, account?.folderList ?: emptyList(), merged.size)
                     }
                     AccountListKind.History -> {
+                        // 2.3.4.0：本地记录优先（真实阅读时间），服务端历史**全量**拉一次沉底。
+                        // 服务端没有时间字段（实测），所以导入条目用"比本地最小时间还早、按服务端顺序递增"
+                        // 的合成时间，保证它们永远排在本地记录之后，且彼此顺序稳定。
                         val local = historyStore.all(LOCAL_NS).map { e -> e.copy(source = "local") }
-                        val account = if (loggedIn) runCatching { repo.history(page = 1) }.getOrNull() else null
-                        val remote = account?.list?.map { item ->
-                            HistoryEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
-                        }.orEmpty()
-                        val merged = mergeHistory(local, remote)
+                        val remote = if (loggedIn) loadAllAccountHistory() else emptyList()
+                        val localIds = local.mapTo(HashSet()) { it.aid }
+                        val fresh = remote.filterNot { it.aid in localIds }
+                        if (fresh.isNotEmpty()) {
+                            val base = (local.minOfOrNull { it.updatedAt } ?: Long.MAX_VALUE / 2) - 1
+                            val stamped = fresh.mapIndexed { i, e -> e.copy(updatedAt = base - i) }
+                            historyStore.mergeImported(LOCAL_NS, stamped)
+                        }
+                        val merged = historyStore.all(LOCAL_NS)
+                            .map { if (it.aid in localIds) it.copy(source = "local") else it.copy(source = "account") }
+                            .sortedByDescending { it.updatedAt }
                         _state.update { it.copy(sources = merged.associate { e -> e.aid to e.source }) }
                         Triple(merged.map { it.toListItem() }, emptyList(), merged.size)
                     }
@@ -247,6 +256,35 @@ class AccountListViewModel(
                 )
             }
         }
+    }
+
+    /**
+     * 拉全服务端的观看历史（2.3.4.0）。
+     *
+     * 服务端分页有坑：页号越界会把最后一页重复返回，所以用「首条 id 与上一页相同」判定结束；
+     * 另外本机实测超过某一页会 500，失败就停、保留已拿到的部分。
+     */
+    private suspend fun loadAllAccountHistory(): List<HistoryEntry> {
+        val all = LinkedHashMap<String, HistoryEntry>()
+        var page = 1
+        var lastFirstId: String? = null
+        val pageSize = 20
+        while (page <= 2000) {
+            val payload = runCatching { repo.history(page = page) }.getOrNull() ?: break
+            val list = payload.list
+            if (list.isEmpty()) break
+            val firstId = list.first().id
+            if (firstId == lastFirstId) break
+            lastFirstId = firstId
+            list.forEach { item ->
+                all.getOrPut(item.id) {
+                    HistoryEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
+                }
+            }
+            if (list.size < pageSize) break
+            page++
+        }
+        return all.values.toList()
     }
 
     fun selectFolder(folderId: String) {
