@@ -47,10 +47,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.BookmarkAdd
@@ -70,6 +72,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -456,26 +459,15 @@ private fun AppearanceCard(
         } else {
             ThemeStyle.entries
         }
-        availableStyles.chunked(2).forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                row.forEach { style ->
-                    StyleOption(
-                        style = style,
-                        selected = style == themeStyle,
-                        isDark = isDark,
-                        onClick = { onThemeStyleChange(style) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                // 五套风格是奇数，最后一行只有一张卡；补一个等宽占位，
-                // 否则那张卡会被 weight 拉成整行宽，比上面几张明显大一圈
-                if (row.size < 2) {
-                    Spacer(Modifier.weight(1f))
-                }
-            }
+        // 风格列表：**整幅行**而不是两列预览卡——设置页已经拉平了，
+        // 这里再摆一排"卡片里的卡片"就又回到拼凑感。每行一个迷你场景 + 名称 + 说明 + 选中勾。
+        availableStyles.forEach { style ->
+            StyleRow(
+                style = style,
+                selected = style == themeStyle,
+                isDark = isDark,
+                onClick = { onThemeStyleChange(style) },
+            )
         }
 
         Text(
@@ -484,36 +476,16 @@ private fun AppearanceCard(
             color = c.text,
             modifier = Modifier.padding(top = Spacing.lg),
         )
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
-        ) {
-            ThemeMode.entries.forEachIndexed { index, mode ->
-                SegmentedButton(
-                    selected = themeMode == mode,
-                    onClick = { onThemeModeChange(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
-                    ) {
-                        // 自绘图标：太阳 / 月亮 / 滴管（用户要求保留）
-                        com.jmnext.ui.components.ThemeModeIcon(
-                            mode = mode,
-                            tint = if (themeMode == mode) JmTheme.colors.accent else JmTheme.colors.textSecondary,
-                        )
-                        Text(
-                            text = when (mode) {
-                                ThemeMode.System -> stringResource(R.string.profile_theme_system)
-                                ThemeMode.Light -> stringResource(R.string.profile_theme_light)
-                                ThemeMode.Dark -> stringResource(R.string.profile_theme_dark)
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                }
-            }
-        }
+        ExpandableOptionRow(
+            title = stringResource(R.string.profile_theme),
+            options = listOf(
+                ThemeMode.System to stringResource(R.string.profile_theme_system),
+                ThemeMode.Light to stringResource(R.string.profile_theme_light),
+                ThemeMode.Dark to stringResource(R.string.profile_theme_dark),
+            ),
+            selected = themeMode,
+            onSelect = onThemeModeChange,
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.lg),
@@ -762,6 +734,93 @@ private fun OptionSwitch(
                 uncheckedThumbColor = c.textSecondary,
             ),
         )
+    }
+}
+
+/**
+ * 一行风格选项（2.4.0）。
+ *
+ * 左侧是**用该风格自己的颜色画的迷你场景**（不是示意图），中间名称与说明，右侧选中勾。
+ * 行本身不画卡片背景 —— 设置页已经是扁平分组，这里再套卡片就重复了。
+ */
+@Composable
+private fun StyleRow(
+    style: ThemeStyle,
+    selected: Boolean,
+    isDark: Boolean,
+    onClick: () -> Unit,
+) {
+    val palette = paletteFor(style, isDark)
+    val spec = Styles.of(style)
+    val c = JmTheme.colors
+
+    CompositionLocalProvider(
+        LocalJmPalette provides palette,
+        LocalJmSpec provides spec,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .clickable(onClick = onClick)
+                .padding(vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            // 迷你场景：该风格的底 + 一张表面 + 强调色
+            Box(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(48.dp)
+                    .clip(jmShape(Radius.sm))
+                    .background(palette.backdrop.first()),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .padding(Spacing.xs)
+                        .fillMaxWidth()
+                        .height(28.dp)
+                        .clip(jmShape(Radius.md))
+                        .background(
+                            palette.surface2.copy(
+                                alpha = (palette.surface2.alpha * spec.surface.fillAlphaScale)
+                                    .coerceIn(0f, 1f),
+                            ),
+                        ),
+                ) {
+                    Box(
+                        Modifier
+                            .padding(start = Spacing.xs, top = Spacing.xs)
+                            .width(18.dp)
+                            .height(6.dp)
+                            .clip(jmShape(Radius.pill))
+                            .background(palette.accent),
+                    )
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = style.label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (selected) c.accent else c.text,
+                )
+                Text(
+                    text = stringResource(style.taglineRes),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = c.accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }
 
