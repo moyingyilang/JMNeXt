@@ -445,6 +445,7 @@
 
     <string name="profile_block_empty">還沒有封鎖任何內容。可以按作品名、作者、分類或標籤封鎖，命中即從列表中隱藏。</string>
     <string name="profile_block_active_fmt">已生效 %1$d 條規則。列表裡看不到的作品可能正是被它們隱藏的。</string>
+    <string name="profile_block_summary_fmt">屏蔽 %1$d 詞 · %2$d 分類 · %3$d 標籤（共 %4$d 條）</string>
     <string name="profile_tracking_desc">你追的連載更新時通知我</string>
     <string name="profile_reading">閱讀</string>
     <string name="profile_default_reader">預設瀏覽形態</string>

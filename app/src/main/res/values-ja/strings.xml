@@ -415,6 +415,7 @@
     <string name="search_any">指定なし</string>
     <string name="profile_block_empty">まだ何もブロックしていません。作品名・作者・カテゴリ・タグでブロックでき、一致した作品は一覧から隠れます。</string>
     <string name="profile_block_active_fmt">%1$d 件の規則が有効です。一覧に出てこない作品はこれらで隠れている可能性があります。</string>
+    <string name="profile_block_summary_fmt">%1$d 語 · %2$d 分類 · %3$d タグ（計 %4$d 件）</string>
     <string name="profile_tracking_desc">フォロー中の作品が更新されたら通知する</string>
     <string name="profile_reading">リーダー</string>
     <string name="profile_default_reader">既定の閲覧形式</string>

@@ -489,6 +489,7 @@
     <!-- 我的页尾批 -->
     <string name="profile_block_empty">还没有屏蔽任何内容。可以按作品名、作者、分类或标签屏蔽，命中即从列表中隐藏。</string>
     <string name="profile_block_active_fmt">已生效 %1$d 条规则。列表里看不到的作品可能正是被它们隐藏的。</string>
+    <string name="profile_block_summary_fmt">屏蔽 %1$d 词 · %2$d 分类 · %3$d 标签（共 %4$d 条）</string>
     <string name="profile_tracking_desc">你追的连载更新时通知我</string>
     <string name="profile_reading">阅读</string>
     <string name="profile_default_reader">默认浏览形态</string>

@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.History
@@ -373,41 +374,47 @@ private fun BlockCard(onOpenBlock: () -> Unit) {
         ?: remember { mutableStateOf(BlockRules()) }
     val total = rules.words.size + rules.categories.size + rules.tags.size
 
-    SettingCard(title = stringResource(R.string.profile_block_title)) {
-        InfoRow(stringResource(R.string.profile_words), stringResource(R.string.profile_block_count, rules.words.size))
-        InfoRow(stringResource(R.string.profile_categories), stringResource(R.string.profile_block_count, rules.categories.size))
-        InfoRow(stringResource(R.string.profile_tags), stringResource(R.string.profile_block_count, rules.tags.size))
-        Text(
-            text = if (total == 0) {
-                stringResource(R.string.profile_block_empty)
-            } else {
-                stringResource(R.string.profile_block_active_fmt, total)
-            },
-            color = c.textTertiary,
-            modifier = Modifier.padding(top = Spacing.sm),
+    val subtitle = if (total == 0) {
+        stringResource(R.string.profile_block_empty)
+    } else {
+        stringResource(
+            R.string.profile_block_summary_fmt,
+            rules.words.size, rules.categories.size, rules.tags.size, total,
         )
-        GlassSurface(
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
-            level = GlassLevel.Card,
-            onClick = onOpenBlock,
+    }
+    com.jmnext.ui.components.JmCard(
+        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+        onClick = onOpenBlock,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Block,
-                    contentDescription = null,
-                    tint = c.accent,
-                    modifier = Modifier.size(18.dp),
-                )
+            Icon(
+                imageVector = Icons.Filled.Block,
+                contentDescription = null,
+                tint = c.accent,
+                modifier = Modifier.size(20.dp),
+            )
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.profile_manage_block),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = stringResource(R.string.profile_block_title),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = c.text,
                 )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textTertiary,
+                )
             }
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = c.textTertiary,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

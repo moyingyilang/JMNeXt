@@ -435,6 +435,7 @@
     <string name="search_any">Any</string>
     <string name="profile_block_empty">Nothing is blocked yet. Block by title, author, category or tag; matches are hidden from lists.</string>
     <string name="profile_block_active_fmt">%1$d rules active. Works missing from lists may be hidden by them.</string>
+    <string name="profile_block_summary_fmt">%1$d words · %2$d categories · %3$d tags (%4$d total)</string>
     <string name="profile_tracking_desc">Notify me when my subscriptions update</string>
     <string name="profile_reading">Reading</string>
     <string name="profile_default_reader">Default reading layout</string>

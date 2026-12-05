@@ -415,6 +415,7 @@
     <string name="search_any">Любой</string>
     <string name="profile_block_empty">Пока ничего не заблокировано. Блокировать можно по названию, автору, категории или тегу; совпадения скрываются из списков.</string>
     <string name="profile_block_active_fmt">Активно правил: %1$d. Работы, которых нет в списках, могут быть скрыты ими.</string>
+    <string name="profile_block_summary_fmt">%1$d слов · %2$d категорий · %3$d тегов (всего %4$d)</string>
     <string name="profile_tracking_desc">Сообщать, когда обновляются мои подписки</string>
     <string name="profile_reading">Чтение</string>
     <string name="profile_default_reader">Режим чтения по умолчанию</string>

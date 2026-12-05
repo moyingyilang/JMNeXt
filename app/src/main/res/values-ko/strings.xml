@@ -415,6 +415,7 @@
     <string name="search_any">전체</string>
     <string name="profile_block_empty">아직 차단한 내용이 없습니다. 작품명, 작가, 분류, 태그로 차단할 수 있고 일치하는 작품은 목록에서 숨겨집니다.</string>
     <string name="profile_block_active_fmt">%1$d개 규칙이 적용 중입니다. 목록에 보이지 않는 작품은 이것들로 가려졌을 수 있습니다.</string>
+    <string name="profile_block_summary_fmt">단어 %1$d개 · 분류 %2$d개 · 태그 %3$d개(총 %4$d개)</string>
     <string name="profile_tracking_desc">구독 중인 작품이 업데이트되면 알림</string>
     <string name="profile_reading">리더</string>
     <string name="profile_default_reader">기본 보기 형태</string>
