@@ -375,30 +375,22 @@ object Styles {
      *
      * 正因如此它的模糊要更重：没有描边和高光帮忙划边界，表面与底分不分得开全靠模糊程度。
      */
-    val flatBlur = JmSpec(
+    /**
+     * FlatBlur = **纯磨砂的 WindowGlass**（用户 2.4.0 的定性）。
+     *
+     * 所以它不再自己定义一套几何：圆角、字阶、动效、遮罩全部沿用 WindowGlass，
+     * 唯一区别在材质 —— 没有颗粒、没有内高光，饱和度低一档，只留模糊和一条发丝边。
+     * 之前它单独写了一套「更大的圆角 + 不弹的动效」，结果是两套玻璃各长一半，
+     * 换风格时行为也跟着变，这正是"拼"的来源之一。
+     */
+    val flatBlur = windowGlass.copy(
         style = ThemeStyle.FlatBlur,
-        // 圆角偏大：平面化风格没有描边，形状是它唯一的语言
-        radius = RadiusScale(xs = 8.dp, sm = 12.dp, md = 16.dp, lg = 20.dp, xl = 28.dp),
-        surface = SurfaceSpec(
+        surface = windowGlass.surface.copy(
             craft = SurfaceCraft.Blur,
-            fillAlphaScale = 1f,
-            accentTint = 0f,
-            hairline = 1.dp,   // 扁平米材质留一条发丝边做边界
+            noise = 0f,
             innerHighlight = false,
             backdropSaturate = 1.25f,
-            noise = 0f,
-            // 同上：半透明表面不投影
-            shadows = listOf(0.dp, 0.dp, 0.dp),
         ),
-        type = TypeScale(
-            display = 28.sp, title = 21.sp, subtitle = 16.sp,
-            body = 15.sp, label = 13.sp, caption = 11.5.sp,
-            titleWeight = FontWeight.SemiBold, subtitleWeight = FontWeight.Medium,
-            bodyWeight = FontWeight.Normal, lineHeightFactor = 1.60f,
-        ),
-        motion = MotionSpec(120, 220, 320, springy = false),
-        wallpaperScrim = 0.42f,
-        backdropGlow = 1f,
     )
 
     fun of(style: ThemeStyle): JmSpec =
