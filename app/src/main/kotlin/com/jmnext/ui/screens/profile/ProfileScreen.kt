@@ -1225,8 +1225,9 @@ private fun ServerCard() {
 
 @Composable
 private fun SettingCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    // 统一到 JmSectionCard：与关于页、详情页的信息块同一套几何与间距
-    com.jmnext.ui.components.JmSectionCard(title = title, content = content)
+    // 2.4.0：设置项改成**扁平分组**（无卡片、只有标题 + 分隔线行），
+    // 这是 HyperOS/Miuix 系统设置的排法；卡片留给"内容分组"（详情简介、关于信息块）。
+    com.jmnext.ui.components.JmSettingsSection(title = title, content = content)
 }
 
 @Composable

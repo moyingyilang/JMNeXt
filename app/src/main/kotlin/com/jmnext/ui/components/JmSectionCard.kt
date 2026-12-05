@@ -127,3 +127,33 @@ fun JmCard(
         )
     }
 }
+
+/**
+ * HyperOS/Miuix 的设置分组（2.4.0 起用于设置页）。
+ *
+ * 和 [JmSectionCard] 的区别是**没有卡片**：分组标题在面上，下面是整幅列表行，
+ * 行与行之间只有 1px 分隔线。Miuix 的系统设置就是这么排的 —— 一屏里不会有
+ * 十几张带圆角的卡片，信息密度和"行"的读法都靠留白与分隔线建立。
+ *
+ * 卡片更适合"内容分组"（详情页的简介、关于页的信息块）；设置项这种**长列表**用扁平分组。
+ */
+@Composable
+fun JmSettingsSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val c = JmTheme.colors
+    Column(modifier = modifier.fillMaxWidth().padding(top = Spacing.lg)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = c.textSecondary,
+            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+            content = content,
+        )
+    }
+}
