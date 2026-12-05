@@ -133,6 +133,8 @@
     <string name="home_tab_latest">Latest</string>
     <string name="home_tracking_empty">No followed works yet</string>
     <string name="home_tracking_title">Updates</string>
+    <string name="home_feed_serial">Serial</string>
+    <string name="home_feed_tracking">Following</string>
     <string name="home_c108_empty">No C108 results yet</string>
     <string name="list_load_more">Load more</string>
     <string name="home_more">More</string>

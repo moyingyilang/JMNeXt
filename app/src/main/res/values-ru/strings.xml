@@ -133,6 +133,8 @@
     <string name="home_tab_latest">Новое</string>
     <string name="home_tracking_empty">Нет отслеживаемых работ</string>
     <string name="home_tracking_title">Обновления</string>
+    <string name="home_feed_serial">Сериалы</string>
+    <string name="home_feed_tracking">Отслеживаемые</string>
     <string name="home_c108_empty">Пока нет результатов C108</string>
     <string name="list_load_more">Загрузить ещё</string>
     <string name="home_more">Ещё</string>
