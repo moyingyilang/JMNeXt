@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -323,14 +324,18 @@ fun CommentsScreen(
                 icon = Icons.Filled.ChatBubbleOutline,
             )
 
-            else -> LazyColumn(
+            else -> GlassSurface(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                level = GlassLevel.Card,
+            ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
             ) {
                 items(state.comments, key = { it.commentId }) { comment ->
                     CommentCard(
                         comment = comment,
+                        grouped = true,
                         repo = repo,
                         // 只有自己发的才有删除入口：服务端也只会接受本人的删除请求，
                         // 给别人的评论配一个必然失败的按钮只会让人误以为能删
@@ -351,6 +356,7 @@ fun CommentsScreen(
                     )
                 }
             }
+            }
         }
     }
 }
@@ -360,14 +366,11 @@ private fun CommentCard(
     comment: CommentItem,
     repo: JmRepository,
     onDelete: (() -> Unit)? = null,
+    /** 分组模式：行透明 + 底部 1px 分隔线，由外层容器画整块表面。 */
+    grouped: Boolean = false,
 ) {
     val c = JmTheme.colors
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        level = GlassLevel.Card,
-        shape = RoundedCornerShape(com.jmnext.ui.theme.Radius.md),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(Spacing.md)) {
+    val cardContent: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
                     model = repo.avatarUrl(comment.photo),
@@ -435,6 +438,29 @@ private fun CommentCard(
                     modifier = Modifier.padding(top = Spacing.xs),
                 )
             }
+    }
+    if (grouped) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    drawLine(
+                        color = c.stroke,
+                        start = androidx.compose.ui.geometry.Offset(0f, size.height),
+                        end = androidx.compose.ui.geometry.Offset(size.width, size.height),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                }
+                .padding(Spacing.md),
+            content = cardContent,
+        )
+    } else {
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            level = GlassLevel.Card,
+            shape = RoundedCornerShape(com.jmnext.ui.theme.Radius.md),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(Spacing.md), content = cardContent)
         }
     }
 }
