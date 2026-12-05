@@ -382,15 +382,16 @@ private fun BlockCard(onOpenBlock: () -> Unit) {
             rules.words.size, rules.categories.size, rules.tags.size, total,
         )
     }
-    com.jmnext.ui.components.JmCard(
-        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-        onClick = onOpenBlock,
+    // 扁平分组里的一行：和开关行同高、同一条分隔线，不再是"分组里再套一张卡"
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClick = onOpenBlock)
+            .padding(vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
             Icon(
                 imageVector = Icons.Filled.Block,
                 contentDescription = null,
@@ -415,7 +416,6 @@ private fun BlockCard(onOpenBlock: () -> Unit) {
                 tint = c.textTertiary,
                 modifier = Modifier.size(20.dp),
             )
-        }
     }
 }
 
