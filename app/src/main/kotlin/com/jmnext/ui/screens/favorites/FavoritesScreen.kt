@@ -210,15 +210,13 @@ class AccountListViewModel(
                         // 并集 + 本地优先：本地条目永远保留（换号、退登后都还在），
                         // 账号条目只补充本地没有的。来源逐条记进 sources 供界面标注。
                         val local = favoriteStore.all(LOCAL_NS).map { e -> e.copy(source = "local") }
-                        val account = if (loggedIn) {
-                            runCatching { repo.favorites(page = 1, folderId = _state.value.selectedFolder) }.getOrNull()
-                        } else null
-                        val remote = account?.list?.map { item ->
-                            FavoriteEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
-                        }.orEmpty()
+                        // 2.3.4.0：账号收藏也改成**全量**拉取（历史同款分页守卫），
+                        // 否则登录用户只能看到第一页 20 条。
+                        val account = if (loggedIn) loadAllAccountFavorites() else null
+                        val remote = account?.first.orEmpty()
                         val merged = mergeFavorites(local, remote, favoriteStore.tombstones(LOCAL_NS))
                         _state.update { it.copy(sources = merged.associate { e -> e.aid to e.source }) }
-                        Triple(merged.map { it.toListItem() }, account?.folderList ?: emptyList(), merged.size)
+                        Triple(merged.map { it.toListItem() }, account?.second ?: emptyList(), merged.size)
                     }
                     AccountListKind.History -> {
                         // 2.3.4.0：本地记录优先（真实阅读时间），服务端历史**全量**拉一次沉底。
@@ -262,6 +260,35 @@ class AccountListViewModel(
                 )
             }
         }
+    }
+
+    /**
+     * 拉全账号收藏与收藏夹（2.3.4.0）。分页守卫与历史一致：首条 id 重复或本页不足 20 条即停。
+     */
+    private suspend fun loadAllAccountFavorites(): Pair<List<FavoriteEntry>, List<com.jmnext.data.remote.dto.FavoriteFolder>> {
+        val all = LinkedHashMap<String, FavoriteEntry>()
+        var folders: List<com.jmnext.data.remote.dto.FavoriteFolder> = emptyList()
+        var page = 1
+        var lastFirstId: String? = null
+        while (page <= 2000) {
+            val payload = runCatching {
+                repo.favorites(page = page, folderId = _state.value.selectedFolder)
+            }.getOrNull() ?: break
+            if (page == 1) folders = payload.folderList
+            val list = payload.list
+            if (list.isEmpty()) break
+            val firstId = list.first().id
+            if (firstId == lastFirstId) break
+            lastFirstId = firstId
+            list.forEach { item ->
+                all.getOrPut(item.id) {
+                    FavoriteEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
+                }
+            }
+            if (list.size < 20) break
+            page++
+        }
+        return all.values.toList() to folders
     }
 
     /**
