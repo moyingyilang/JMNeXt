@@ -10,7 +10,7 @@
 # 用法：在容器内运行 scripts/package-windows-x64.sh [输出目录]
 set -euo pipefail
 OUT_DIR="${1:-dist-win64}"
-VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
+VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
 . "$(dirname "$0")/lib-gate.sh"
 GATE_EXPECT="$OUT_DIR/JMNeXt-${VERSION}_windows.x64.zip"
 if ! gate_begin win-x64 "$OUT_DIR" src/main/kotlin ../shared/src/main/kotlin build.gradle.kts ../gradle/libs.versions.toml; then exit 0; fi

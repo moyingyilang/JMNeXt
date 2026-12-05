@@ -3,7 +3,7 @@
 # 调试包不是重新编译，只是把 JMNEXT_VERBOSE=1 写进启动脚本，方便用户抓日志。
 set -eu
 cd "$(dirname "$0")/.." || exit 1
-V=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
+V=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 for a in aarch64 x86_64; do

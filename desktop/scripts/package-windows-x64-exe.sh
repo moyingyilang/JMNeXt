@@ -11,7 +11,7 @@
 # 用法：scripts/package-windows-x64-exe.sh [输出目录]      默认 dist-win64
 set -euo pipefail
 OUT_DIR="${1:-dist-win64}"
-VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
+VERSION=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
 . "$(dirname "$0")/lib-gate.sh"
 GATE_EXPECT="$OUT_DIR/JMNeXt-${VERSION}_windows.x64.exe"
 if ! gate_begin win-x64-exe "$OUT_DIR" src/main/kotlin ../shared/src/main/kotlin build.gradle.kts ../gradle/libs.versions.toml; then exit 0; fi
