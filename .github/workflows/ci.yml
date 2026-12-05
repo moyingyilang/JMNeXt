@@ -33,8 +33,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Maven Central 偶发 429/502：用重试包一层，而不是把镜像写进仓库（镜像在 CI 上更不稳）
       - name: 编译与单测
-        run: ./gradlew --no-daemon :app:compileFullDebugKotlin :shared:test :app:testFullDebugUnitTest
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 30
+          max_attempts: 3
+          command: ./gradlew --no-daemon :app:compileFullDebugKotlin :shared:test :app:testFullDebugUnitTest
 
   desktop:
     name: 桌面端编译
@@ -51,4 +56,8 @@ jobs:
 
       # desktop 是独立构建（自己的 settings.gradle.kts），用根目录 wrapper + -p
       - name: 编译
-        run: ./gradlew --no-daemon -p desktop compileKotlin
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 20
+          max_attempts: 3
+          command: ./gradlew --no-daemon -p desktop compileKotlin
