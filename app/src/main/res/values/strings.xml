@@ -348,6 +348,7 @@
     <string name="reader_title_fallback">阅读</string>
     <string name="reader_pages_fmt">共 %1$d 页</string>
     <string name="reader_back">返回</string>
+    <string name="reader_more">更多</string>
     <string name="reader_to_horizontal">切换到横向翻页</string>
     <string name="reader_to_vertical">切换到纵向滚动</string>
     <string name="reader_toggle_mono">切换黑白 / 全彩</string>

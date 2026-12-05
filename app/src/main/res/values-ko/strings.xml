@@ -295,6 +295,7 @@
     <string name="reader_title_fallback">리더</string>
     <string name="reader_pages_fmt">총 %1$d페이지</string>
     <string name="reader_back">뒤로</string>
+    <string name="reader_more">더보기</string>
     <string name="reader_to_horizontal">가로 페이지 넘김으로 전환</string>
     <string name="reader_to_vertical">세로 스크롤로 전환</string>
     <string name="reader_toggle_mono">흑백 / 컬러 전환</string>

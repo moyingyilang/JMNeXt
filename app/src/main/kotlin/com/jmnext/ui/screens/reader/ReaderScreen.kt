@@ -48,6 +48,9 @@ import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.MaterialTheme
@@ -339,6 +342,7 @@ fun ReaderScreen(
     // 于是「我的 → 阅读形态」显示的是进阅读页之前的值，在阅读页里切了形态之后
     // 那张卡片仍是旧选项，再点一下又会把刚做的切换覆盖掉。
     var barsVisible by remember { mutableStateOf(true) }
+    var menuOpen by remember { mutableStateOf(false) }
     var pickerOpen by remember { mutableStateOf(false) }
     val c = JmTheme.colors
 
@@ -454,59 +458,54 @@ fun ReaderScreen(
                             }
                         },
                         actions = {
-                            IconButton(
-                                onClick = {
-                                    onModeChange(
-                                        if (mode == ReaderMode.Scroll) ReaderMode.Page else ReaderMode.Scroll
-                                    )
-                                },
-                            ) {
+                            // 排版/彩色模式收进「⋯」：顶栏只留返回与菜单，画面优先
+                            IconButton(onClick = { menuOpen = true }) {
                                 Icon(
-                                    imageVector = if (mode == ReaderMode.Scroll) {
-                                        Icons.Filled.SwapVert
-                                    } else {
-                                        Icons.Filled.SwapHoriz
-                                    },
-                                    contentDescription = if (mode == ReaderMode.Scroll) {
-                                        stringResource(R.string.reader_to_horizontal)
-                                    } else {
-                                        stringResource(R.string.reader_to_vertical)
-                                    },
+                                    imageVector = Icons.Filled.MoreVert,
+                                    contentDescription = stringResource(R.string.reader_more),
                                     tint = c.accent,
-                                    modifier = Modifier.size(22.dp),
                                 )
                             }
-                            // 黑白 / 全彩：点一下切换一次（墨水屏档位只在设置里选）
-                            IconButton(
-                                onClick = {
-                                    val next = if (readerComicRenderMode.value == ComicRenderMode.Grayscale) {
-                                        ComicRenderMode.Color
-                                    } else {
-                                        ComicRenderMode.Grayscale
-                                    }
-                                    readerComicRenderMode.value = next
-                                    readerPrefs.comicRenderMode = next
-                                },
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Contrast,
-                                        contentDescription = stringResource(R.string.reader_toggle_mono),
-                                        tint = c.accent,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                    Spacer(Modifier.size(4.dp))
-                                    Text(
-                                        // 显示**当前**状态（用户要求：把现在的样子写在上面）
-                                        text = if (readerComicRenderMode.value == ComicRenderMode.Grayscale) {
-                                            stringResource(R.string.reader_mono)
-                                        } else {
-                                            stringResource(R.string.reader_color)
-                                        },
-                                        color = c.accent,
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
-                                }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            if (mode == ReaderMode.Scroll) {
+                                                stringResource(R.string.reader_to_horizontal)
+                                            } else {
+                                                stringResource(R.string.reader_to_vertical)
+                                            },
+                                        )
+                                    },
+                                    onClick = {
+                                        menuOpen = false
+                                        onModeChange(
+                                            if (mode == ReaderMode.Scroll) ReaderMode.Page else ReaderMode.Scroll,
+                                        )
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            if (readerComicRenderMode.value == ComicRenderMode.Grayscale) {
+                                                stringResource(R.string.reader_color)
+                                            } else {
+                                                stringResource(R.string.reader_mono)
+                                            },
+                                        )
+                                    },
+                                    onClick = {
+                                        menuOpen = false
+                                        val next =
+                                            if (readerComicRenderMode.value == ComicRenderMode.Grayscale) {
+                                                ComicRenderMode.Color
+                                            } else {
+                                                ComicRenderMode.Grayscale
+                                            }
+                                        readerComicRenderMode.value = next
+                                        readerPrefs.comicRenderMode = next
+                                    },
+                                )
                             }
                         },
                     )

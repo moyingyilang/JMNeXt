@@ -295,6 +295,7 @@
     <string name="reader_title_fallback">リーダー</string>
     <string name="reader_pages_fmt">全 %1$d ページ</string>
     <string name="reader_back">戻る</string>
+    <string name="reader_more">その他</string>
     <string name="reader_to_horizontal">見開きに切り替え</string>
     <string name="reader_to_vertical">縦スクロールに切り替え</string>
     <string name="reader_toggle_mono">モノクロ / カラーを切り替え</string>

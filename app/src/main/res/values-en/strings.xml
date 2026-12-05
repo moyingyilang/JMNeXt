@@ -314,6 +314,7 @@
     <string name="reader_title_fallback">Reader</string>
     <string name="reader_pages_fmt">%1$d pages</string>
     <string name="reader_back">Back</string>
+    <string name="reader_more">More</string>
     <string name="reader_to_horizontal">Switch to page flip</string>
     <string name="reader_to_vertical">Switch to vertical scroll</string>
     <string name="reader_toggle_mono">Toggle mono / color</string>

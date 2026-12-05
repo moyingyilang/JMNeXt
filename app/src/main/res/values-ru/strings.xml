@@ -295,6 +295,7 @@
     <string name="reader_title_fallback">Читалка</string>
     <string name="reader_pages_fmt">Страниц: %1$d</string>
     <string name="reader_back">Назад</string>
+    <string name="reader_more">Ещё</string>
     <string name="reader_to_horizontal">Перейти к постраничному режиму</string>
     <string name="reader_to_vertical">Перейти к вертикальной прокрутке</string>
     <string name="reader_toggle_mono">Переключить ч/б / цвет</string>
