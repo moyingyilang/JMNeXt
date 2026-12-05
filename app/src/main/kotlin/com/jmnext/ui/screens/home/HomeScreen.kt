@@ -251,7 +251,7 @@ private fun HomeContent(
             if (section.content.isEmpty()) return@forEach
 
             item(key = "sec-${section.id}-head") {
-                SectionTitle(
+                HomeSectionHeader(
                     title = section.title.orEmpty(),
                     onMore = { onOpenSection(section) },
                     updatedCount = section.content.count { it.id in updatedIds },
@@ -330,7 +330,7 @@ private fun HomeContent(
         }
 
         // 最新上架
-        item(key = "latest-head") { SectionTitle(stringResource(R.string.home_latest)) }
+        item(key = "latest-head") { HomeSectionHeader(stringResource(R.string.home_latest)) }
 
         if (state.latestError != null && state.latest.isEmpty()) {
             item { ErrorBox(message = state.latestError, onRetry = onRetryRefresh) }
@@ -381,8 +381,14 @@ private const val SECTION_STEP = 6
  * 分区标题里那句「→右滑看更多→」（实测第一个分区的标题就是这个）就成了空话 ——
  * 用户能滑到的只有首页带出来的那一小段。
  */
+/**
+ * 首页的分区头：共享 [SectionTitle] + 可选「更新了 N 部」徽章 + 「更多」胶囊。
+ *
+ * 2.3.4.x 改名为 [HomeSectionHeader]：此前它也叫 SectionTitle，和 `ui/components/SectionTitle`
+ * 重名，读代码时很容易以为首页在自绘标题。
+ */
 @Composable
-private fun SectionTitle(
+private fun HomeSectionHeader(
     title: String,
     onMore: (() -> Unit)? = null,
     /** 这一行里"你追的、且更新了"的作品数。0 表示不显示标记。 */
