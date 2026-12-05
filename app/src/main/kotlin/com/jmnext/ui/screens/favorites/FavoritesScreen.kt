@@ -61,6 +61,8 @@ import com.jmnext.data.remote.dto.FavoriteFolder
 import com.jmnext.data.remote.dto.ListItem
 import com.jmnext.ui.ComicTarget
 import com.jmnext.ui.LocalRepository
+import com.jmnext.ui.components.GlassSurface
+import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.ComicRow
 import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
@@ -611,14 +613,16 @@ fun AccountListScreen(
                 if (state.items.isEmpty()) {
                     MessageState(title = stringResource(kind.emptyHintRes), icon = kind.icon)
                 } else {
+                    // HyperOS 分组列表（2.4.0）：整块一块玻璃，行与行之间用分隔线，
+                    // 不再"每一项一张卡"——那样一屏能叠出十几层阴影。
+                    GlassSurface(modifier = Modifier.fillMaxSize(), level = GlassLevel.Card) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
-                            start = Spacing.lg,
-                            end = Spacing.lg,
+                            start = Spacing.md,
+                            end = Spacing.md,
                             bottom = Spacing.xxl,
                         ),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         val visible = if (query.isBlank()) {
                             state.items
@@ -631,6 +635,7 @@ fun AccountListScreen(
                                 ComicRow(
                                     item = comic,
                                     coverUrl = cover,
+                                    grouped = true,
                                     onClick = {
                                         onOpenComic(
                                             ComicTarget(comic.id, cover, comic.name.orEmpty())
@@ -691,6 +696,7 @@ fun AccountListScreen(
                                 onRetry = { vm.retryLoadMore() },
                             )
                         }
+                    }
                     }
                 }
             }

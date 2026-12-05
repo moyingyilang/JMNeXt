@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -189,8 +192,76 @@ fun ComicRow(
      * 这里把"这条来自哪"如实标出来，避免用户误以为本地条目也同步到了账号。
      */
     badge: String? = null,
+    /**
+     * 分组模式（HyperOS 列表）：不再给每一行套一张卡片，而是**行本身透明 + 底部 1px 分隔线**，
+     * 由外层容器画整块表面。这样一屏列表只有一块玻璃，而不是十几张卡叠在一起。
+     */
+    grouped: Boolean = false,
 ) {
     val c = JmTheme.colors
+    if (grouped) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .drawBehind {
+                    drawLine(
+                        color = c.stroke,
+                        start = Offset(0f, size.height),
+                        end = Offset(size.width, size.height),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                }
+                .padding(vertical = Spacing.xs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Cover(
+                    url = coverUrl,
+                    contentDescription = item.name,
+                    modifier = Modifier
+                        .width(56.dp)
+                        .aspectRatio(COVER_RATIO)
+                        .clip(jmShape(Radius.sm)),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+                ) {
+                    Text(
+                        text = item.name.orEmpty(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = c.text,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    item.author?.takeIf { it.isNotBlank() }?.let { author ->
+                        Text(
+                            text = author,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.textTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    badge?.takeIf { it.isNotBlank() }?.let { label ->
+                        Text(text = label, style = MaterialTheme.typography.labelSmall, color = c.accent)
+                    }
+                }
+                trailing?.invoke()
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    tint = c.textTertiary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        return
+    }
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
         level = GlassLevel.Card,
