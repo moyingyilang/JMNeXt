@@ -102,7 +102,21 @@ Miuix 是实心卡片 + 大圆角——两套风格不会撞成一样。
 5. **动效分档**：转场接 `JmSpring.page`、手势接速度继承（需真机验证）
 6. **两端对齐**：桌面端复用 token，逐屏核对
 
-## 五、判定标准（防止又回到"看着还行"）
+## 五、收口证据（2026-12-05 验证）
+
+| 检查 | 结果 |
+| --- | --- |
+| Android 编译 | `:app:compileFullDebugKotlin` 通过 |
+| 桌面编译 | `:desktop:compileKotlin` 通过 |
+| 单测 | 151 条，0 失败（含 `DesignAuditTest`、`MotionAuditTest`） |
+| 两端设计检查 | `scripts/check-design.sh` 全绿（颜色/圆角/间距/动效） |
+| 共享原语 | Android：`JmSectionCard`/`JmCard`/`JmInfoRow`；桌面：`JmSectionCard`/`JmInfoRow` |
+| token 覆盖 | 色彩（语义色）、圆角（`Radius` 含 `tiny`/`glass`）、间距（4dp 栅格）、字阶（TypeScale）、层级（`GlassLevel`）、动效（`JmMotion` + `JmSpring` 四档）、反馈（临界阻尼按压、底栏速度继承） |
+
+**已知仍可继续打磨**：阅读器的沉浸式表面、桌面详情/阅读页的个别自定义布局仍按页面写（间距已 token 化）；
+页面转场的速度继承尚未做（Compose 的 AnimatedContent 不直接暴露初速度）。
+
+## 六、判定标准（防止又回到"看着还行"）
 
 1. `DesignAuditTest`：UI 层不允许出现 `Color(0x…)`（theme 与白名单除外）、不允许直接 `RoundedCornerShape(<数字>)`
 2. 每个页面必须使用同一个页面骨架；新增页面不遵循就审查不过
