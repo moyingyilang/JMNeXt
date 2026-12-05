@@ -12,7 +12,8 @@ plugins {
 
 // 发版版本号唯一来源：Version.kt 的三段式常量。packageVersion 与 fatJar 清单都用它，
 // 避免再出现「界面 2.3.0 / jar 清单 2.2.2」这种版本不一致。
-val desktopVersion: String = Regex("\\d+\\.\\d+\\.\\d+\\.\\d+")
+// 版本号在 2.4.0 起是三段（保留四段兼容：2.3.3.1 那种）
+val desktopVersion: String = Regex("\\d+\\.\\d+\\.\\d+(\\.\\d+)?")
     .find(file("src/main/kotlin/com/jmnext/desktop/Version.kt").readText())
     ?.value ?: error("Version.kt 里找不到三段式版本号")
 

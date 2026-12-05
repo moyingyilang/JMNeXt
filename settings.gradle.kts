@@ -1,5 +1,10 @@
 pluginManagement {
     repositories {
+        // 阿里云镜像排在前面：CI runner 访问 Maven Central 偶发 429，
+        // 国内本地构建也更快；镜像缺包时会自动回落到官方源。
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/public")
+        maven("https://maven.aliyun.com/repository/gradle-plugin")
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -9,6 +14,8 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/public")
         google()
         mavenCentral()
         // Kotlin/Wasm 需要 Node 运行时；官方的 node 分发不在 Maven Central，
