@@ -181,7 +181,7 @@ class SqliteLibraryBackend(context: Context) : LibraryBackend {
         BlockKind.Category -> "category"
     }
 
-    private class LibraryDb(context: Context) : SQLiteOpenHelper(context, "jmnext.db", null, 1) {
+    private class LibraryDb(context: Context) : SQLiteOpenHelper(context, "jmnext.db", null, 2) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE $TABLE_FAVORITES(
@@ -202,9 +202,41 @@ class SqliteLibraryBackend(context: Context) : LibraryBackend {
             db.execSQL("""CREATE TABLE $TABLE_BLOCKS(
                 kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(kind, value))""".trimIndent())
             db.execSQL("CREATE TABLE $TABLE_META(key TEXT PRIMARY KEY, value TEXT)")
+            db.execSQL(
+                """CREATE TABLE $TABLE_DELETED(
+                    namespace TEXT NOT NULL, aid TEXT NOT NULL, deleted_at INTEGER NOT NULL,
+                    PRIMARY KEY(namespace, aid))""".trimIndent()
+            )
         }
 
-        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            // v2：删除墓碑表（2.3.4.0）。只加表，不动已有数据。
+            if (oldVersion < 2) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS $TABLE_DELETED(
+                        namespace TEXT NOT NULL, aid TEXT NOT NULL, deleted_at INTEGER NOT NULL,
+                        PRIMARY KEY(namespace, aid))""".trimIndent()
+                )
+            }
+        }
+    }
+
+    override fun deletedAids(namespace: String): Set<String> =
+        db.readableDatabase.query(TABLE_DELETED, arrayOf("aid"), "namespace=?", arrayOf(namespace), null, null, null).use { c ->
+            buildSet { while (c.moveToNext()) add(c.getString(0)) }
+        }
+
+    override fun markDeleted(namespace: String, aid: String) {
+        if (aid.isBlank()) return
+        db.writableDatabase.insertWithOnConflict(TABLE_DELETED, null, ContentValues().apply {
+            put("namespace", namespace)
+            put("aid", aid)
+            put("deleted_at", System.currentTimeMillis())
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    override fun clearDeleted(namespace: String, aid: String) {
+        db.writableDatabase.delete(TABLE_DELETED, "namespace=? AND aid=?", arrayOf(namespace, aid))
     }
 
     private companion object {
@@ -212,5 +244,6 @@ class SqliteLibraryBackend(context: Context) : LibraryBackend {
         const val TABLE_HISTORY = "history"
         const val TABLE_BLOCKS = "blocks"
         const val TABLE_META = "meta"
+        const val TABLE_DELETED = "deleted"
     }
 }

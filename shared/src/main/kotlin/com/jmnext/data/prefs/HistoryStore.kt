@@ -114,6 +114,7 @@ class FavoriteStore(
     /** 明确"设为已收藏"。与 toggle 不同：已是收藏态时不翻转，用于成功响应后的落库。 */
     fun add(namespace: String, entry: FavoriteEntry) {
         if (entry.aid.isBlank()) return
+        backend.clearDeleted(namespace, entry.aid)   // 用户重新收藏，墓碑作废
         val current = all(namespace)
         if (current.any { it.aid == entry.aid }) return
         val now = entry.addedAt.takeIf { it > 0L } ?: System.currentTimeMillis()
@@ -123,9 +124,14 @@ class FavoriteStore(
         )
     }
 
-    /** 明确"设为未收藏"。 */
-    fun removeAid(namespace: String, aid: String) =
+    /** 明确"设为未收藏"：删本地记录并留墓碑，避免下次从账号拉回来复活。 */
+    fun removeAid(namespace: String, aid: String) {
+        backend.markDeleted(namespace, aid)
         save(namespace, all(namespace).filterNot { it.aid == aid })
+    }
+
+    /** 本地删过的作品 id（合并账号数据时要跳过）。 */
+    fun tombstones(namespace: String): Set<String> = backend.deletedAids(namespace)
 
     fun all(namespace: String): List<FavoriteEntry> = backend.favorites(namespace)
 

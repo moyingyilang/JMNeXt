@@ -131,10 +131,14 @@ private const val LOCAL_NS = com.jmnext.data.prefs.LOCAL_NAMESPACE
  * 「本地优先」体现在两处：同一作品两边都有时保留本地那条（字段也以本地为准）；
  * 排序上本地在前，账号在后。这样用户新加的东西永远在最上面。
  */
-private fun mergeFavorites(local: List<FavoriteEntry>, account: List<FavoriteEntry>): List<FavoriteEntry> {
+private fun mergeFavorites(
+    local: List<FavoriteEntry>,
+    account: List<FavoriteEntry>,
+    deleted: Set<String> = emptySet(),
+): List<FavoriteEntry> {
     val seen = local.mapTo(HashSet()) { it.aid }
     return local.sortedByDescending { it.addedAt } +
-        account.filterNot { it.aid in seen }.sortedByDescending { it.addedAt }
+        account.filterNot { it.aid in seen || it.aid in deleted }.sortedByDescending { it.addedAt }
 }
 
 private fun mergeHistory(local: List<HistoryEntry>, account: List<HistoryEntry>): List<HistoryEntry> {
@@ -212,7 +216,7 @@ class AccountListViewModel(
                         val remote = account?.list?.map { item ->
                             FavoriteEntry(aid = item.id, title = item.name.orEmpty(), cover = item.image, source = "account")
                         }.orEmpty()
-                        val merged = mergeFavorites(local, remote)
+                        val merged = mergeFavorites(local, remote, favoriteStore.tombstones(LOCAL_NS))
                         _state.update { it.copy(sources = merged.associate { e -> e.aid to e.source }) }
                         Triple(merged.map { it.toListItem() }, account?.folderList ?: emptyList(), merged.size)
                     }

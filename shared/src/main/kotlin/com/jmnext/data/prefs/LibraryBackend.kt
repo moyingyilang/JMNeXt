@@ -20,6 +20,14 @@ interface LibraryBackend {
 
     fun blocks(kind: BlockKind): Set<String>
     fun replaceBlocks(kind: BlockKind, values: Set<String>)
+
+    // ---- 删除墓碑（2.3.4.0）----
+    // 为什么需要：收藏是双向同步的，本地删掉一条后，下一次从账号拉回来会"复活"。
+    // 墓碑记录"我在本地删过它"，合并时跳过；用户重新收藏同一条时会清掉墓碑。
+    // 给默认实现是为了不强迫两个后端同时改（JSON 后端可以先不落盘）。
+    fun deletedAids(namespace: String): Set<String> = emptySet()
+    fun markDeleted(namespace: String, aid: String) {}
+    fun clearDeleted(namespace: String, aid: String) {}
 }
 
 /**
@@ -51,6 +59,23 @@ class JsonLibraryBackend(private val kv: KeyValueStore) : LibraryBackend {
 
     override fun replaceHistory(namespace: String, list: List<HistoryEntry>) =
         kv.putString(histKey(namespace), JmJson.encodeToString(historySerializer, list))
+
+    override fun deletedAids(namespace: String): Set<String> = runCatching {
+        kv.getString("deleted_$namespace")?.let {
+            JmJson.decodeFromString(stringListSerializer, it).toSet()
+        }
+    }.getOrNull().orEmpty()
+
+    override fun markDeleted(namespace: String, aid: String) {
+        if (aid.isBlank()) return
+        val now = deletedAids(namespace) + aid
+        kv.putString("deleted_$namespace", JmJson.encodeToString(stringListSerializer, now.toList()))
+    }
+
+    override fun clearDeleted(namespace: String, aid: String) {
+        val now = deletedAids(namespace) - aid
+        kv.putString("deleted_$namespace", JmJson.encodeToString(stringListSerializer, now.toList()))
+    }
 
     override fun blocks(kind: BlockKind): Set<String> = runCatching {
         kv.getString(blockKey(kind))?.let {
