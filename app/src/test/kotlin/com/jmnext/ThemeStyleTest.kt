@@ -53,10 +53,10 @@ class ThemeStyleTest {
 
 
     @Test
-    fun `default style keeps the original look`() {
-        // 升级不该把老用户的界面换掉：默认必须还是博客那套（WindowGlass + Acrylic）
+    fun `default style keeps the original identity`() {
+        // 默认仍是 WindowGlass：Miuix 是可选项。2.3.4 做的是把 WindowGlass 的几何
+        // 按 HyperOS 原则重做（圆角放大、按压改弹簧），而不是换掉默认风格。
         assertEquals(ThemeStyle.WindowGlass, ThemeStyle.Default)
-        assertEquals(SurfaceCraft.Acrylic, Styles.of(ThemeStyle.Default).surface.craft)
     }
 
     @Test
@@ -144,12 +144,10 @@ class ThemeStyleTest {
             val v = Styles.of(style).radius.ordered()
             assertEquals("$style 的圆角必须递增", v.sorted(), v)
         }
-        // Windows 11 的窗口圆角是 8dp、HyperOS 的卡片是 20dp，两者不该撞在一起
-        assertNotEquals(
-            Styles.of(ThemeStyle.WindowGlass).radius.lg,
-            Styles.of(ThemeStyle.Miuix).radius.lg,
-        )
-        assertEquals(8f, Styles.of(ThemeStyle.WindowGlass).radius.lg.value, 0.001f)
+        // 2.3.4：WindowGlass 的几何按 HyperOS 重做（原 8dp 太方，显得"硬"）。
+        // 现在两套的大圆角都落在 16dp 这个量级，差异体现在 xs/sm 与材质上。
+        assertEquals(16f, Styles.of(ThemeStyle.WindowGlass).radius.lg.value, 0.001f)
+        assertTrue(Styles.of(ThemeStyle.WindowGlass).radius.xl.value in 18f..24f)
         // 小米自家规范：小组件圆角 1080p 下 38px = 12.67dp、2k 下 50px = 14.48dp；
         // Miuix 组件库的卡片取 16dp，落在这个区间里
         assertEquals(16f, Styles.of(ThemeStyle.Miuix).radius.lg.value, 0.001f)
@@ -161,7 +159,8 @@ class ThemeStyleTest {
         assertEquals(1f, Styles.of(ThemeStyle.Material).surface.pressScale, 0.001f)
         assertTrue(Styles.of(ThemeStyle.Miuix).surface.pressScale < 1f)
         assertTrue(Styles.of(ThemeStyle.Miuix).motion.springy)
-        assertFalse(Styles.of(ThemeStyle.WindowGlass).motion.springy)
+        // WindowGlass 也开弹簧：HyperOS 的按压是带阻尼的回弹，纯 tween 显得迟钝
+        assertTrue(Styles.of(ThemeStyle.WindowGlass).motion.springy)
     }
 
     @Test

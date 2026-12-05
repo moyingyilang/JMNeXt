@@ -52,12 +52,12 @@ enum class ThemeStyle(
 
     companion object {
         /**
-         * 2.3.4.x：默认风格改为 [Miuix]（HyperOS 取向）。
+         * 默认仍是 [WindowGlass]。
          *
-         * 用户明确「主要沿用 HyperOS 的动画/观感」，而且我们的组件里 Miuix 这套
-         * 圆角尺度（20dp）、字阶与按压反馈最完整 —— 默认给它，其它风格保留为可选项。
+         * 2.3.4.x 的结论：Miuix 是**可选项**，不是默认；要做的是把 WindowGlass 本身
+         * 按 HyperOS 的设计原则重做（几何、按压、网格），而不是换掉用户熟悉的那套。
          */
-        val Default = Miuix
+        val Default = WindowGlass
 
         /** 从持久化的名字还原，认不出来就用默认 —— 不因为一个脏值让应用起不来。 */
         fun fromName(name: String?): ThemeStyle =
@@ -252,10 +252,16 @@ val LocalJmSpec = staticCompositionLocalOf<JmSpec> {
  */
 object Styles {
 
-    /** Windows 11：窗口 8px 圆角、控件 4px；Acrylic 的噪点与 40dp 模糊沿用博客的工艺。 */
+    /**
+     * Windows 11 的玻璃气质 + HyperOS 的几何尺度。
+     *
+     * 2.3.4.x 按用户要求重做：原来的 2/4/6/8/12 圆角在手机上显得"硬、方、像拼的"；
+     * 现在按内容层级给 8/10/12/16/20，控件更贴近 HyperOS 的连续圆角手感，但保留
+     * 发丝描边与 Acrylic 颗粒这两样 Windows 味道。
+     */
     val windowGlass = JmSpec(
         style = ThemeStyle.WindowGlass,
-        radius = RadiusScale(xs = 2.dp, sm = 4.dp, md = 6.dp, lg = 8.dp, xl = 12.dp),
+        radius = RadiusScale(xs = 8.dp, sm = 10.dp, md = 12.dp, lg = 16.dp, xl = 20.dp),
         surface = SurfaceSpec(
             craft = SurfaceCraft.Acrylic,
             fillAlphaScale = 1f,
@@ -263,7 +269,9 @@ object Styles {
             hairline = 1.dp,
             innerHighlight = true,
             backdropSaturate = Glass.SATURATION,
-            noise = 0.5f,
+            noise = 0.6f,
+            // 玻璃靠材质表达层级，但需要一点点内高光把它从背景里"托"起来
+
             // **半透明表面不投影。** 阴影画在表面之下，而表面是透的 —— 于是阴影从材料里
             // 透出来、贴着边沿形成一圈脏灰模糊框（用户反馈「玻璃都加了一圈灰框」就是这个）。
             // 玻璃靠自身的透光与模糊表达层级，不需要投影；实心风格（Miuix / Material）
@@ -276,7 +284,8 @@ object Styles {
             titleWeight = FontWeight.SemiBold, subtitleWeight = FontWeight.Medium,
             bodyWeight = FontWeight.Normal, lineHeightFactor = 1.72f,
         ),
-        motion = MotionSpec(Motion.FAST, Motion.BASE, Motion.SLOW, springy = false),
+        // springy 打开：HyperOS 的按压/切换是带阻尼的弹簧，纯 tween 会显得"软而迟钝"
+        motion = MotionSpec(Motion.FAST, Motion.BASE, Motion.SLOW, springy = true),
         wallpaperScrim = 0.34f,
         backdropGlow = 1f,
     )

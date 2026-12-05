@@ -52,6 +52,7 @@ fun Modifier.glassSurface(
     blurRadius: Dp = 20.dp,
     tint: Color = Color.White.copy(alpha = 0.08f),
     noise: Float = 0.06f,
+    saturation: Float = 1.5f,
 ): Modifier = this
     .clip(shape)
     .hazeBlur(
@@ -64,7 +65,7 @@ fun Modifier.glassSurface(
                 listOf(
                     dev.chrisbanes.haze.blur.HazeColorEffect.colorFilter(
                         androidx.compose.ui.graphics.ColorFilter.colorMatrix(
-                            androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(1.5f) },
+                            androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(saturation) },
                         ),
                     ),
                 ),
@@ -117,10 +118,14 @@ enum class GlassQuality(
     @StringRes val labelRes: Int,
     @StringRes val descRes: Int,
     val blurRadius: Dp?,
+    /** 模糊会把颜色平均掉，必须提饱和；高档提得更多，玻璃才"透亮"而不是灰蒙蒙。 */
+    val saturation: Float,
+    /** 颗粒：让表面像材质而不是一片纯色。 */
+    val noise: Float,
 ) {
-    High(com.jmnext.R.string.glass_high, com.jmnext.R.string.glass_high_desc, 12.dp),
-    Medium(com.jmnext.R.string.glass_medium, com.jmnext.R.string.glass_medium_desc, 8.dp),
-    Off(com.jmnext.R.string.glass_off, com.jmnext.R.string.glass_off_desc, null);
+    High(com.jmnext.R.string.glass_high, com.jmnext.R.string.glass_high_desc, 24.dp, 1.8f, 0.10f),
+    Medium(com.jmnext.R.string.glass_medium, com.jmnext.R.string.glass_medium_desc, 12.dp, 1.5f, 0.06f),
+    Off(com.jmnext.R.string.glass_off, com.jmnext.R.string.glass_off_desc, null, 1f, 0f);
 
     val usesBackdrop: Boolean get() = blurRadius != null
 }

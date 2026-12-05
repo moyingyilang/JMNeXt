@@ -180,6 +180,8 @@ fun GlassSurface(
                         shape = shape,
                         blurRadius = options.glassQuality.blurRadius!!,
                         tint = c.surface2.copy(alpha = if (ultra) 0.22f else 0.40f),
+                        noise = options.glassQuality.noise,
+                        saturation = options.glassQuality.saturation,
                     )
                 } else {
                     Modifier.background(fill)
