@@ -1,6 +1,7 @@
 name: Nightly
 
-# 每日构建：北京时间 00:00（= UTC 16:00）。也支持手动触发。
+# 唯一的 CI：只做 nightly。每日北京时间 00:00（= UTC 16:00）构建全矩阵，
+# 上传成 rolling pre-release（tag: nightly），README 徽章直接指向它。
 on:
   schedule:
     - cron: '0 16 * * *'
@@ -14,41 +15,120 @@ concurrency:
 
 jobs:
   android:
-    name: Android nightly APK（full tracer）
+    name: Android full tracer
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: nightly
-
+        with: { ref: nightly }
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      # ubuntu-latest 自带 Android SDK，但 sdkmanager 不在 PATH 上。
-      # 这里只接受 licenses，具体 platform/build-tools 交给 AGP 按 compileSdk 自动下载。
+        with: { distribution: temurin, java-version: '21' }
       - name: 准备 Android SDK
         run: |
           SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           export PATH="$SDK/cmdline-tools/latest/bin:$SDK/cmdline-tools/bin:$SDK/tools/bin:$PATH"
-          echo "SDK=$SDK"
-          sdkmanager --version
           yes | sdkmanager --licenses > /dev/null || true
-
       - uses: gradle/actions/setup-gradle@v4
-
-      # -Pnightly：applicationId 变 com.jmnext.nightly，可与正式版共存
       - name: 构建
         uses: nick-fields/retry@v3
         with:
           timeout_minutes: 40
           max_attempts: 3
           command: ./gradlew --no-daemon -Pnightly :app:assembleFullTracer
-
-      - name: 上传产物
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: nightly-android-${{ github.run_number }}
+          name: android
           path: app/build/outputs/apk/full/tracer/*.apk
-          retention-days: 14
+          retention-days: 7
+
+  linux-x64:
+    name: Linux x64 便携包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nightly }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 打包
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 30
+          max_attempts: 3
+          command: ./gradlew --no-daemon -p desktop createDistributable
+      - name: 打成 tar.gz
+        run: |
+          V=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' desktop/src/main/kotlin/com/jmnext/desktop/Version.kt | tail -1)
+          mkdir -p out
+          tar -czf "out/JMNeXt-${V}_linux.x86_64.standard.tar.gz" -C desktop/build/compose/binaries/main/app .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: out/*.tar.gz
+          retention-days: 7
+
+  linux-arm64:
+    name: Linux arm64 便携包（交叉）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nightly }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 交叉打包
+        run: GRADLE=./gradlew ./scripts/ci-linux-arm64.sh "$PWD/dist-nightly"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64
+          path: dist-nightly/*.tar.gz
+          retention-days: 7
+
+  windows-universal:
+    name: Windows universal exe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nightly }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - name: 安装打包工具
+        run: sudo apt-get update && sudo apt-get install -y nsis p7zip-full file zip
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 打包
+        working-directory: desktop
+        env:
+          GRADLE: ../gradlew
+        run: ./scripts/package-windows-universal-exe.sh "$PWD/../dist-win-universal"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-universal
+          path: dist-win-universal/*.exe
+          retention-days: 7
+
+  publish:
+    name: 发布 nightly
+    needs: [android, linux-x64, linux-arm64, windows-universal]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nightly }
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-nightly
+          merge-multiple: true
+      - name: 汇总校验
+        run: |
+          cd dist-nightly
+          ls -lh
+          sha256sum * > SHA256SUMS.txt
+      - name: 更新 rolling pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+          gh release create nightly dist-nightly/* \
+            --title "Nightly $(date -u +%Y-%m-%d)" \
+            --prerelease \
+            --notes "每日自动构建（${{ github.sha }}），只保留最新一份。"
