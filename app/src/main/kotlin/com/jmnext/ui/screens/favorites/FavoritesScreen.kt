@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -35,6 +36,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -468,6 +470,8 @@ fun AccountListScreen(
     val c = JmTheme.colors
 
     var dialog by remember { mutableStateOf<FolderDialog>(FolderDialog.None) }
+    // 2.3.4.0：收藏/历史列表内搜索（纯本地过滤，不发请求）
+    var query by remember { mutableStateOf("") }
     val isFavorites = kind == AccountListKind.Favorites
 
     // 进入与返回本页时都重新拉取（含从详情页取消收藏后返回的情形）。
@@ -513,6 +517,25 @@ fun AccountListScreen(
                 }
             },
         )
+
+        if (state.items.isNotEmpty()) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = null, tint = c.textTertiary)
+                        }
+                    }
+                },
+            )
+        }
 
         val noticeText = state.noticeRes?.let { id ->
             val arg = state.noticeArg
@@ -566,7 +589,12 @@ fun AccountListScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        items(state.items, key = { it.id }) { comic ->
+                        val visible = if (query.isBlank()) {
+                            state.items
+                        } else {
+                            state.items.filter { it.name?.contains(query.trim(), ignoreCase = true) == true }
+                        }
+                        items(visible, key = { it.id }) { comic ->
                             val cover = repo.coverUrl(comic)
                             Box(Modifier.fillMaxWidth()) {
                                 ComicRow(
