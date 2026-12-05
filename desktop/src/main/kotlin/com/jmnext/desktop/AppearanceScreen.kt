@@ -51,12 +51,12 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         Text(tl("外观"), style = MaterialTheme.typography.titleLarge)
         // 语言
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(tl("界面语言"), style = MaterialTheme.typography.titleMedium)
             Text(
                 tl("切换后立即生效，并记住下次启动用的语言。"),
@@ -73,7 +73,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
                 "ru" to "Русский",
                 "ko" to "한국어",
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 langOptions.forEach { (code, label) ->
                     Button(
                         onClick = { onLocaleChange(code) },
@@ -85,7 +85,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
 
 
         // 风格
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(tl("界面风格"), style = MaterialTheme.typography.titleMedium)
             Text(
                 tl("换的不只是透明度 —— 圆角与壁纸是否模糊一起换。手机上的实时背景模糊在桌面上拿不到，这里用等效近似。"),
@@ -122,7 +122,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
         }
 
         // 可调项：观感很主观，与其我猜，不如给你滑杆
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(I18n.trf("壁纸模糊：%1\$ddp", Appearance.wallpaperBlur), style = MaterialTheme.typography.titleMedium)
             androidx.compose.material3.Slider(
                 value = Appearance.wallpaperBlur.toFloat(),
@@ -149,9 +149,9 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
         }
 
         // 壁纸
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(tl("壁纸"), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 WallpaperPreset.entries.forEach { p ->
                     Column(
                         Modifier
@@ -164,7 +164,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
                                 RemoteWallpaper.setMode(WallpaperMode.Off)
                                 refresh++
                             }
-                            .padding(4.dp),
+                            .padding(Spacing.xs),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Column(
@@ -177,7 +177,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
                         Text(
                             (if (Appearance.preset == p && Appearance.wallpaperPath == null) "· " else "") + tl(p.label),
                             style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(top = 4.dp),
+                            modifier = Modifier.padding(top = Spacing.xs),
                         )
                     }
                 }
@@ -195,7 +195,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             }) { Text(tl("清除壁纸缓存")) }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Button(onClick = {
                     val chosen = pickImageFile()
@@ -224,7 +224,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
         }
 
         // 深浅色
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             ExpandableOptionRow(
                 title = tl("深浅色"),
                 options = listOf(false to tl("浅色"), true to tl("深色")),
@@ -240,9 +240,9 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
 
         // 漫画渲染：与 Android 同一套语义（彩色/黑白/墨水屏），系数共用 shared 的 ComicRenderMath。
         // 设置页只写，阅读页读 —— 选完下次进阅读页生效。
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(tl("漫画渲染"), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ComicRenderMode.entries.forEach { m ->
                     val label = m.label
                     Button(
@@ -269,14 +269,14 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
         // 连载更新提醒（照 Android 的 AppPrefs.serialNotify）：开关默认关，由用户主动打开。
         // 桌面端只能在程序运行时提醒 —— Android 靠 AlarmManager 可在后台唤醒，桌面端没有等价机制；
         // 系统托盘不可用时改为在窗口内提示（见 SerialReminder）。
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(tl("连载更新提醒"), style = MaterialTheme.typography.titleMedium)
             Text(
                 tl("你追的连载有更新时提醒（默认关）。桌面端仅在程序运行时有效；系统托盘不能用时改为在窗口内提示。"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 listOf(true to tl("开启"), false to tl("关闭")).forEach { (on, label) ->
                     Button(
                         onClick = { SerialReminder.enabled = on; refresh++ },
@@ -288,14 +288,14 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(tl("阅读形态"), style = MaterialTheme.typography.titleMedium)
             Text(
                 tl("进入阅读页时的默认形态：纵向连续滚动（与 Android 的默认值一致）或横向逐页。改完下次进阅读页生效。"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ReaderMode.entries.forEach { m ->
                     val label = if (m == ReaderMode.Scroll) tl("纵向滚动") else tl("横向翻页")
                     Button(

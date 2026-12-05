@@ -157,7 +157,7 @@ fun ReaderScreen(
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             TextButton(onClick = onBack) { Text(tl("返回")) }
             // 加载中与失败分开：失败显示可复制的错误文案（含"重试"提示），加载中才转圈
@@ -338,7 +338,7 @@ fun ReaderScreen(
         } else {
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = Spacing.sm),
             // 页面之间不留空隙：漫画是连续的，8dp 间距会把跨页画面割断
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
@@ -355,7 +355,7 @@ fun ReaderScreen(
                         Text(if (nextId != null) tl("下一话") else tl("已经是最后一话"))
                     }
                     if (nextId != null) {
-                        Box(Modifier.padding(start = 12.dp)) {
+                        Box(Modifier.padding(start = Spacing.md)) {
                             TextButton(onClick = onBack) { Text(tl("回详情页")) }
                         }
                     }
@@ -539,7 +539,7 @@ internal fun PageItem(repository: JmRepository, payload: ReadPayload, image: Rea
             // 失败可以点一下重试：原来失败就永远停在"加载中"，读者只能退出去再进来
             failed -> Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable { attempt += 1 }.padding(24.dp),
+                modifier = Modifier.clickable { attempt += 1 }.padding(Spacing.xl),
             ) {
                 Text(I18n.trf("第 %1\$d 页加载失败", index + 1), style = MaterialTheme.typography.bodyMedium)
                 Text(tl("点这里重试"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)

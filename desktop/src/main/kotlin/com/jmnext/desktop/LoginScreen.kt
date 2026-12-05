@@ -51,8 +51,8 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize().padding(Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Text(
             when (mode) {
@@ -69,7 +69,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             TextButton(onClick = { mode = "login"; message = null }) { Text((if (mode == "login") "· " else "") + tl("登录")) }
             TextButton(onClick = { mode = "register"; message = null }) { Text((if (mode == "register") "· " else "") + tl("注册")) }
             TextButton(onClick = { mode = "forgot"; message = null }) { Text((if (mode == "forgot") "· " else "") + tl("找回密码")) }
@@ -109,7 +109,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                 singleLine = true,
                 modifier = Modifier.width(360.dp),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(tl("性别："), style = MaterialTheme.typography.labelMedium)
                 listOf("m" to tl("男"), "f" to tl("女")).forEach { (key, label) ->
                     TextButton(onClick = { gender = key }) { Text((if (gender == key) "· " else "") + label) }
@@ -142,7 +142,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             when (mode) {
                 "register" -> Button(
                     enabled = !busy && username.isNotBlank() && password.isNotBlank() && email.isNotBlank(),

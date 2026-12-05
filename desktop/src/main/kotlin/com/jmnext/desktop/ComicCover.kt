@@ -67,14 +67,14 @@ fun ComicCover(repository: JmRepository, item: ListItem, modifier: Modifier = Mo
             text = item.name ?: "(无标题)",
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Spacing.sm),
         )
         Text(
             text = item.author.orEmpty(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = Spacing.xxs),
         )
     }
 }

@@ -196,7 +196,7 @@ fun SearchScreen(
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             OutlinedTextField(
                 value = query,
@@ -229,7 +229,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(tl("排序："), style = MaterialTheme.typography.labelMedium)
             SEARCH_ORDERS.forEach { (key, label) ->
@@ -242,7 +242,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(tl("字段："), style = MaterialTheme.typography.labelMedium)
             SEARCH_TYPES.forEach { (key, label) ->
@@ -255,7 +255,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(tl("年月："), style = MaterialTheme.typography.labelMedium)
             OutlinedTextField(
@@ -279,7 +279,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 Text(tl("搜索历史："), style = MaterialTheme.typography.labelMedium)
                 history.forEach { h ->
@@ -294,7 +294,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
                     Text(tl("热门标签："), style = MaterialTheme.typography.labelMedium)
                     // 顺序由服务端给，不自行排序（照 Android）
@@ -306,7 +306,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 Text(tl("随机推荐："), style = MaterialTheme.typography.labelMedium)
                 recommend.take(6).forEach { item ->
@@ -328,7 +328,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 val tags = blockedItems.flatMap { TagBlocker.blockedTagsOf(it.id) }.distinct().take(4)
                 Text(
@@ -342,9 +342,9 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(168.dp),
-            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(visibleItems, key = { it.id }) { item ->

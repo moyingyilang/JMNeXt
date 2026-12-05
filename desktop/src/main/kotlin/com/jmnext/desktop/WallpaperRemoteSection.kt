@@ -39,10 +39,10 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
     val state = RemoteWallpaper.state
     var customDraft by remember(state.mode) { mutableStateOf(state.customUrl) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(tl("在线壁纸"), style = MaterialTheme.typography.titleMedium)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             WallpaperMode.entries.forEach { m ->
                 TextButton(onClick = {
                     RemoteWallpaper.setMode(m)
@@ -63,7 +63,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Button(onClick = {
                 scope.launch { RemoteWallpaper.next(force = true) }
@@ -90,7 +90,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(tl("自动轮换："), style = MaterialTheme.typography.labelMedium)
             listOf(0, 15, 30, 60).forEach { minutes ->
@@ -106,7 +106,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
         if (state.mode == WallpaperMode.Custom) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 OutlinedTextField(
                     value = customDraft,
@@ -130,7 +130,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
             ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = Spacing.xxs),
         )
     }
 }

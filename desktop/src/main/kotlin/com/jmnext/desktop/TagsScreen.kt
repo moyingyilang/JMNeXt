@@ -96,12 +96,12 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
 
     LaunchedEffect(Unit) { reloadStarred() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl)) {
         Text(tl("标签"), style = MaterialTheme.typography.titleLarge)
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Button(
                 enabled = !busy && repository.auth.isLoggedIn,
@@ -131,7 +131,7 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                     tl("需要登录（收藏列表属于账号数据）"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = Spacing.md),
                 )
             }
         }
@@ -156,9 +156,9 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
         if (counts.isNotEmpty()) {
             Text(tl("收藏里的标签（本地统计）"), style = MaterialTheme.typography.titleMedium)
             FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 counts.entries.sortedByDescending { it.value }.forEach { (tag, n) ->
                     Row(
@@ -166,7 +166,7 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                             .glassPanel(alpha = Appearance.effectiveAlpha, corner = 999)
                             .clickable { onSearch(tag) }
                             .padding(horizontal = 12.dp, vertical = 7.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         Text(tag, style = MaterialTheme.typography.bodyMedium)
                         Text(
@@ -184,12 +184,12 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
             Text(
                 tl("网站上的标星标签"),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 22.dp),
+                modifier = Modifier.padding(top = Spacing.xl),
             )
             // 添加标星：桌面端此前"只能看不能改"（功能对齐审计发现的缺口）
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 OutlinedTextField(
                     value = draft,
@@ -204,16 +204,16 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                 ) { Text(tl("添加标星")) }
             }
             FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 starred.sorted().forEach { tag ->
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(Radius.pill))
                             .background(MaterialTheme.colorScheme.surfaceVariant),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
                     ) {
                         Text(
                             tag,

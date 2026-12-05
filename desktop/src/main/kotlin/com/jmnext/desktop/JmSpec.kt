@@ -237,6 +237,9 @@ object Radius {
     val lg: Dp @Composable @ReadOnlyComposable get() = s.lg
     val xl: Dp @Composable @ReadOnlyComposable get() = s.xl
     val pill: Dp = 999.dp
+
+    /** 细条/进度条这类微型元素（高 2–4dp）的圆角；非 @Composable，供默认值/参数用。 */
+    val tiny: Dp = 3.dp
 }
 
 /** 动效时长令牌，随风格变化；与 Android 的 MotionSpec 同步。 */

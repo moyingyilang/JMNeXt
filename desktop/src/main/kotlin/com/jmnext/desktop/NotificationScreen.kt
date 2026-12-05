@@ -126,7 +126,7 @@ fun NotificationScreen(repository: JmRepository) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(tl("通知"), style = MaterialTheme.typography.titleLarge)
             tabs.forEach { (label, value) ->
@@ -148,7 +148,7 @@ StatusLine(status, busy)
 
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             items(items, key = { it.idText ?: it.hashCode().toString() }) { item ->
                 Row(
@@ -156,9 +156,9 @@ StatusLine(status, busy)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(Radius.lg))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(12.dp),
+                        .padding(Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     // 未读标记：一个小圆点，不用符号
                     Column(

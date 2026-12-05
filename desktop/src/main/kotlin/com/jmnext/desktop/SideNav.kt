@@ -61,7 +61,7 @@ fun SideNav(selected: String, onSelect: (String) -> Unit, unreadNotifications: I
             .fillMaxHeight()
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 10.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
     ) {
         Text(
             text = "JMNeXt",

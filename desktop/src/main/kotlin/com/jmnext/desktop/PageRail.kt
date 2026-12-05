@@ -76,7 +76,7 @@ fun PageRail(
     val density = LocalDensity.current
 
     Column(
-        modifier = modifier.width(40.dp).fillMaxHeight().padding(vertical = 2.dp),
+        modifier = modifier.width(40.dp).fillMaxHeight().padding(vertical = Spacing.xxs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // ── 1. 滑轨：固定占 70%（不靠"剩余空间"，避免被按钮挤短）──
@@ -84,7 +84,7 @@ fun PageRail(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.7f)
-                .padding(vertical = 6.dp)
+                .padding(vertical = Spacing.sm)
                 .onSizeChanged {
                     trackH = it.height
                     Log.line("阅读", "侧栏滑轨高 " + it.height + "px / " + with(density) { it.height.toDp() })
@@ -96,7 +96,7 @@ fun PageRail(
                 modifier = Modifier
                     .width(6.dp)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(Radius.tiny))
                     .background(MaterialTheme.colorScheme.outlineVariant),
             )
             // 已读部分：从顶往下
@@ -105,7 +105,7 @@ fun PageRail(
                     .align(Alignment.TopCenter)
                     .width(6.dp)
                     .fillMaxHeight(frac)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(Radius.tiny))
                     .background(MaterialTheme.colorScheme.primary),
             )
             // 把手

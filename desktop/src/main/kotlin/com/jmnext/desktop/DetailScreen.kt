@@ -318,7 +318,7 @@ fun DetailScreen(
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             TextButton(onClick = onBack) { Text(tl("返回")) }
             // 状态/错误文案可选：用户常要把它贴给别人看（详情页加载失败、接口报错都走这里）
@@ -335,7 +335,7 @@ fun DetailScreen(
             // 左栏：封面与基本信息
             Column(
                 modifier = Modifier.width(280.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 val coverUrl = remember(d.id) { runCatching { repository.coverUrl(d.id) }.getOrNull() }
                 val bitmap = rememberRemoteImage(coverUrl)
@@ -361,7 +361,7 @@ fun DetailScreen(
                     }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Button(
                         enabled = !favBusy,
                         onClick = {
@@ -466,7 +466,7 @@ fun DetailScreen(
                             tl("未登录"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp),
+                            modifier = Modifier.padding(top = Spacing.md),
                         )
                     }
                 }
@@ -494,7 +494,7 @@ fun DetailScreen(
                 // Android 是「点=搜索、长按=屏蔽」；桌面端没有长按，改成每个标签跟两个明确按钮，
                 // 不藏隐藏手势（藏了没人发现，等于没做）。
                 if (d.tags.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                         Text(
                             tl("标签（点标签按标签搜索，右侧可屏蔽或标星）"),
                             style = MaterialTheme.typography.labelSmall,
@@ -506,7 +506,7 @@ fun DetailScreen(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                             ) {
                                 Text(
                                     text = "#$tag",
@@ -515,7 +515,7 @@ fun DetailScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable { openTag(tag) }
-                                        .padding(vertical = 6.dp),
+                                        .padding(vertical = Spacing.sm),
                                 )
                                 if (blocked) {
                                     // 与 Android 一致：命中的标签就地可以移除，且只移除这一条
@@ -544,7 +544,7 @@ fun DetailScreen(
                                 tagResultStatus.ifBlank { I18n.trf("标签「%1\$s」", q) },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 6.dp),
+                                modifier = Modifier.padding(top = Spacing.sm),
                             )
                             tagItems.forEach { item ->
                                 Text(
@@ -553,7 +553,7 @@ fun DetailScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { onOpenComic(item) }
-                                        .padding(vertical = 4.dp),
+                                        .padding(vertical = Spacing.xs),
                                 )
                             }
                             TextButton(onClick = { tagQuery = null; tagItems = emptyList(); tagResultStatus = "" }) {
@@ -583,7 +583,7 @@ fun DetailScreen(
                         .clickable(enabled = !downloadBusy) { downloadAlbum() }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     Text(
                         tl("下载整部作品"),
@@ -602,10 +602,10 @@ fun DetailScreen(
 
                 // 相关作品（横向滚动）：接口直接给的就是 ListItem，可直接用现成卡片
                 if (d.relatedList.isNotEmpty()) {
-                    Text(tl("相关作品"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                    Text(tl("相关作品"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.sm))
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
                         d.relatedList.forEach { item ->
                             Box(Modifier.width(140.dp)) {
@@ -637,7 +637,7 @@ fun DetailScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(start = Spacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                 ) {
                     // 顶部两个入口（用户要求）：从头开始 / 继续观看。
                     // 进度就地查一次，避免为此把变量上提到左右分栏之前（那是结构性改动，风险更大）。
@@ -646,8 +646,8 @@ fun DetailScreen(
                         val saved = remember(comicId, d.series.size) { progress.lastChapterId(comicId) }
                         val idx = saved?.let { ids.indexOf(it) } ?: -1
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             Button(onClick = { onOpenChapter(d.series.first(), ids) }) { Text(tl("从头开始")) }
                             // 无记录时置灰（用户确认过：置灰而不是隐藏，便于一眼看出有没有进度）

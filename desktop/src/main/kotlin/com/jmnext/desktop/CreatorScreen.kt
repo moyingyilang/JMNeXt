@@ -153,7 +153,7 @@ fun CreatorScreen(repository: JmRepository) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Button(onClick = { if (mode != "author") { mode = "author"; selectedAuthor = null; workInfo = null } }) {
                 Text((if (mode == "author") "· " else "") + tl("画师"))
@@ -177,7 +177,7 @@ fun CreatorScreen(repository: JmRepository) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Text(I18n.trf("画师：%1\$s", a.name ?: a.id), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 TextButton(onClick = {
@@ -203,8 +203,8 @@ fun CreatorScreen(repository: JmRepository) {
         if (workInfo != null) {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 if (contentLoading) {
                     item { Text(tl("正在取作品内容…"), style = MaterialTheme.typography.labelSmall) }
@@ -270,13 +270,13 @@ fun CreatorScreen(repository: JmRepository) {
                         Text(
                             I18n.trf("相关作品 %1\$d 部", related.size),
                             style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(top = 8.dp),
+                            modifier = Modifier.padding(top = Spacing.sm),
                         )
                     }
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                         ) {
                             related.forEach { r ->
                                 Column(Modifier.width(140.dp).clickable { openWork(r.id, r.title) }) {
@@ -307,9 +307,9 @@ fun CreatorScreen(repository: JmRepository) {
         BlockedByTagBanner(blockedWorks) { it.id.toString() }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(150.dp),
-            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             if (mode == "author") {
@@ -346,7 +346,7 @@ fun CreatorScreen(repository: JmRepository) {
                                 Text((a.name ?: "?").take(1), style = MaterialTheme.typography.titleLarge)
                             }
                         }
-                        Text(a.name ?: a.id, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp), maxLines = 2)
+                        Text(a.name ?: a.id, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = Spacing.sm), maxLines = 2)
                         a.updateDate?.let {
                             Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
@@ -367,7 +367,7 @@ fun CreatorScreen(repository: JmRepository) {
                                 Image(bmp, contentDescription = w.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             }
                         }
-                        Text(w.title ?: w.id, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp), maxLines = 2)
+                        Text(w.title ?: w.id, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = Spacing.sm), maxLines = 2)
                         Text(
                             listOfNotNull(w.authorName, w.date).joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall,

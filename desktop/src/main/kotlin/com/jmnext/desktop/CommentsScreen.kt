@@ -93,7 +93,7 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             TextButton(onClick = onBack) { Text(tl("返回")) }
             Text(tl("评论"), style = MaterialTheme.typography.titleMedium)
@@ -114,7 +114,7 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 OutlinedTextField(
                     value = input,
@@ -153,13 +153,13 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
                 }
             }
             notice?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = Spacing.xs))
             }
         }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             items(items, key = { it.commentId }) { c ->
                 CommentRow(
@@ -214,10 +214,10 @@ private fun CommentRow(
             .padding(start = (depth * 20).dp)
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.lg))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Box(
                 modifier = Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center,
@@ -243,7 +243,7 @@ private fun CommentRow(
             Text(body, style = MaterialTheme.typography.bodyMedium)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             TextButton(onClick = { onReply(comment) }) { Text(tl("回复"), style = MaterialTheme.typography.labelSmall) }
             // 只对自己的评论显示删除：uid 与当前账号比对，避免误删他人
             if (myUid != null && comment.uid == myUid) {

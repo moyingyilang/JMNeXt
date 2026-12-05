@@ -59,7 +59,7 @@ fun AboutScreen(repository: JmRepository) {
     var updatable by remember { mutableStateOf<String?>(null) }
         val strings = com.jmnext.desktop.i18n.LocalStrings.current
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl)) {
         Text(t("about_title"), style = MaterialTheme.typography.titleLarge)
 
         Section(t("about_version")) {
@@ -73,7 +73,7 @@ fun AboutScreen(repository: JmRepository) {
             Text(
                 t("dest_about_update_note"),
             )
-                    Column(Modifier.padding(top = 8.dp)) {
+                    Column(Modifier.padding(top = Spacing.sm)) {
                         ExpandableOptionRow(
                             title = t("about_update_source"),
                             options = UpdateSources.builtin.map { it.id to it.label },
@@ -83,7 +83,7 @@ fun AboutScreen(repository: JmRepository) {
                                 updatePrefs.putString("updateSource", it)
                             },
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             TextButton(
                                 enabled = !testing,
                                 onClick = {
@@ -109,8 +109,8 @@ fun AboutScreen(repository: JmRepository) {
                     }
 
             Row(
-                modifier = Modifier.padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(top = Spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Button(
                     enabled = !checking,
@@ -140,7 +140,7 @@ fun AboutScreen(repository: JmRepository) {
                         System.getProperty("os.name"),
                         System.getProperty("os.arch"),
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         names.forEachIndexed { i, asset ->
                             TextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.assetUrl(tag, asset), sourceId)) }) {
                                 Text(if (i == 0) tf("dest_about_download_recommended", asset) else tf("dest_about_download_alt", asset))
@@ -188,24 +188,11 @@ fun AboutScreen(repository: JmRepository) {
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp)
-                .clip(RoundedCornerShape(Radius.md))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) { content() }
-    }
+    // 统一到 JmSectionCard（与设置页、Android 的 JmSectionCard 同构）
+    JmSectionCard(title = title, content = content)
 }
 
 @Composable
 private fun InfoRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
-    }
+    JmInfoRow(label, value)
 }

@@ -136,7 +136,7 @@ fun RandomScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(tl("随机本子"), style = MaterialTheme.typography.titleLarge)
 StatusLine(status, busy)
@@ -166,13 +166,13 @@ StatusLine(status, busy)
         BlockedByTagBanner(blockedByTag) { it.id }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 items(visibleItems, key = { it.id }) { item ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { onOpenComic(item) },
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
                         val coverUrl = remember(item.id) { runCatching { repository.coverUrl(item) }.getOrNull() }
                         val bmp = rememberRemoteImage(coverUrl)
@@ -202,9 +202,9 @@ StatusLine(status, busy)
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(168.dp),
-                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 items(visibleItems, key = { it.id }) { item -> ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) } }

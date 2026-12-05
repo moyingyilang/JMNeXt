@@ -68,7 +68,7 @@ fun ChapterPickerDialog(
             val scroll = remember(safePage) { ScrollState(0) }
             Column(
                 modifier = Modifier.heightIn(max = 380.dp).verticalScroll(scroll),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
             ) {
                 slice.forEachIndexed { i, chapter ->
                     val number = safePage * chunkSize + i + 1
@@ -76,7 +76,7 @@ fun ChapterPickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(Radius.tiny))
                             .background(
                                 if (isCurrent) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surfaceVariant,
@@ -90,7 +90,7 @@ fun ChapterPickerDialog(
                             style = MaterialTheme.typography.titleMedium,
                             color = if (isCurrent) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(end = 12.dp),
+                            modifier = Modifier.padding(end = Spacing.md),
                         )
                         Text(
                             text = chapter.name?.takeIf { it.isNotBlank() } ?: I18n.trf("第 %1\$d 话", number),
@@ -105,7 +105,7 @@ fun ChapterPickerDialog(
             }
         },
         confirmButton = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 TextButton(enabled = safePage > 0, onClick = { page = safePage - 1 }) { Text(tl("上一页")) }
                 Text(
                     text = I18n.trf("第 %1\$d/%2\$d 页", safePage + 1, pageCount),

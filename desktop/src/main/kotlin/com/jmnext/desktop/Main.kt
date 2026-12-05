@@ -267,7 +267,7 @@ private fun HomeScreen(
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Button(enabled = !busy, onClick = { reload(1) }) {
                 Text(if (busy) tl("加载中…") else tl("刷新"))
@@ -280,9 +280,9 @@ private fun HomeScreen(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(168.dp),
-            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             modifier = Modifier.fillMaxSize(),
         ) {
             // 推荐分区作为整行表头（跨满整行），下面才是最新列表
@@ -307,7 +307,7 @@ private fun HomeScreen(
             repository = repository,
             onOpen = onOpen,
             onOpenRandomList = onOpenRandom,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.xl),
         )
     }
 }
@@ -322,7 +322,7 @@ private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Un
             .jmPressable { onOpen() }
             .clip(RoundedCornerShape(Radius.lg))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
-            .padding(6.dp),
+            .padding(Spacing.sm),
     ) {
         Box(
             modifier = Modifier
@@ -352,21 +352,21 @@ private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Un
                 tl("更新"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
         Text(
             text = item.name ?: tl("(无标题)"),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Spacing.sm),
         )
         Text(
             text = item.author.orEmpty(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = Spacing.xxs),
         )
     }
 }
@@ -434,7 +434,7 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     Text(
                         text = notice,
@@ -726,7 +726,7 @@ private fun DailyQuickFab(repository: JmRepository, modifier: Modifier = Modifie
 
     if (!loggedIn) return
 
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Box(
             modifier = Modifier
                 .size(52.dp)

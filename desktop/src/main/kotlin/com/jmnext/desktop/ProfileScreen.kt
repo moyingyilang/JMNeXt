@@ -73,7 +73,7 @@ fun ProfileScreen(repository: JmRepository, onGoLogin: () -> Unit) {
             }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl)) {
         Text(tl("我的"), style = MaterialTheme.typography.titleLarge)
 
         Card(tl("账号")) {
@@ -81,7 +81,7 @@ fun ProfileScreen(repository: JmRepository, onGoLogin: () -> Unit) {
             when {
                 !authState.loggedIn -> {
                     Text(tl("未登录"), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = onGoLogin, modifier = Modifier.padding(top = 6.dp)) { Text(tl("去登录")) }
+                    Button(onClick = onGoLogin, modifier = Modifier.padding(top = Spacing.sm)) { Text(tl("去登录")) }
                 }
                 member == null -> Text(tl("已登录（会员信息未取到）"), style = MaterialTheme.typography.bodyMedium)
                 else -> {
@@ -97,8 +97,8 @@ fun ProfileScreen(repository: JmRepository, onGoLogin: () -> Unit) {
         Card(tl("每日签到")) {
 StatusLine(status, busy)
             Row(
-                modifier = Modifier.padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(top = Spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Button(
                     enabled = !busy && authState.loggedIn && !dailyId.isNullOrBlank(),

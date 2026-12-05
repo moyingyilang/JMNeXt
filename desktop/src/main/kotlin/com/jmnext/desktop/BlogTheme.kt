@@ -164,7 +164,7 @@ fun BlogTheme(
                 androidx.compose.foundation.layout.Box(
                     Modifier
                         .fillMaxSize()
-                        .padding(10.dp),
+                        .padding(Spacing.md),
                 ) {
                     JmSurface(
                         modifier = Modifier.fillMaxSize(),

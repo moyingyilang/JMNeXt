@@ -87,7 +87,7 @@ fun NoticeHost(
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                     modifier = Modifier
-                        .padding(bottom = 28.dp)
+                        .padding(bottom = Spacing.xxl)
                         .clip(RoundedCornerShape(Radius.lg))
                         .background(
                             when (cur.kind) {

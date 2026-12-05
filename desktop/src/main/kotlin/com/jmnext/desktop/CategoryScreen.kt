@@ -213,10 +213,10 @@ fun CategoryScreen(
                 .width(220.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+                .padding(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
-            Text(tl("分类"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
+            Text(tl("分类"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = Spacing.sm))
             NavChip(tl("全部"), current == null) { current = null; currentName = I18n.tr("全部"); filter(null, I18n.tr("全部"), 1) }
             nodes.forEach { (slug, name, subs) ->
                 NavChip(name, current == slug) {
@@ -252,7 +252,7 @@ fun CategoryScreen(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Text(tl(currentName), style = MaterialTheme.typography.titleLarge)
             StatusLine(status, busy)
@@ -293,8 +293,8 @@ fun CategoryScreen(
             // 有它这一屏不会是死的；点过标签后换成结果网格，可用「返回热门标签」回来。
             if (nodes.isEmpty() && tagMode == null) {
                 Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     Text("分类拿不到" + (treeError?.let { "：$it" } ?: ""), style = MaterialTheme.typography.titleMedium)
                     if (hotTags.isEmpty()) {
@@ -304,8 +304,8 @@ fun CategoryScreen(
                         Text(tl("热门标签（点标签按标签搜索）"), style = MaterialTheme.typography.titleMedium)
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             hotTags.forEach { tag -> TagChip(tag) { openTag(tag) } }
                         }
@@ -316,9 +316,9 @@ fun CategoryScreen(
                 BlockedByTagBanner(blockedByTag) { it.id }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(168.dp),
-                    contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(visibleItems, key = { it.id }) { item -> ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) } }
@@ -327,16 +327,16 @@ fun CategoryScreen(
                     if (blocks.isNotEmpty() && tagMode == null) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(top = Spacing.lg),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                             ) {
                                 blocks.forEach { block ->
                                     if (block.content.isNotEmpty()) {
                                         Text(block.title.orEmpty(), style = MaterialTheme.typography.titleMedium)
                                         FlowRow(
-                                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
+                                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                                         ) {
                                             block.content.forEach { tag -> TagChip(tag) { openTag(tag) } }
                                         }

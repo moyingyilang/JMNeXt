@@ -33,7 +33,7 @@ fun LoadingHint(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         when (Appearance.loadingAnim) {
             LoadingAnim.Classic -> GifLoading(modifier = Modifier.size(16.dp))

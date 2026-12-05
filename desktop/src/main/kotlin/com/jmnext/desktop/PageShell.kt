@@ -25,8 +25,8 @@ import com.jmnext.desktop.i18n.tl
 @Composable
 fun PageShell(title: String, planned: String) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize().padding(Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         Column(
@@ -34,8 +34,8 @@ fun PageShell(title: String, planned: String) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Radius.md))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(tl("这一页还没接数据"), style = MaterialTheme.typography.titleMedium)
             Text(tl(planned), style = MaterialTheme.typography.bodyMedium)

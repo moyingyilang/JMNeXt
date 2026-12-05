@@ -63,7 +63,7 @@ fun JmTopBar(
             }
             .padding(horizontal = Spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         navigation?.invoke()
         Column(
@@ -96,7 +96,7 @@ fun JmTopBar(
         Box {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 content = actions,
             )
         }

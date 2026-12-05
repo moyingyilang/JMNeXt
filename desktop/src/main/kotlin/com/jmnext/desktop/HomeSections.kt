@@ -66,7 +66,7 @@ fun PromoteHeader(repository: JmRepository, onOpenComic: (ListItem) -> Unit, onO
 
     if (sections.isEmpty()) return
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = Spacing.sm)) {
         sections.forEach { section ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -82,7 +82,7 @@ fun PromoteHeader(repository: JmRepository, onOpenComic: (ListItem) -> Unit, onO
               }
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.Top,
             ) {
                 section.content.forEach { item ->

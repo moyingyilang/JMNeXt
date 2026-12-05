@@ -63,7 +63,7 @@ fun <T> ExpandableOptionRow(
                 .heightIn(min = 40.dp)
                 .clickable { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(
                 text = title,
@@ -93,8 +93,8 @@ fun <T> ExpandableOptionRow(
             ) + fadeOut(tween(120)),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
             ) {
                 options.forEach { (value, label) ->
                     val on = value == selected
@@ -106,7 +106,7 @@ fun <T> ExpandableOptionRow(
                                 onSelect(value)
                                 expanded = false
                             }
-                            .padding(horizontal = 12.dp),
+                            .padding(horizontal = Spacing.md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(

@@ -42,7 +42,7 @@ fun <T> BlockedByTagBanner(blocked: List<T>, idOf: (T) -> String) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         val tags = blocked.flatMap { TagBlocker.blockedTagsOf(idOf(it)) }.distinct().take(4)
         Text(

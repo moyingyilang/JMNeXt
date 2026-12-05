@@ -42,7 +42,7 @@ import com.jmnext.desktop.i18n.tl
 fun BlockScreen(repository: JmRepository, modifier: Modifier = Modifier) {
     val store = repository.blockStore
     if (store == null) {
-        Column(modifier.fillMaxSize().padding(24.dp)) {
+        Column(modifier.fillMaxSize().padding(Spacing.xl)) {
             Text(tl("屏蔽设置"), style = MaterialTheme.typography.titleLarge)
             Text(tl("本地屏蔽存储未初始化。"), style = MaterialTheme.typography.bodyMedium)
         }
@@ -51,7 +51,7 @@ fun BlockScreen(repository: JmRepository, modifier: Modifier = Modifier) {
 
     val rules by store.state.collectAsState()
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl)) {
         Text(tl("屏蔽设置"), style = MaterialTheme.typography.titleLarge)
         Text(
             tl("命中的作品会从所有列表里隐藏（首页、搜索、分类、周刊、随机、收藏…）。" +
@@ -95,7 +95,7 @@ private fun BlockSection(
 ) {
     var input by remember { mutableStateOf("") }
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = Spacing.xl)) {
         Text(I18n.trf("%1\$s（%2\$d）", title, values.size), style = MaterialTheme.typography.titleMedium)
         Text(
             hint,
@@ -106,7 +106,7 @@ private fun BlockSection(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             OutlinedTextField(
                 value = input,
@@ -135,15 +135,15 @@ private fun BlockSection(
                 tl("（空）"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = Spacing.sm),
             )
         } else {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                 values.sorted().forEach { v ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(320.dp))
                         TextButton(onClick = {

@@ -85,10 +85,10 @@ fun ReaderBottomBar(
                     val frac = if (max <= 0) 0f else current.coerceIn(0, max).toFloat() / max
                     LinearProgressIndicator(
                         progress = { frac },
-                        modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)),
+                        modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(Radius.tiny)),
                     )
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 2.dp),
+                        Modifier.fillMaxWidth().padding(top = Spacing.xxs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TextButton(onClick = onPrevChapter, enabled = hasPrevChapter) { Text(tl("上一话")) }
@@ -104,7 +104,7 @@ fun ReaderBottomBar(
                         TextButton(onClick = onNextChapter, enabled = hasNextChapter) { Text(tl("下一话")) }
 
                         Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             BarAction(modeLabel, onToggleMode)
                             BarAction(tl("章节"), onOpenPicker)
                             BarAction(tl("评论"), onOpenComments)
@@ -125,7 +125,7 @@ private fun BarAction(label: String, action: (() -> Unit)?) {
         onClick = { action?.invoke() },
         enabled = action != null,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-        modifier = Modifier.height(28.dp).padding(horizontal = 8.dp),
+        modifier = Modifier.height(28.dp).padding(horizontal = Spacing.sm),
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium)
     }
