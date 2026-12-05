@@ -15,12 +15,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,7 +67,7 @@ fun <T> ExpandableOptionRow(
     val c = JmTheme.colors
     var expanded by remember { mutableStateOf(false) }
     val arrow by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
+        targetValue = if (expanded) 90f else 0f,
         // 阻尼 0.55：比展开动画更“脆”，点下去箭头立刻甩过去
         // HyperOS：箭头旋转用轻微欠阻尼，快且不拖
         animationSpec = if (com.jmnext.LiteFeatures.ENABLED) tween(0) else JmSpring.snap,
@@ -87,7 +91,7 @@ fun <T> ExpandableOptionRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 56.dp)
                 .graphicsLayer {
                     scaleX = pressScale
                     scaleY = pressScale
@@ -113,11 +117,12 @@ fun <T> ExpandableOptionRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = "▾",
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.textTertiary,
-                modifier = Modifier.rotate(arrow),
+            // HyperOS：右侧统一用 chevron，展开时从「›」转到「⌄」，不再用文字三角
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = c.textTertiary,
+                modifier = Modifier.size(20.dp).rotate(arrow),
             )
         }
 
