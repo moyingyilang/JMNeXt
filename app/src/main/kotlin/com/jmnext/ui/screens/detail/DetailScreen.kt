@@ -676,7 +676,7 @@ fun DetailScreen(
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.jmnext.JmApp
     val vm: DetailViewModel = viewModel(
         key = "detail-$comicId",
-        factory = viewModelFactory { initializer { DetailViewModel(repo, readProgress, comicId, app.favoriteStore, { app.accountNamespace }) } },
+        factory = viewModelFactory { initializer { DetailViewModel(repo, readProgress, comicId, app.favoriteStore, { com.jmnext.data.prefs.LOCAL_NAMESPACE }) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val c = JmTheme.colors

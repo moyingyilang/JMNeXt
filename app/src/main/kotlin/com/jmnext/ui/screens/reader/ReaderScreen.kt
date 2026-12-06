@@ -160,7 +160,6 @@ class ReaderViewModel(
     private val comicId: String,
     /** 本地历史：读到哪一话一并落库，断网时"观看历史"仍可见。 */
     private val historyStore: HistoryStore,
-    private val namespace: () -> String,
     initialChapterId: String,
 ) : ViewModel() {
 
@@ -271,11 +270,18 @@ class ReaderViewModel(
         // 记录的键用作品 id 而不是章节 id：详情页要回答的是「这个作品读到哪一话」
         readProgress.record(comicId, _state.value.currentChapterId)
         // 本地历史：同一作品只保留最新一条（读第 3 话顶掉第 2 话）
+        // **必须写本地命名空间**：历史列表读的是 LOCAL_NAMESPACE（"我的 → 历史"），
+        // 之前这里写的是账号命名空间（登录后是 token 哈希），于是登录用户读过的书
+        // 在历史里一条都看不到 —— 这是历史"改了五遍还没好"的真正原因。
+        // 同时把标题与封面做成快照：断网时列表也要能显示，不能依赖再请求一次。
+        val payloadName = _state.value.payload?.name.orEmpty()
         historyStore.record(
-            namespace(),
+            com.jmnext.data.prefs.LOCAL_NAMESPACE,
             com.jmnext.data.prefs.HistoryEntry(
                 aid = comicId,
                 chapterId = _state.value.currentChapterId,
+                title = payloadName,
+                cover = runCatching { repo.coverUrl(comicId) }.getOrNull(),
             ),
         )
     }
@@ -332,7 +338,6 @@ fun ReaderScreen(
             initializer { ReaderViewModel(
                 repo, readProgress, comicId,
                 (context.applicationContext as com.jmnext.JmApp).historyStore,
-                { (context.applicationContext as com.jmnext.JmApp).accountNamespace },
                 chapterId,
             ) }
         },

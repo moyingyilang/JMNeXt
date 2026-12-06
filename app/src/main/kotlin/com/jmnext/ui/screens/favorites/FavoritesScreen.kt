@@ -498,7 +498,7 @@ fun AccountListScreen(
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.jmnext.JmApp
     val vm: AccountListViewModel = viewModel(
         key = "account-list-${kind.name}",
-        factory = viewModelFactory { initializer { AccountListViewModel(repo, kind, app.historyStore, app.favoriteStore, { app.accountNamespace }) } },
+        factory = viewModelFactory { initializer { AccountListViewModel(repo, kind, app.historyStore, app.favoriteStore, { com.jmnext.data.prefs.LOCAL_NAMESPACE }) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val c = JmTheme.colors

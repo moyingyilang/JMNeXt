@@ -87,7 +87,9 @@ class JmApp : Application(), SingletonImageLoader.Factory {
         favorites = favoriteStore,
         blocks = blockStore,
         settings = syncSettings,
-        namespace = { accountNamespace },
+        // 收藏/历史现在统一存在本地命名空间（见 HistoryStore/FavoriteStore 的调用点），
+        // 同步若仍按账号命名空间读，会读到空表
+        namespace = { com.jmnext.data.prefs.LOCAL_NAMESPACE },
         device = android.os.Build.MODEL ?: "android",
     )
 
