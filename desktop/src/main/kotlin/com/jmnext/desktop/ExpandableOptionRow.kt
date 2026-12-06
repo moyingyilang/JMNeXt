@@ -55,13 +55,16 @@ fun <T> ExpandableOptionRow(
         label = "desktop-arrow",
     )
     val current = options.firstOrNull { it.first == selected }?.second ?: ""
+    // 按下反馈：与 Android 的行级按压同一套（0.985 临界阻尼）
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clickable { expanded = !expanded },
+                .pressScale(interaction)
+                .clickable(interactionSource = interaction, indication = null) { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {

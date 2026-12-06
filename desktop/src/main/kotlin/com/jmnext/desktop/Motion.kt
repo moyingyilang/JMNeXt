@@ -1,5 +1,10 @@
 package com.jmnext.desktop
 
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.Spring
@@ -60,3 +65,21 @@ data class MotionToken(val millis: Int, val easing: Easing) {
     fun <T> spec() = tween<T>(durationMillis = millis, easing = easing)
 }
 
+/**
+ * 桌面端行级按压反馈（2.4.0，与 Android 的 jmPressScale 对齐）。
+ */
+fun androidx.compose.ui.Modifier.pressScale(
+    interaction: androidx.compose.foundation.interaction.MutableInteractionSource,
+    pressedScale: Float = 0.985f,
+): androidx.compose.ui.Modifier = composed {
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 800f),
+        label = "desktopPress",
+    )
+    graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
