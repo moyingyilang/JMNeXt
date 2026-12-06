@@ -261,6 +261,9 @@ dependencies {
     implementation("dev.chrisbanes.haze:haze:2.1.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.1.0")
     implementation(libs.androidx.core.ktx)
+    // 动图 WebP 转 GIF：awebp 解帧 + square gifencoder 编码
+    implementation(libs.awebp)
+    implementation(libs.gifencoder)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

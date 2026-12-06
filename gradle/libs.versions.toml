@@ -22,6 +22,9 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 [libraries]
+# 动图 WebP：解码帧（awebp）与 GIF 编码（square gifencoder，纯 Java、无 AWT）
+awebp = { group = "com.github.penfeizhou.android.animation", name = "awebp", version = "3.0.4" }
+gifencoder = { group = "com.squareup", name = "gifencoder", version = "0.10.1" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }

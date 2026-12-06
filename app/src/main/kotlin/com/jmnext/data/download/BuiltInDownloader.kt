@@ -18,6 +18,7 @@ import java.io.FileOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import java.io.FileInputStream
 
 /**
  * 内置下载器（2.4.0）。
@@ -136,11 +137,21 @@ class BuiltInDownloader(
                                         zout.closeEntry()
                                         converted++
                                     } else {
-                                        // 动图/解不开：原样保留
-                                        zout.putNextEntry(ZipEntry(name))
-                                        zout.write(bytes)
-                                        zout.closeEntry()
-                                        keptAnimated++
+                                        // 静态解码失败 → 多半是动图 WebP：用 awebp 解帧 + gifencoder 编成 GIF
+                                        val gif = runCatching { animatedWebpToGif(bytes) }.getOrNull()
+                                        if (gif != null) {
+                                            val newName = name.substringBeforeLast('.') + ".gif"
+                                            zout.putNextEntry(ZipEntry(newName))
+                                            zout.write(gif)
+                                            zout.closeEntry()
+                                            converted++
+                                        } else {
+                                            // 真解不开：原样保留，并且**如实记下来**
+                                            zout.putNextEntry(ZipEntry(name))
+                                            zout.write(bytes)
+                                            zout.closeEntry()
+                                            keptAnimated++
+                                        }
                                     }
                                 } else {
                                     zout.putNextEntry(ZipEntry(name))
@@ -239,5 +250,74 @@ class BuiltInDownloader(
             jobs.remove(task.id)
             pump()
         }
+    }
+}
+
+/**
+ * 动图 WebP → GIF（2.4.0）。
+ *
+ * 解码用 APNG4Android 的 `awebp`（同步解帧），编码用 square 的 `gifencoder`（纯 Java，不依赖 AWT）。
+ * 动图只能转 GIF：GIF 的 256 色是有损的，这一步**必然掉色**；要真正无损只能保持 WebP 不动。
+ * 因此转换包里动图会变成 `.gif`，并在应用内提示"动图有损"。
+ */
+private fun animatedWebpToGif(bytes: ByteArray): ByteArray? {
+    val tmp = java.io.File.createTempFile("jmnext-webp", ".webp")
+    return try {
+        tmp.writeBytes(bytes)
+        val frames = mutableListOf<Pair<android.graphics.Bitmap, Int>>()
+        val decoder = ExposedWebPDecoder(
+            com.github.penfeizhou.animation.loader.FileLoader(tmp.absolutePath),
+        )
+        frames += decoder.extractFrames()
+        if (frames.isEmpty()) return null
+        val w = frames.first().first.width
+        val h = frames.first().first.height
+
+        val out = java.io.ByteArrayOutputStream()
+        val gif = com.squareup.gifencoder.GifEncoder(out, w, h, 0)
+        for ((bitmap, durationMs) in frames) {
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            val options = com.squareup.gifencoder.ImageOptions()
+                .setDelay(durationMs.toLong().coerceAtLeast(50L), java.util.concurrent.TimeUnit.MILLISECONDS)
+            gif.addImage(pixels, bitmap.width, options)
+        }
+        gif.finishEncoding()
+        frames.forEach { runCatching { it.first.recycle() } }
+        out.toByteArray()
+    } catch (t: Throwable) {
+        null
+    } finally {
+        runCatching { tmp.delete() }
+    }
+}
+
+/** 暴露 `frames` 与 writer 的子类：awebp 没有公开"同步取帧"的 API。 */
+private class ExposedWebPDecoder(loader: com.github.penfeizhou.animation.loader.Loader) :
+    com.github.penfeizhou.animation.webp.decode.WebPDecoder(
+        loader,
+        object : com.github.penfeizhou.animation.decode.FrameSeqDecoder.RenderListener {
+            override fun onStart() {}
+            override fun onRender(pixels: java.nio.ByteBuffer) {}
+            override fun onEnd() {}
+        },
+    ) {
+    /** 同步取帧：awebp 只提供异步播放，这里直接用它的 frames 逐帧合成。 */
+    fun extractFrames(): List<Pair<android.graphics.Bitmap, Int>> {
+        val rect = bounds ?: return emptyList()
+        val w = rect.width()
+        val h = rect.height()
+        if (w <= 0 || h <= 0) return emptyList()
+        val writer = getWriter()
+        var composed = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(composed)
+        val paint = android.graphics.Paint()
+        val out = ArrayList<Pair<android.graphics.Bitmap, Int>>()
+        frames?.forEachIndexed { index, frame ->
+            val next = frame.draw(canvas, paint, index, composed, writer)
+            if (next != null) composed = next
+            out += composed.copy(android.graphics.Bitmap.Config.ARGB_8888, false) to frame.frameDuration
+        }
+        return out
     }
 }
