@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sell
@@ -123,6 +124,8 @@ internal enum class MainTab(
     Home("home", "home", com.jmnext.R.string.nav_home, Icons.Filled.Whatshot),
     Category("category", "category", com.jmnext.R.string.nav_category, Icons.Filled.Sell),
     Search("search", SEARCH_PATTERN, com.jmnext.R.string.nav_search, Icons.Filled.Search),
+    // 2.4.0：下载升为底栏一级入口（此前藏在「我的 → 下载」里）
+    Downloads("downloads", "downloads", com.jmnext.R.string.nav_downloads, Icons.Filled.Download),
     Profile("profile", "profile", com.jmnext.R.string.nav_profile, Icons.Filled.Person),
 }
 
@@ -777,12 +780,12 @@ fun JmNavHost(
                 )
             }
 
-            composable(ROUTE_DOWNLOADS) {
+            composable(MainTab.Downloads.route) {
                 val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
                     as com.jmnext.JmApp
                 com.jmnext.ui.screens.downloads.DownloadsScreen(
                     downloader = appCtx.downloader,
-                    onBack = { nav.popBackStack() },
+                    onBack = null,
                 )
             }
 

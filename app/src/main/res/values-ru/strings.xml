@@ -95,6 +95,7 @@
     <string name="nav_category">Категории</string>
     <string name="nav_search">Поиск</string>
     <string name="nav_profile">Профиль</string>
+    <string name="nav_downloads">Загрузки</string>
     <string name="appearance_glass_quality">Качество стекла</string>
     <string name="appearance_floating_bar">Плавающая панель</string>
     <string name="appearance_translucent">Режим прозрачности</string>

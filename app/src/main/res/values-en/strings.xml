@@ -95,6 +95,7 @@
     <string name="nav_category">Categories</string>
     <string name="nav_search">Search</string>
     <string name="nav_profile">Me</string>
+    <string name="nav_downloads">Downloads</string>
     <string name="appearance_glass_quality">Glass quality</string>
     <string name="appearance_floating_bar">Floating tab bar</string>
     <string name="appearance_translucent">Translucent mode</string>

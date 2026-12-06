@@ -95,6 +95,7 @@
     <string name="nav_category">카테고리</string>
     <string name="nav_search">검색</string>
     <string name="nav_profile">내 정보</string>
+    <string name="nav_downloads">다운로드</string>
     <string name="appearance_glass_quality">유리 품질</string>
     <string name="appearance_floating_bar">플로팅 하단 바</string>
     <string name="appearance_translucent">투명 모드</string>

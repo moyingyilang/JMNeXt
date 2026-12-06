@@ -102,6 +102,7 @@
     <string name="nav_category">分类</string>
     <string name="nav_search">搜索</string>
     <string name="nav_profile">我的</string>
+    <string name="nav_downloads">下载</string>
     <string name="appearance_glass_quality">玻璃质量</string>
     <string name="appearance_floating_bar">悬浮底栏</string>
     <string name="appearance_translucent">通透模式</string>

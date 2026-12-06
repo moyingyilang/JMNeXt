@@ -1612,26 +1612,5 @@ private fun DownloadCard(onOpenDownloads: () -> Unit) {
                 prefs.downloadEngine = it
             },
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clickable(onClick = onOpenDownloads)
-                .padding(vertical = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "下载管理",
-                style = MaterialTheme.typography.bodyLarge,
-                color = c.text,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = c.textTertiary,
-                modifier = Modifier.size(20.dp),
-            )
-        }
     }
 }

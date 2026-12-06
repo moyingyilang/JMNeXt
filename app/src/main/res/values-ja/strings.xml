@@ -95,6 +95,7 @@
     <string name="nav_category">カテゴリ</string>
     <string name="nav_search">検索</string>
     <string name="nav_profile">マイページ</string>
+    <string name="nav_downloads">ダウンロード</string>
     <string name="appearance_glass_quality">ガラス品質</string>
     <string name="appearance_floating_bar">フローティングタブバー</string>
     <string name="appearance_translucent">透過モード</string>

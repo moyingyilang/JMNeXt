@@ -41,7 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 @Composable
 fun DownloadsScreen(
     downloader: BuiltInDownloader,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val tasks by downloader.tasks.collectAsStateWithLifecycle()
     val c = JmTheme.colors
@@ -50,13 +50,15 @@ fun DownloadsScreen(
         GlassTopBar(
             title = "下载",
             subtitle = if (tasks.isEmpty()) null else "${tasks.count { it.state == BuiltInDownloader.State.Done }}/${tasks.size} 完成",
-            navigation = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = c.accent,
-                    )
+            navigation = onBack?.let { back ->
+                {
+                    IconButton(onClick = back) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "返回",
+                            tint = c.accent,
+                        )
+                    }
                 }
             },
             actions = {
