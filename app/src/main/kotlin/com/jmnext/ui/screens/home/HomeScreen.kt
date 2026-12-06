@@ -295,6 +295,7 @@ private fun HomeContent(
             item(key = "featured-bento") {
                 BentoGrid(
                     items = bentoFeed.take(4),
+                    dark = dark,
                     coverUrl = { repo.coverUrl(it) },
                     onOpen = { comic, cover ->
                         onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
@@ -470,6 +471,7 @@ private fun HomeTabs(selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun BentoGrid(
     items: List<com.jmnext.data.remote.dto.ListItem>,
+    dark: Boolean,
     coverUrl: (com.jmnext.data.remote.dto.ListItem) -> String,
     onOpen: (com.jmnext.data.remote.dto.ListItem, String) -> Unit,
 ) {
@@ -484,6 +486,7 @@ private fun BentoGrid(
     ) {
         BentoTile(
             item = big,
+            dark = dark,
             coverUrl = coverUrl(big),
             onOpen = { onOpen(big, coverUrl(big)) },
             big = true,
@@ -497,6 +500,7 @@ private fun BentoGrid(
             rest.forEach { comic ->
                 BentoTile(
                     item = comic,
+                    dark = dark,
                     coverUrl = coverUrl(comic),
                     onOpen = { onOpen(comic, coverUrl(comic)) },
                     big = false,
@@ -512,6 +516,7 @@ private fun BentoGrid(
 @Composable
 private fun BentoTile(
     item: com.jmnext.data.remote.dto.ListItem,
+    dark: Boolean,
     coverUrl: String,
     onOpen: () -> Unit,
     big: Boolean,
@@ -560,7 +565,12 @@ private fun BentoTile(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
                     listOf(
                         com.jmnext.ui.theme.Overlay.scrim.copy(alpha = 0f),
-                        com.jmnext.ui.theme.Overlay.scrim,
+                        // 夜间遮罩更重一档：深色下图片本身更暗，白字的可读余量更小
+                        if (dark) {
+                            com.jmnext.ui.theme.Overlay.scrim.copy(alpha = 0.97f)
+                        } else {
+                            com.jmnext.ui.theme.Overlay.scrim
+                        },
                     ),
                 ),
             ),

@@ -56,6 +56,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,6 +64,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -98,6 +100,7 @@ import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.screens.favorites.FolderPickerDialog
 import com.jmnext.ui.components.LoadingBox
+import com.jmnext.ui.components.jmPressScale
 import com.jmnext.ui.theme.jmShape
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
@@ -877,11 +880,23 @@ private fun DetailHeader(
     /** 为空表示还没有数据：不显示点赞按钮（它要联网，加载态画出来也点不了）。 */
     onLike: (() -> Unit)?,
     onBlockAuthor: (() -> Unit)?,
+    /** 首项滚动偏移（px）：用于 hero 视差与轻微放大。 */
+    parallaxPx: Float = 0f,
 ) {
     val c = JmTheme.colors
     // HyperOS 式 hero（2.4.0）：封面自身做背景并高斯模糊 + 渐变遮罩，前景再放封面与标题。
     // 模糊只作用在这一块 hero 上，滚动时它会随列表滚出，不会给整页持续付费。
-    Box(Modifier.fillMaxWidth()) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                // 视差：只走 60%；放大一点点，让"封面被拉开"的感觉成立
+                translationY = parallaxPx * 0.6f
+                val s = 1f + (parallaxPx / 2000f).coerceIn(0f, 0.06f)
+                scaleX = s
+                scaleY = s
+            },
+    ) {
         AsyncImage(
             model = coverUrl,
             contentDescription = null,
@@ -1033,8 +1048,22 @@ private fun DetailContent(
     val actorsLabel = stringResource(R.string.detail_actors)
     // 默认停在第一章所在的那一页目录
     var chapterPage by rememberSaveable { mutableIntStateOf(0) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // hero 视差（2.4.0）：首项滚动时让 hero 只走 60% 的距离，并轻微放大，
+    // 形成"封面在后面、内容在前面"的层次；滚过第一屏后归零，不影响其它项。
+    val heroParallax by remember {
+        derivedStateOf {
+            if (listState.firstVisibleItemIndex == 0) {
+                listState.firstVisibleItemScrollOffset.toFloat()
+            } else {
+                0f
+            }
+        }
+    }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = Spacing.xxl),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -1067,6 +1096,7 @@ private fun DetailContent(
                 // 还没有数据时不显示点赞按钮：它要联网，画出来也点不了
                 onLike = if (detail == null) null else onLike,
                 onBlockAuthor = detail?.author?.firstOrNull()?.let { first -> { onBlockAuthor(first) } },
+                parallaxPx = with(density) { heroParallax },
             )
         }
 
@@ -1229,11 +1259,17 @@ private fun DetailContent(
                 ) {
                     val isLast = rowIndex == totalRows - 1
                     rowIndex++
+                    val interaction = androidx.compose.foundation.interaction.MutableInteractionSource()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .clickable(onClick = onClick)
+                            .jmPressScale(interaction)
+                            .clickable(
+                                interactionSource = interaction,
+                                indication = null,
+                                onClick = onClick,
+                            )
                             .then(
                                 if (!isLast) {
                                     Modifier.drawBehind {

@@ -44,7 +44,8 @@ class RubberBandState internal constructor() {
         internal set
 
     internal var maxOffsetPx = 180f
-    internal var damping = 0.55f
+    /** 累计"未加阻力的拉伸量"（px）。阻力曲线作用在它上面，而不是直接叠加位移。 */
+    internal var raw = 0f
 }
 
 @Composable
@@ -79,32 +80,33 @@ fun Modifier.rubberBand(state: RubberBandState): Modifier {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
                 val dy = available.y
                 if (dy == 0f) return Offset.Zero
-                val cur = state.offset
-                // 方向不一致时先归零（例如下拉到一半改成上推）
-                val sameDirection = cur == 0f || sign(cur) == sign(dy)
-                val base = if (sameDirection) cur else 0f
-                val next = base + dy * state.damping
-                // sqrt 阻尼：越接近上限越推不动
+                // 方向变了（拉到一半改反推）：累计量清零重新计，避免"先拉后推"越推越紧
+                if (state.raw != 0f && sign(state.raw) != sign(dy)) state.raw = 0f
+                state.raw += dy
+                // **指数阻力**（HyperOS/Android 12 拉伸的手感）：
+                // 位移 = 上限 × (1 - e^(-raw/上限))。前半程跟手，后半程迅速变硬，
+                // 永远不会超过上限 —— 比 sqrt 更"拉不动"，而不是均匀地拖到 120dp。
                 val limit = state.maxOffsetPx
-                val clamped = sign(next) * (limit * kotlin.math.sqrt(abs(next) / limit))
-                state.offset = clamped.coerceIn(-limit, limit)
-                return Offset(0f, dy) // 声明“这部分我消费了”，避免系统再叠一层
+                val soft = limit * (1f - kotlin.math.exp(-abs(state.raw) * 0.9f / limit))
+                state.offset = sign(state.raw) * soft
+                return Offset(0f, dy)
             }
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
                 if (state.offset != 0f) {
-                    // 松手：spring 弹回 0，dampingRatio < 1 才有过冲
                     anim.snapTo(state.offset)
+                    // **速度继承**：甩出去的那一下带进回弹，而不是从 0 速开始弹
+                    val v = (available.y * 0.35f).coerceIn(-4000f, 4000f)
                     anim.animateTo(
                         targetValue = 0f,
-                        // HyperOS 的越界回弹：阻尼略高、刚度中档 —— 0.55/MediumLow 松手后会晃两下，
-                        // 像"拉过头又弹回来两次"；0.72/Medium 只回一次、收得住。
                         animationSpec = spring(
-                            dampingRatio = 0.72f,
+                            dampingRatio = 0.85f,
                             stiffness = Spring.StiffnessMedium,
                         ),
+                        initialVelocity = v,
                     ) { state.offset = value }
                 }
+                state.raw = 0f
                 return Velocity.Zero
             }
         }
@@ -113,10 +115,13 @@ fun Modifier.rubberBand(state: RubberBandState): Modifier {
     return this
         .nestedScroll(connection)
         .graphicsLayer {
-            // 整体平移 + 轻微缩放，像整页被拉了一下
-            translationY = state.offset
-            val scaleBoost = 1f - (abs(state.offset) / (state.maxOffsetPx * 6f))
-            scaleX = scaleBoost.coerceIn(0.97f, 1f)
-            scaleY = scaleBoost.coerceIn(0.97f, 1f)
+            val limit = state.maxOffsetPx
+            val pull = (abs(state.offset) / limit).coerceIn(0f, 1f)
+            // 平移只走 88%：留一点给"拉伸"，否则看起来只是整块被挪位。
+            translationY = state.offset * 0.88f
+            // 纵向被拉长、横向微微收一下 —— Android 12 拉伸效果的近似：
+            // 边界处像一张被拽住一角的纸，而不是一块整体位移的板。
+            scaleY = 1f + pull * 0.02f
+            scaleX = 1f - pull * 0.008f
         }
 }

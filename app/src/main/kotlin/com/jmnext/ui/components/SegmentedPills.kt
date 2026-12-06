@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,11 +39,13 @@ fun JmSegmentedPills(
     ) {
         options.forEachIndexed { index, label ->
             val active = index == selected
+            val interaction = remember { MutableInteractionSource() }
             Box(
                 modifier = Modifier
+                    .jmPressScale(interaction)
                     .clip(RoundedCornerShape(Radius.pill))
                     .background(if (active) c.accent else c.surface2)
-                    .clickable { onSelect(index) }
+                    .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             ) {
                 Text(

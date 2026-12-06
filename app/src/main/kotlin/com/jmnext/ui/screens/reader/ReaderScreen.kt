@@ -910,8 +910,22 @@ private fun PagedReader(
     // 放大后必须关掉 Pager 自身的滑动，否则「拖动查看局部」会被解释成翻页。
     // 这是缩放手势与翻页手势唯一真正冲突的地方，用「是否处于放大状态」来仲裁。
     var zoomed by remember { mutableStateOf(false) }
+    // 翻页微动效（2.4.0）：停稳到新一页时，画面从 0.985 弹回 1，像纸页落定的一下。
+    // 不做整页滑动 —— Pager 自己已经在移动，再叠位移会"双重动画"。
+    val pageSettle = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(pagerState.settledPage) {
+        pageSettle.snapTo(0.985f)
+        pageSettle.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f))
+    }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                scaleX = pageSettle.value
+                scaleY = pageSettle.value
+            },
+    ) {
         HorizontalPager(
             state = pagerState,
             userScrollEnabled = !zoomed,

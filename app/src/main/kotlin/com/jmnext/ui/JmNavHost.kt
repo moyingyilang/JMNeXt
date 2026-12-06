@@ -524,7 +524,9 @@ fun JmNavHost(
         },
     ) { insets ->
         CompositionLocalProvider(
-            LocalBottomBarInset provides if (showBottomBar) barInset else 0.dp,
+            // 底栏收起时内容留白跟着消失（barShift 0→1），列表会多滚出一段，
+            // 而不是"底栏滑走了、底下还空一条"。
+            LocalBottomBarInset provides if (showBottomBar) barInset * (1f - barShift) else 0.dp,
         ) {
         Box(
             modifier = Modifier

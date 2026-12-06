@@ -15,6 +15,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,12 +44,14 @@ fun JmFilterPill(
 ) {
     val c = JmTheme.colors
     var expanded by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
     Box {
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(Radius.pill))
                 .background(c.surface2)
-                .clickable { expanded = true }
+                .jmPressScale(interaction)
+                .clickable(interactionSource = interaction, indication = null) { expanded = true }
                 .padding(horizontal = Spacing.md, vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
