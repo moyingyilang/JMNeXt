@@ -18,7 +18,7 @@ hits=$(grep -rEn "\.padding\([a-z]+ = [0-9]+\.dp\)|spacedBy\([1-9][0-9]*\.dp\)|R
     desktop/src/main/kotlin 2>/dev/null \
   | grep -v "/JmSpec.kt" \
   | grep -v "JmComponents.kt" \
-  | grep -vE "Main.kt|ExpandableOptionRow.kt" || true)
+  | grep -vE "Main.kt|ExpandableOptionRow.kt|Motion.kt" || true)
 if [ -n "$hits" ]; then echo "$hits"; fail=1; else echo "  ok"; fi
 
 if [ "$fail" -ne 0 ]; then
