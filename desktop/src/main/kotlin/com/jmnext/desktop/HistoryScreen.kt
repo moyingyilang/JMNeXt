@@ -100,7 +100,8 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
                         p++
                     }
                     if (fresh.isNotEmpty()) {
-                        val base = (existing.minOfOrNull { it.updatedAt } ?: Long.MAX_VALUE / 2) - 1
+                        val now = System.currentTimeMillis()
+                        val base = (existing.minOfOrNull { it.updatedAt } ?: now).coerceAtMost(now) - 1
                         localStore.mergeImported(
                             LOCAL_NAMESPACE,
                             fresh.mapIndexed { i, e -> e.copy(updatedAt = base - i) },

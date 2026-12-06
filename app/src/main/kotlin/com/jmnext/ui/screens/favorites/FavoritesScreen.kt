@@ -230,7 +230,11 @@ class AccountListViewModel(
                         val localIds = local.mapTo(HashSet()) { it.aid }
                         val fresh = remote.filterNot { it.aid in localIds }
                         if (fresh.isNotEmpty()) {
-                            val base = (local.minOfOrNull { it.updatedAt } ?: Long.MAX_VALUE / 2) - 1
+                            // 合成时间的基准必须 ≤ 当前时间：本地为空时若用 Long.MAX/2，
+                            // 之后真实阅读记录（now ≈ 1.7e12）会排到它们**下面**，
+                            // 表现就是"新读的反而在最底下"。
+                            val now = System.currentTimeMillis()
+                            val base = (local.minOfOrNull { it.updatedAt } ?: now).coerceAtMost(now) - 1
                             val stamped = fresh.mapIndexed { i, e -> e.copy(updatedAt = base - i) }
                             historyStore.mergeImported(LOCAL_NS, stamped)
                         }
@@ -425,6 +429,12 @@ class AccountListViewModel(
      * 断网时表现为**无休止的重试循环**，界面上一句话都不说。有错误标记后页脚改为可点重试。
      */
     fun loadMore() {
+        // 历史在首次加载时已经全量导入本地（见 load()），分页只对收藏/追更有意义。
+        // 继续按页拉服务端会把"没有时间字段"的条目追加到列表尾部，破坏按时间倒序。
+        if (kind == AccountListKind.History) {
+            _state.update { it.copy(exhausted = true) }
+            return
+        }
         val s = _state.value
         if (s.loading || s.loadingMore || s.items.isEmpty()) return
         if (s.exhausted || s.loadMoreError != null) return
