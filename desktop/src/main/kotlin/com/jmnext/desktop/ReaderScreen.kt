@@ -82,6 +82,8 @@ fun ReaderScreen(
     var payload by remember(chapterId) { mutableStateOf<ReadPayload?>(null) }
     // 页级进度：桌面端专用（共享层那份是章节粒度，Android 按那个工作）
     val pageProgress = remember { PageProgress(PreferencesKeyValueStore("jm_read_page")) }
+    // 本地历史：与历史页共用同一份 HistoryStore / 命名空间（2.4.0 补齐）
+    val historyStore = remember { com.jmnext.data.prefs.HistoryStore(PreferencesKeyValueStore("jm_history")) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // 当前页（0 基）：从列表状态派生，滚动时自动更新，给右侧页码栏用
     val currentPage by androidx.compose.runtime.derivedStateOf { listState.firstVisibleItemIndex }
@@ -134,7 +136,20 @@ fun ReaderScreen(
     androidx.compose.runtime.LaunchedEffect(listState, chapterId) {
         androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
-            .collect { pageProgress.record(comicId, chapterId, it) }
+            .collect {
+                pageProgress.record(comicId, chapterId, it)
+                // 历史快照：标题来自当前 payload，封面按 id 生成；同一作品只保留最新一条
+                historyStore.record(
+                    com.jmnext.data.prefs.LOCAL_NAMESPACE,
+                    com.jmnext.data.prefs.HistoryEntry(
+                        aid = comicId,
+                        chapterId = chapterId,
+                        title = payload?.name.orEmpty(),
+                        cover = runCatching { repository.coverUrl(comicId) }.getOrNull(),
+                        page = it,
+                    ),
+                )
+            }
     }
 
     // 章节选择对话框（按 Android 的 ChapterPickerDialog 移植，见该文件注释）

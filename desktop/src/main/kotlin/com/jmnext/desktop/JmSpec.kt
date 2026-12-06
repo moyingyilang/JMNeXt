@@ -110,21 +110,17 @@ object JmSpecs {
     )
 
     /** 扁平模糊：平面化，圆角更大，不画高光。 */
-    val flatBlur = JmSpec(
-        wallpaperScrim = 0.22f,
-        radius = RadiusScale(xs = 8.dp, sm = 12.dp, md = 16.dp, lg = 20.dp, xl = 28.dp),
-        surface = SurfaceSpec(
-            fillAlphaScale = 1f,
-            accentTint = 0f,
-            hairline = 0.dp,
+    /**
+     * FlatBlur = 纯磨砂的 WindowGlass（与 Android 同一定义，2.4.0）。
+     * 几何、字阶、动效、遮罩全部沿用；只把材质换成"无颗粒、无高光、低饱和"的模糊。
+     */
+    val flatBlur = windowGlass.copy(
+        surface = windowGlass.surface.copy(
+            noise = 0f,
             innerHighlight = false,
             backdropSaturate = 1f,
-            noise = 0f,
-            shadows = listOf(0.dp, 0.dp, 0.dp),
-            pressScale = 0.99f,
+            hairline = 0.dp,
         ),
-        type = flatBlurType(),
-        motion = MotionSpec(fast = 120, base = 220, slow = 320, springy = false),
     )
 
     /** MIUI / HyperOS：大圆角、实心卡片、1dp 描边分层、按下有弹性。 */
