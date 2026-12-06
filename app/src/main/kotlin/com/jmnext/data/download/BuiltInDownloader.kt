@@ -140,11 +140,17 @@ class BuiltInDownloader(
                                         // 静态解码失败 → 多半是动图 WebP：用 awebp 解帧 + gifencoder 编成 GIF
                                         val gif = runCatching { animatedWebpToGif(bytes) }.getOrNull()
                                         if (gif != null) {
-                                            val newName = name.substringBeforeLast('.') + ".gif"
-                                            zout.putNextEntry(ZipEntry(newName))
+                                            // **两者都出一份**：GIF 给兼容性，原 WebP 给无损。
+                                            // GIF 只有 256 色，动图必然掉色；保留原文件用户还能反悔。
+                                            val base = name.substringBeforeLast('.')
+                                            zout.putNextEntry(ZipEntry("$base.gif"))
                                             zout.write(gif)
                                             zout.closeEntry()
+                                            zout.putNextEntry(ZipEntry(name))
+                                            zout.write(bytes)
+                                            zout.closeEntry()
                                             converted++
+                                            keptAnimated++
                                         } else {
                                             // 真解不开：原样保留，并且**如实记下来**
                                             zout.putNextEntry(ZipEntry(name))
