@@ -1461,3 +1461,19 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 4. 「查看更新」跳转的 release 页面链接也走同一个源（现在固定 `github.com`，国内经常打不开）。
 
 **边界**：这些代理只透传 GET，API 和 release 页面都能走；但代理本身经常挂，所以源必须可编辑，不能写死。
+
+## 2.4.0 发布记录（2026-12-06）
+
+- tag `v2.4.0`，Release 18 个资产（Android 4 / Linux arm64 4 / Linux x86_64 4 / Windows 5 / SHA256SUMS）
+- 主要改动：内置下载器 + 下载页（底栏一级入口）、整部包转标准 zip（静态 WebP→PNG，动图同时保留 GIF 与原 WebP）、首页 Bento（三源切换）、详情 hero 视差、全局动效分档、历史命名空间/排序修复、启动测速选源
+- 桌面端：WindowGlass/FlatBlur 几何同步、分组行、按压反馈、阅读器写本地历史
+
+### R8 构建耗时（本机实测）
+
+- `assembleFullRelease` + `assembleLiteRelease` 同一次构建：R8 两个任务串行，单次 10–20 分钟
+- 根因：R8 单线程且吃内存；本机 14G 内存有 7–8G 在 swap，R8 被换页拖慢
+- 已做的调优：
+  - `android.r8.maxWorkers=2`（AGP 实验项）：full/lite 的 minify 可并行
+  - 不要为了绕开卡死传 `-Pandroid.enableR8.fullMode=…`：参数变化会让配置缓存整体失效，反而更慢
+  - 发版时全矩阵打包耗时主要花在 R8；日常构建只跑 `assembleFullTracer`（不混淆）验证功能
+
