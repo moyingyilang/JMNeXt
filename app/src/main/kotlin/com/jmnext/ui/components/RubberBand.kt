@@ -97,9 +97,11 @@ fun Modifier.rubberBand(state: RubberBandState): Modifier {
                     anim.snapTo(state.offset)
                     anim.animateTo(
                         targetValue = 0f,
+                        // HyperOS 的越界回弹：阻尼略高、刚度中档 —— 0.55/MediumLow 松手后会晃两下，
+                        // 像"拉过头又弹回来两次"；0.72/Medium 只回一次、收得住。
                         animationSpec = spring(
-                            dampingRatio = 0.55f,
-                            stiffness = Spring.StiffnessMediumLow,
+                            dampingRatio = 0.72f,
+                            stiffness = Spring.StiffnessMedium,
                         ),
                     ) { state.offset = value }
                 }

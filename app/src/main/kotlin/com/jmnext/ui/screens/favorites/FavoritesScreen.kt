@@ -64,6 +64,7 @@ import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.ComicRow
+import com.jmnext.ui.components.jmAnimateItem
 import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.components.LoadMoreFooter
@@ -631,7 +632,7 @@ fun AccountListScreen(
                         }
                         items(visible, key = { it.id }) { comic ->
                             val cover = repo.coverUrl(comic)
-                            Box(Modifier.fillMaxWidth()) {
+                            Box(Modifier.fillMaxWidth().jmAnimateItem(this)) {
                                 ComicRow(
                                     item = comic,
                                     coverUrl = cover,

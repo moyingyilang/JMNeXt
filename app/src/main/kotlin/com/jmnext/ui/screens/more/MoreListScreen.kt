@@ -44,6 +44,7 @@ import com.jmnext.data.remote.dto.PagedList
 import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.components.CardSizes
 import com.jmnext.ui.components.ComicCard
+import com.jmnext.ui.components.jmAnimateItem
 import com.jmnext.ui.components.RequestTagBlock
 import com.jmnext.ui.components.rememberHiddenComicIds
 import com.jmnext.ui.components.ErrorBox
@@ -303,6 +304,7 @@ fun MoreListScreen(
                     ComicCard(
                         item = comic,
                         coverUrl = cover,
+                        modifier = Modifier.jmAnimateItem(this),
                         // 封面与标题随路由带给详情页：共享元素的第一帧目标矩形
                         onClick = { onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty())) },
                         sharedKey = jmComicSharedKey(comic.id),

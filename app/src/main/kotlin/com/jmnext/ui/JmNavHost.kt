@@ -18,6 +18,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeOut
@@ -73,6 +75,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jmnext.data.prefs.ReaderMode
 import com.jmnext.data.prefs.ThemeMode
+import com.jmnext.ui.theme.JmSpring
 import com.jmnext.ui.theme.ThemeStyle
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.GlassSurface
@@ -311,7 +314,14 @@ private fun enterFor(
     val shift = tabShiftOf(initialRoute, targetRoute)
     // 系统要求减少动画：退化为极短淡入（120ms），不取消"发生了变化"的反馈
     if (reduceMotion) return fadeIn(tween(120, easing = JmEasing.standard))
-    if (shift == 0) return fadeIn(tween(motion.base, easing = motion.enter))
+    // 非 Tab（进入详情/阅读等）：不只是淡入，加一点**从 0.97 放大**，
+    // 像"这张卡被掀开"而不是换了一张图 —— 与共享元素的封面动画同向。
+    if (shift == 0) {
+        return fadeIn(JmSpring.page) + scaleIn(
+            animationSpec = JmSpring.page,
+            initialScale = 0.97f,
+        )
+    }
     return slideInHorizontally(tabSlideSpec(motion, reduceMotion)) { width ->
         tabSlideEnterOffset(shift, width)
     }
@@ -326,7 +336,12 @@ private fun exitFor(
 ): ExitTransition {
     val shift = tabShiftOf(initialRoute, targetRoute)
     if (reduceMotion) return fadeOut(tween(120, easing = JmEasing.standard))
-    if (shift == 0) return fadeOut(tween(motion.base, easing = motion.exit))
+    if (shift == 0) {
+        return fadeOut(JmSpring.snap) + scaleOut(
+            animationSpec = JmSpring.snap,
+            targetScale = 0.98f,
+        )
+    }
     return slideOutHorizontally(tabSlideSpec(motion, reduceMotion)) { width ->
         tabSlideExitOffset(shift, width)
     }

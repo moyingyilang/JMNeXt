@@ -1088,72 +1088,47 @@ private fun DetailContent(
             return@LazyColumn
         }
 
-        // 作者（可点，跳同作者搜索）
-        if (detail.author.isNotEmpty()) {
-            item(key = "authors") {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = Spacing.lg),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        // 作者 / 作品 / 演员 / 标签：四类都是"点了去搜索"，合并成一个可换行的 FlowRow（2.4.0）。
+        // 之前是 4 个 item、4 条横向列表，详情页往下就是一条条"标签横条"；现在视觉上只有一块。
+        val hasChips = detail.author.isNotEmpty() || detail.works.isNotEmpty() ||
+            detail.actors.isNotEmpty() || detail.tags.isNotEmpty()
+        if (hasChips) {
+            item(key = "chips") {
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
-                    items(detail.author) { author ->
+                    detail.author.forEach { author ->
                         CategoryChip(author, onClick = { onOpenTag(author) })
                     }
-                }
-            }
-        }
-
-        // 作品 / 演员：这两个字段此前被忽略，但它们是官方详情页展示的一部分
-        val metaRows = buildList {
-            if (detail.works.isNotEmpty()) add(worksLabel to detail.works)
-            if (detail.actors.isNotEmpty()) add(actorsLabel to detail.actors)
-        }
-        metaRows.forEach { (label, values) ->
-            item(key = "meta-$label") {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = Spacing.lg),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    item {
+                    if (detail.works.isNotEmpty()) {
                         Text(
-                            text = label,
+                            text = worksLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = c.textTertiary,
                         )
-                    }
-                    items(values) { value ->
-                        CategoryChip(value, onClick = { onOpenTag(value) })
-                    }
-                }
-            }
-        }
-
-        // 标签：点=搜索，长按=屏蔽（提示写在右上角那句里，避免藏一个发现不了的手势）
-        if (detail.tags.isNotEmpty()) {
-            item(key = "tags") {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.detail_tags_hint),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.textTertiary,
-                        )
-                    }
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = Spacing.lg),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    ) {
-                        items(detail.tags) { tag ->
-                            CategoryChip(
-                                text = tag,
-                                onClick = { onOpenTag(tag) },
-                                onLongClick = { onBlockTag(tag) },
-                                blocked = blockedTags.any { it.equals(tag, ignoreCase = true) },
-                            )
+                        detail.works.forEach { value ->
+                            CategoryChip(value, onClick = { onOpenTag(value) })
                         }
+                    }
+                    if (detail.actors.isNotEmpty()) {
+                        Text(
+                            text = actorsLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.textTertiary,
+                        )
+                        detail.actors.forEach { value ->
+                            CategoryChip(value, onClick = { onOpenTag(value) })
+                        }
+                    }
+                    detail.tags.forEach { tag ->
+                        CategoryChip(
+                            text = tag,
+                            onClick = { onOpenTag(tag) },
+                            onLongClick = { onBlockTag(tag) },
+                            blocked = blockedTags.any { it.equals(tag, ignoreCase = true) },
+                        )
                     }
                 }
             }

@@ -45,6 +45,7 @@ import com.jmnext.data.remote.dto.WeekType
 import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.components.CardSizes
 import com.jmnext.ui.components.ComicCard
+import com.jmnext.ui.components.jmAnimateItem
 import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.components.LoadMoreFooter
@@ -300,6 +301,7 @@ fun WeekScreen(
                     ComicCard(
                         item = comic,
                         coverUrl = cover,
+                        modifier = Modifier.jmAnimateItem(this),
                         // 封面与标题随路由带给详情页：共享元素的第一帧目标矩形
                         onClick = { onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty())) },
                         sharedKey = jmComicSharedKey(comic.id),

@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,10 +47,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
@@ -483,6 +487,7 @@ private fun BentoGrid(
             coverUrl = coverUrl(big),
             onOpen = { onOpen(big, coverUrl(big)) },
             big = true,
+            index = 0,
             modifier = Modifier.weight(1.25f).fillMaxHeight(),
         )
         Column(
@@ -495,6 +500,7 @@ private fun BentoGrid(
                     coverUrl = coverUrl(comic),
                     onOpen = { onOpen(comic, coverUrl(comic)) },
                     big = false,
+                    index = rest.indexOf(comic) + 1,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
             }
@@ -510,9 +516,36 @@ private fun BentoTile(
     onOpen: () -> Unit,
     big: Boolean,
     modifier: Modifier = Modifier,
+    /** 入场错峰序号（0 为大格，1.. 为右侧三条），每格延后 45ms。 */
+    index: Int = 0,
 ) {
+    // 入场：淡入 + 上浮 10dp，错峰出现 —— 一屏四格同时"啪"地出现很像刷新，
+    // 依次落下更像杂志版面在排版。
+    var shown by remember(item.id) { mutableStateOf(false) }
+    LaunchedEffect(item.id) {
+        kotlinx.coroutines.delay(index * 45L)
+        shown = true
+    }
+    val enterAlpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = com.jmnext.ui.theme.JmMotionTable(
+            com.jmnext.ui.theme.Styles.of(com.jmnext.ui.theme.ThemeStyle.Default).motion,
+        ).listEnter.tween(),
+        label = "bentoAlpha",
+    )
+    val enterRise by animateFloatAsState(
+        targetValue = if (shown) 0f else 10f,
+        animationSpec = com.jmnext.ui.theme.JmMotionTable(
+            com.jmnext.ui.theme.Styles.of(com.jmnext.ui.theme.ThemeStyle.Default).motion,
+        ).listEnter.tween(),
+        label = "bentoRise",
+    )
     Box(
         modifier = modifier
+            .graphicsLayer {
+                alpha = enterAlpha
+                translationY = enterRise.dp.toPx()
+            }
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(Radius.lg))
             .clickable(onClick = onOpen),
     ) {
