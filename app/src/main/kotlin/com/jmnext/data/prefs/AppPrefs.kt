@@ -199,6 +199,11 @@ class AppPrefs(private val sp: KeyValueStore) {
         get() = sp.getString(KEY_APP_ICON, null) ?: com.jmnext.data.AppIcon.OrangeDark.id
         set(value) = sp.putString(KEY_APP_ICON, value)
 
+    /** 下载器选择（2.4.0）：`system` 交给系统 DownloadManager，`builtin` 走应用内队列。 */
+    var downloadEngine: String
+        get() = sp.getString(KEY_DOWNLOAD_ENGINE, null) ?: "system"
+        set(value) = sp.putString(KEY_DOWNLOAD_ENGINE, value)
+
     var homeLayout: com.jmnext.ui.HomeLayout
         get() = runCatching {
             com.jmnext.ui.HomeLayout.valueOf(sp.getString(KEY_HOME_LAYOUT, null) ?: "")
@@ -237,6 +242,7 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_UPDATE_SOURCE = "update_source"
         const val KEY_LOADING_ANIM = "loading_anim"
         const val KEY_HOME_LAYOUT = "home_layout"
+        const val KEY_DOWNLOAD_ENGINE = "download_engine"
         const val KEY_APP_ICON = "app_icon"
         const val SEARCH_HISTORY_LIMIT = 20
     }

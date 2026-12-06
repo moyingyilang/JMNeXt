@@ -160,6 +160,7 @@ fun ProfileScreen(
     /** 打开 WebDAV 同步页（2.2.2）。 */
     onOpenWebDav: () -> Unit,
     onOpenBlock: () -> Unit,
+    onOpenDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val repo = LocalRepository.current
@@ -210,6 +211,7 @@ fun ProfileScreen(
             if (!LiteFeatures.ENABLED) item { WallpaperCard() }
             item { BlockCard(onOpenBlock) }
             item { WebDavCard(onOpen = onOpenWebDav) }
+            item { DownloadCard(onOpenDownloads = onOpenDownloads) }
             item { ReadingCard(readerMode, onReaderModeChange) }
             item { AboutCard(onOpenAbout = onOpenAbout) }
             item { ServerCard() }
@@ -1586,4 +1588,50 @@ private fun renderHint(mode: ComicRenderMode): Int = when (mode) {
     ComicRenderMode.Color -> R.string.render_color_hint
     ComicRenderMode.Grayscale -> R.string.render_gray_hint
     ComicRenderMode.Ink -> R.string.render_ink_hint
+}
+
+/**
+ * 下载（2.4.0）：下载器二选一（系统 / 内置）+ 进入下载管理。
+ */
+@Composable
+private fun DownloadCard(onOpenDownloads: () -> Unit) {
+    val c = JmTheme.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember(context) { AppPrefs(SharedPrefsKeyValueStore(context, "jm_prefs")) }
+    var engine by remember { mutableStateOf(prefs.downloadEngine) }
+    SettingCard(title = "下载") {
+        ExpandableOptionRow(
+            title = "下载器",
+            options = listOf(
+                "system" to "系统下载器（后台、通知）",
+                "builtin" to "内置下载器（应用内进度）",
+            ),
+            selected = engine,
+            onSelect = {
+                engine = it
+                prefs.downloadEngine = it
+            },
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clickable(onClick = onOpenDownloads)
+                .padding(vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "下载管理",
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.text,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = c.textTertiary,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
 }

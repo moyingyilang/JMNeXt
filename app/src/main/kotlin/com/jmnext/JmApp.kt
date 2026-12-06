@@ -121,6 +121,15 @@ class JmApp : Application(), SingletonImageLoader.Factory {
     }
 
     /** 全局唯一的仓储实例：持有接口主机、请求 Token、图床主机与账号会话。 */
+    /** 内置下载器（2.4.0）：应用内队列 + 进度，与系统下载器二选一。 */
+    val downloader: com.jmnext.data.download.BuiltInDownloader by lazy {
+        com.jmnext.data.download.BuiltInDownloader(
+            context = this,
+            client = repository.okHttp,
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        )
+    }
+
     val repository: JmRepository by lazy {
         JmRepository.create(authStore = authStore, blockStore = blockStore,
             debug = BuildConfig.DEBUG,

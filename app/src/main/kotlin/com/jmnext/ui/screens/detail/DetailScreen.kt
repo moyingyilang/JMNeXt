@@ -633,7 +633,18 @@ fun DetailScreen(
      * 不自己写下载：系统那个天然支持后台、断点续传、通知栏进度，而且存到公共下载目录
      * 不需要任何存储权限。这里只负责把 URL 与文件名交出去。
      */
+    val downloadPrefs = remember(context) {
+        com.jmnext.data.prefs.AppPrefs(
+            com.jmnext.data.prefs.SharedPrefsKeyValueStore(context, "jm_prefs"),
+        )
+    }
     val onDownloadReady: (String, String) -> Unit = { url, title ->
+        // 二选一（2.4.0）：内置下载器要应用内队列与进度；系统下载器省事但看不到进度
+        if (downloadPrefs.downloadEngine == "builtin") {
+            val appContext = context.applicationContext as com.jmnext.JmApp
+            appContext.downloader.enqueue(comicId, title, url)
+            com.jmnext.ui.Notices.success("已加入内置下载队列")
+        } else {
         runCatching {
             val fileName = title.ifBlank { "jmcomic-$comicId" }
                 .replace(Regex("""[/\\:*?"<>|]"""), "_")
@@ -657,6 +668,7 @@ fun DetailScreen(
                     )
                 )
             }
+        }
         }
     }
     val readProgress = remember(context) { ReadProgressStore(SharedPrefsKeyValueStore(context, "jm_read_progress")) }

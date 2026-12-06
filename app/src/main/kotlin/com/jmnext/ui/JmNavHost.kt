@@ -153,6 +153,7 @@ private const val ROUTE_TRACKING = "tracking"
 private const val ROUTE_NOTIFICATIONS = "notifications"
 private const val ROUTE_RANDOM = "random"
 private const val ROUTE_ABOUT = "about"
+private const val ROUTE_DOWNLOADS = "downloads"
 private const val ROUTE_TAGS = "tags"
 private const val ROUTE_CREATOR = "creator"
 private const val ROUTE_CREATOR_WORK = "creator/work/{id}"
@@ -701,6 +702,7 @@ fun JmNavHost(
                     onOpenTags = { nav.push(ROUTE_TAGS) },
                     onOpenWebDav = { nav.push("webdav") },
                     onOpenBlock = { nav.push(ROUTE_BLOCK) },
+                    onOpenDownloads = { nav.push(ROUTE_DOWNLOADS) },
                 )
             }
 
@@ -772,6 +774,15 @@ fun JmNavHost(
                 RandomListScreen(
                     onBack = { nav.popBackStack() },
                     onOpenComic = { target -> nav.push(detailFor(target)) },
+                )
+            }
+
+            composable(ROUTE_DOWNLOADS) {
+                val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+                    as com.jmnext.JmApp
+                com.jmnext.ui.screens.downloads.DownloadsScreen(
+                    downloader = appCtx.downloader,
+                    onBack = { nav.popBackStack() },
                 )
             }
 
