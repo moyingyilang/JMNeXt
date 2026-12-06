@@ -797,7 +797,18 @@ fun DetailScreen(
         val actionId = state.actionNoticeRes
         val likeId = state.likeNoticeRes
         val noticeText = when {
-            actionId != null -> state.actionNoticeArg?.let { stringResource(actionId, it) } ?: stringResource(actionId)
+            // 注意要按**占位符个数**传参：`detail_download_started_with_size` 是两个参数，
+            // 只传一个会抛 MissingFormatArgumentException —— 整个应用直接闪退。
+            actionId != null -> {
+                // 先取到局部变量：delegated property 不能 smart cast
+                val arg1 = state.actionNoticeArg
+                val arg2 = state.actionNoticeArg2
+                when {
+                    arg2 != null -> stringResource(actionId, arg1.orEmpty(), arg2)
+                    arg1 != null -> stringResource(actionId, arg1)
+                    else -> stringResource(actionId)
+                }
+            }
             likeId != null -> stringResource(likeId)
             else -> (state.actionNotice ?: state.favoriteNotice ?: state.likeNotice).plainText()
         }
