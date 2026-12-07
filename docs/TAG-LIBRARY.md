@@ -78,3 +78,108 @@ WebDAV 快照增加 `tags` 段：`tag_entity / tag_alias / tag_link / tag_favori
 - 服务端标签写法不稳定（简繁、空格、日文原名）→ 靠别名表兜底，不自动猜
 - 索引只覆盖看过的作品 → UI 必须写清楚，不能暗示全站
 - 别名字典是长期维护项：先内置 100 条高频同义，其余靠用户手动
+
+---
+
+# 修订 A：命名空间 + 别名表（对齐 E-Hentai 的思路）
+
+上一版把"标签"当成一个扁平字符串集合，`bg` 这种缩写根本没法处理：
+可能是 boy×girl、background，也可能是拼音首字母。E-Hentai 的解法不是"猜"，
+而是**命名空间 + 受控别名表 + 蕴含规则**三件套，我们照这个结构来。
+
+## 1. 一切标签带命名空间
+
+```
+tag_namespace(id PK, name, display, sort, builtin)
+tag(id PK, namespace_id, canonical, display, description)
+```
+
+内置命名空间（对应 EH 的分类）：
+
+| 命名空间 | 用途 | 例子 |
+|---|---|---|
+| `artist` | 作者 | `artist:as109` |
+| `circle` | 社团 | `circle:...` |
+| `parody` | 原作 | `parody:fate` |
+| `character` | 角色 | `character:saber` |
+| `female` / `male` / `mixed` | 角色性别分类下的属性 | `female:yuri`、`male:bg` |
+| `language` | 语言 | `language:chinese` |
+| `other` | 主题/玩法 | `other:school`、`other:nakadashi` |
+| `reclass` | 重分类 | `reclass:...` |
+| `location` | 地点 | `location:onsen` |
+
+外加我们自己的两个：`theme`（用户自定义维度）、`meta`（"已读""待补"这类本地状态）。
+
+**`bg` 的歧义在这里被消解**：`male:bg` 是异性恋；`other:background` 是背景；
+拼音缩写必须落到某个命名空间才有意义，裸词不自动解释。
+
+## 2. 别名是「命名空间内的多对一」
+
+```
+tag_alias(id PK, namespace_id, alias_norm, tag_id,
+          source,      -- builtin / user / imported
+          weight,      -- 置信度：内置 1.0，用户手填也 1.0，导入可降权
+          UNIQUE(namespace_id, alias_norm))
+```
+
+- 同一别名在**不同命名空间**可以指向不同标签（这就是消歧的落点）
+- 同一别名在**同一命名空间**只能指向一个标签——多对一由约束保证
+- `alias_norm` 只做机械规范化：NFKC、trim、ASCII 小写、全角转半角、连续空格折叠；
+  **不做**繁简转换、不做翻译、不做拼音展开
+
+## 3. 歧义输入的处理流程
+
+```
+输入 "bg"
+  → 规范化
+  → 查 tag_alias：male:bg → 命中
+  → 若同一 alias_norm 在多个命名空间命中 → 不自动选，弹「按命名空间分组」的选择器
+  → 用户选择后可存为「个人别名」（tag_local_alias，按账号同步）
+```
+
+关键原则：**宁可每次都问，也不自动猜**。自动猜错一次，用户要在一堆错误关联里找半小时。
+
+## 4. 蕴含与关系（EH 的 tag implication）
+
+```
+tag_implication(from_tag, to_tag)   -- 打上 from 自动带上 to
+tag_relation(a, b, kind)            -- related / opposed / deprecated
+```
+
+例：`other:sole female` 蕴含 `female:yuri`。
+只在**写入/查询时展开一层**，不递归到爆炸；循环蕴含在写入时检测并拒绝。
+
+## 5. 原始字符串永远保留
+
+```
+tag_link(aid, tag_id, raw, source, confidence, created_at)
+```
+
+`raw` 是接口原文（可能繁简混杂、带空格、日文原名）。标签库做展示与检索时用 `tag_id`，
+排查归并错误时用 `raw` 回放。**没有 raw 的标签库是不可维护的。**
+
+## 6. 别名表怎么来
+
+| 来源 | 说明 |
+|---|---|
+| 内置 | 人工整理的约 100–300 条高频同义（简繁、英日、常见玩法词），随版本更新 |
+| 用户 | 标签详情页「设别名/合并」，只影响本机（可同步） |
+| 导入 | JSONL：`{"ns":"male","alias":"bg","canonical":"bg"}`，可社区共享 |
+| 抓取 | **不自动抓取第三方标签库**；EH 的词典是社区维护的，格式可参考，但不能直接搬 |
+
+`builtin` 与 `user` 冲突时以 `user` 为准，并记录覆盖关系，字典升级不会覆盖用户选择。
+
+## 7. 对分期的调整
+
+| 阶段 | 增加的内容 |
+|---|---|
+| P0 | 命名空间 + 别名表 + 规范化器 + **歧义用例测试**（bg / 百合 / 繁體 / Fate/stay night / 空格变体） |
+| P1 | 标签库页按命名空间分组；别名管理与合并 UI |
+| P2 | 蕴含规则 + 多标签检索（先展开 implication） |
+| P3 | JSONL 导入导出、同步、桌面端 |
+
+## 8. 取舍
+
+- 命名空间会让标签输入变重（要选分类）。缓解：常用标签记「上次使用的命名空间」，裸词命中唯一别名时直接接受
+- 别名词典是长期维护成本，不做自动学习：自动学习会把错误扩散到所有设备
+- EH 的具体页面/字段实现细节我没有照搬，照搬的是**结构**：namespace、alias、implication、raw 留存
