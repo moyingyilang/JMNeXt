@@ -199,6 +199,33 @@ class AppPrefs(private val sp: KeyValueStore) {
         get() = sp.getString(KEY_APP_ICON, null) ?: com.jmnext.data.AppIcon.OrangeDark.id
         set(value) = sp.putString(KEY_APP_ICON, value)
 
+    /** 2.5.0：是否参与标签采集（默认关）。 */
+    var tagHarvest: Boolean
+        get() = sp.getBoolean(KEY_TAG_HARVEST, false) ?: false
+        set(value) = sp.putBoolean(KEY_TAG_HARVEST, value)
+
+    /** 2.5.0：上传方式：`manual` / `immediate` / `daily`。 */
+    var tagUploadMode: String
+        get() = sp.getString(KEY_TAG_UPLOAD_MODE, null) ?: "manual"
+        set(value) = sp.putString(KEY_TAG_UPLOAD_MODE, value)
+
+    /** 2.5.0：随机生成的去重码（不是设备指纹），只用于识别重复提交。 */
+    var tagDeviceCode: String
+        get() = sp.getString(KEY_TAG_DEVICE_CODE, null)
+            ?: java.util.UUID.randomUUID().toString().also { sp.putString(KEY_TAG_DEVICE_CODE, it) }
+        set(value) = sp.putString(KEY_TAG_DEVICE_CODE, value)
+
+    /** 上一次自动上传的时间戳（毫秒），用于限制立即上传的频率。 */
+    var tagLastUploadAt: Long
+        get() = sp.getLong(KEY_TAG_LAST_UPLOAD, 0L) ?: 0L
+        set(value) = sp.putLong(KEY_TAG_LAST_UPLOAD, value)
+
+    /** 2.5.0：贡献包上传地址（默认官方 Worker）。 */
+    var tagUploadUrl: String
+        get() = sp.getString(KEY_TAG_UPLOAD_URL, null)
+            ?: "https://jmnext-tag-inbox.jmnext-tagdata.workers.dev/v1/upload"
+        set(value) = sp.putString(KEY_TAG_UPLOAD_URL, value)
+
     /** 下载器选择（2.4.0）：`system` 交给系统 DownloadManager，`builtin` 走应用内队列。 */
     var downloadEngine: String
         get() = sp.getString(KEY_DOWNLOAD_ENGINE, null) ?: "system"
@@ -243,6 +270,11 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_LOADING_ANIM = "loading_anim"
         const val KEY_HOME_LAYOUT = "home_layout"
         const val KEY_DOWNLOAD_ENGINE = "download_engine"
+        const val KEY_TAG_HARVEST = "tag_harvest"
+        const val KEY_TAG_UPLOAD_URL = "tag_upload_url"
+        const val KEY_TAG_UPLOAD_MODE = "tag_upload_mode"
+        const val KEY_TAG_DEVICE_CODE = "tag_device_code"
+        const val KEY_TAG_LAST_UPLOAD = "tag_last_upload"
         const val KEY_APP_ICON = "app_icon"
         const val SEARCH_HISTORY_LIMIT = 20
     }

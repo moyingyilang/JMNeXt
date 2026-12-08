@@ -193,6 +193,8 @@ class DetailViewModel(
     /** 本地收藏：成功响应后落库，断网时"我的收藏"仍可见。 */
     private val favoriteStore: FavoriteStore,
     private val namespace: () -> String,
+    /** 标签采集（2.5.0）；未开启时 record 内部直接返回。 */
+    private val tagHarvest: com.jmnext.data.tags.TagHarvestStore? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DetailUiState())
@@ -277,6 +279,8 @@ class DetailViewModel(
                     error = if (detail == null) result.exceptionOrNull()?.message else null,
                 )
             }
+            // 标签采集：用户真实打开详情时标签本来就是现成的，不额外请求
+            if (fresh != null) tagHarvest?.record(fresh.id, fresh.tags)
             // 追更状态要单独问一次（详情里没有这个字段），未登录时不必问
             if (fresh != null && repo.auth.isLoggedIn) refreshTracking()
             // 屏蔽命中：作品自带的标签与作者对上本地屏蔽名单时，页面顶部给出提示
@@ -676,9 +680,15 @@ fun DetailScreen(
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.jmnext.JmApp
     val vm: DetailViewModel = viewModel(
         key = "detail-$comicId",
-        factory = viewModelFactory { initializer { DetailViewModel(repo, readProgress, comicId, app.favoriteStore, { com.jmnext.data.prefs.LOCAL_NAMESPACE }) } },
+        factory = viewModelFactory { initializer { DetailViewModel(repo, readProgress, comicId, app.favoriteStore, { com.jmnext.data.prefs.LOCAL_NAMESPACE }, app.tagHarvest) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
+    // 标签采集的"立即上传"：每次详情加载后触发一次，内部按 30 分钟节流
+    androidx.compose.runtime.LaunchedEffect(state.detail?.id) {
+        if (state.detail != null) {
+            com.jmnext.data.tags.TagUploadScheduler.maybeImmediate(context)
+        }
+    }
     val c = JmTheme.colors
 
     // 收藏结果的提示展示一次即可，避免切走再回来还挂着

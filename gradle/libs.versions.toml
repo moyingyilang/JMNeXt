@@ -26,6 +26,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 awebp = { group = "com.github.penfeizhou.android.animation", name = "awebp", version = "3.0.4" }
 gifencoder = { group = "com.squareup", name = "gifencoder", version = "0.10.1" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-work = { group = "androidx.work", name = "work-runtime", version = "2.10.0" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }

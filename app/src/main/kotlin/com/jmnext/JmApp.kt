@@ -123,6 +123,18 @@ class JmApp : Application(), SingletonImageLoader.Factory {
     }
 
     /** 全局唯一的仓储实例：持有接口主机、请求 Token、图床主机与账号会话。 */
+    /** 应用级 prefs（2.5.0 起用于标签采集开关）。 */
+    val appPrefs: com.jmnext.data.prefs.AppPrefs by lazy {
+        com.jmnext.data.prefs.AppPrefs(
+            com.jmnext.data.prefs.SharedPrefsKeyValueStore(this, "jm_prefs"),
+        )
+    }
+
+    /** 标签采集（2.5.0）：只跟真实浏览，默认关闭。 */
+    val tagHarvest: com.jmnext.data.tags.TagHarvestStore by lazy {
+        com.jmnext.data.tags.TagHarvestStore(this).also { it.enabled = appPrefs.tagHarvest }
+    }
+
     /** 内置下载器（2.4.0）：应用内队列 + 进度，与系统下载器二选一。 */
     val downloader: com.jmnext.data.download.BuiltInDownloader by lazy {
         com.jmnext.data.download.BuiltInDownloader(
@@ -145,6 +157,8 @@ class JmApp : Application(), SingletonImageLoader.Factory {
                 com.jmnext.data.prefs.SharedPrefsKeyValueStore(this, "jm_prefs"),
             )
             com.jmnext.data.AppIcons.apply(this, prefs.appIcon)
+            // 2.5.0：每日零点上传任务跟随设置同步
+            runCatching { com.jmnext.data.tags.TagUploadScheduler.syncDaily(this) }
         }
         // 追踪包：把崩溃写到 filesDir/logs，便于用户导出（正式包不启用，不额外写盘）
         if (BuildConfig.DEBUG_LOG) {

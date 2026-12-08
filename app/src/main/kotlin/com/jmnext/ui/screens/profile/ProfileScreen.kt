@@ -212,6 +212,7 @@ fun ProfileScreen(
             item { BlockCard(onOpenBlock) }
             item { WebDavCard(onOpen = onOpenWebDav) }
             item { DownloadCard(onOpenDownloads = onOpenDownloads) }
+            item { TagHarvestCard() }
             item { ReadingCard(readerMode, onReaderModeChange) }
             item { AboutCard(onOpenAbout = onOpenAbout) }
             item { ServerCard() }
@@ -1612,5 +1613,130 @@ private fun DownloadCard(onOpenDownloads: () -> Unit) {
                 prefs.downloadEngine = it
             },
         )
+    }
+}
+
+
+/**
+ * 标签采集（2.5.0）。
+ *
+ * 默认关闭；开启后只记录用户真实浏览时已经拿到的标签，导出由用户主动触发。
+ * 见 docs/TAG-HARVEST.md。
+ */
+@Composable
+private fun TagHarvestCard() {
+    val c = JmTheme.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as com.jmnext.JmApp
+    val harvest = app.tagHarvest
+    val prefs = remember(context) { app.appPrefs }
+    var enabled by remember { mutableStateOf(prefs.tagHarvest) }
+    var mode by remember { mutableStateOf(prefs.tagUploadMode) }
+    var count by remember { mutableStateOf(harvest.count()) }
+    var tagCount by remember { mutableStateOf(harvest.tagCount()) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+
+    fun refresh() {
+        count = harvest.count()
+        tagCount = harvest.tagCount()
+    }
+
+    SettingCard(title = "标签库") {
+        ExpandableOptionRow(
+            title = "帮助完善标签库",
+            options = listOf(
+                "off" to "关闭（不采集）",
+                "on" to "开启：只记录浏览到的标签与作品 id",
+            ),
+            selected = if (enabled) "on" else "off",
+            onSelect = {
+                enabled = it == "on"
+                prefs.tagHarvest = enabled
+                harvest.enabled = enabled
+                Notices.success(if (enabled) "已开启标签采集" else "已关闭标签采集")
+            },
+        )
+        ExpandableOptionRow(
+            title = "上传方式",
+            options = listOf(
+                "manual" to "手动：只在点「上传」时提交",
+                "immediate" to "立即：采集后尽快提交（30 分钟最多一次）",
+                "daily" to "每天 00:00 自动提交",
+            ),
+            selected = mode,
+            onSelect = {
+                mode = it
+                prefs.tagUploadMode = it
+                com.jmnext.data.tags.TagUploadScheduler.syncDaily(context)
+                com.jmnext.data.tags.TagUploadScheduler.maybeImmediate(context)
+            },
+        )
+        Text(
+            text = "只上传：作品 id、标签原文、随机去重码。" +
+                "不上传账号、机型、位置、其他应用数据。",
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(vertical = Spacing.xs),
+        )
+        Text(
+            text = "已采集 $count 部作品 · $tagCount 个标签",
+            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(vertical = Spacing.xs),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            TextButton(
+                enabled = !busy && count > 0,
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        val pack = harvest.exportGzip()
+                        busy = false
+                        if (pack == null) {
+                            Notices.success("还没有采集到数据")
+                        } else {
+                            runCatching {
+                                val uri = androidx.core.content.FileProvider.getUriForFile(
+                                    context, "${context.packageName}.files", pack.file,
+                                )
+                                context.startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "application/gzip"
+                                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    },
+                                )
+                            }.onFailure { Notices.success("分享失败：${it.message}") }
+                        }
+                    }
+                },
+            ) { Text("导出并分享") }
+            TextButton(
+                enabled = !busy && count > 0,
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        val r = harvest.upload(prefs.tagUploadUrl, prefs.tagDeviceCode)
+                        busy = false
+                        r.onSuccess { n ->
+                            Notices.success("已提交 $n 条，感谢")
+                            refresh()
+                        }.onFailure {
+                            Notices.success("上传失败：${it.message}")
+                        }
+                    }
+                },
+            ) { Text("上传") }
+            TextButton(
+                enabled = !busy && count > 0,
+                onClick = {
+                    harvest.clear()
+                    refresh()
+                    Notices.success("已清除本地采集数据")
+                },
+            ) { Text("清除本地") }
+        }
     }
 }
