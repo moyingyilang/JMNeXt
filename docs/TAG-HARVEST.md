@@ -101,3 +101,64 @@ jmnext-tagpack-20261208-a1b2c3d4.zip
 - 采集默认关闭：不默认替用户做决定
 - 只跟浏览：不额外请求详情，站点侧几乎无感
 - 包内无身份信息：无法反查是谁贡献的，也就无法"精准封人"
+
+---
+
+# 附录：回传通道选型（不绑卡）
+
+Cloudflare Workers/R2 现在要绑卡，排除。下面三个都不需要卡：
+
+## 方案 A：Supabase 免费层（推荐）
+
+- 免费计划不绑卡；提供 Postgres + Storage + Edge Function
+- 客户端拿 anon key，直接向 Storage 上传 zip（**不做服务端中转**，20MB 包也不受函数体积限制）
+- 安全靠 RLS：anon 只允许 `insert` 到 `inbox` bucket，不允许 `select`/`delete`
+- 约束：单文件 20MB、content-type 白名单、同名冲突拒绝
+- 维护者用 service_role 拉取 → `ingest.py` → 归档后删除
+- 免费额度 1GB，按 10MB/包约 100 个包；入库后立即清理就够用
+
+表结构只用两张：
+
+```sql
+create table public.packs (
+  id uuid primary key default gen_random_uuid(),
+  object_path text not null,
+  sha256 text not null,
+  bytes int not null,
+  uploaded_at timestamptz default now(),
+  consumed boolean default false
+);
+```
+
+Edge Function 只做一件事：校验 sha256/大小/内容类型，返回一个受限的上传路径。
+真正的字节走 Storage 直传，函数不碰大文件。
+
+## 方案 B：匿名文件中转 + 分享链接（零后端）
+
+App 把包 POST 到 `0x0.st` 或 `catbox.moe`，拿到链接后展示「复制链接 / 分享」。
+
+- 优点：完全没有后端，不用注册任何服务
+- 缺点：文件在第三方公开可访问（虽然 URL 随机）；0x0.st 会过期；数据合规性靠自觉
+- 只适合冷启动期的少量样本，不适合长期
+
+## 方案 C：Telegram Bot
+
+维护者建一个 bot，用户把 zip 直接发给 bot。
+
+- 无卡、无服务器（维护者本机轮询 `getUpdates` 即可收文件）
+- 缺点：用户要有 Telegram；20MB 以内可以直接发文档
+- 实现成本最低，收件是人工的
+
+## 结论
+
+- **长期用 A**：真正的匿名上传，用户体验最好，不绑卡
+- **冷启动先用 C 或 B**：这周就能收数据，不等服务搭建
+- A 的实现顺序：建 Supabase 项目 → 建 bucket/RLS → Edge Function 校验 → App 端上传按钮 → 维护者拉取脚本
+
+App 端上传流程（方案 A）：
+
+```
+导出 zip → sha256 → 请求上传路径（Edge Function）
+        → PUT 到 Storage（直传）→ 显示「已提交，感谢」
+失败 → 自动退回「分享文件」，不让用户卡住
+```
