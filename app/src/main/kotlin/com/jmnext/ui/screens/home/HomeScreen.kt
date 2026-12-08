@@ -293,14 +293,26 @@ private fun HomeContent(
         }
         if (bento && bentoFeed.isNotEmpty()) {
             item(key = "featured-bento") {
-                BentoGrid(
-                    items = bentoFeed.take(4),
-                    dark = dark,
-                    coverUrl = { repo.coverUrl(it) },
-                    onOpen = { comic, cover ->
-                        onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
-                    },
-                )
+                // 标签屏蔽：与下面的分区行一样，把异步命中的 id 在**这一格内部**收集，
+                // 避免每扫出一条结果就重组整个首页（2.5.0 修复 Bento 未过滤的问题）
+                val hidden by hiddenFlow.collectAsStateWithLifecycle()
+                val visible = remember(bentoFeed, hidden) {
+                    bentoFeed.filterNot { it.id in hidden }
+                }
+                // 可见条目触发标签抓取；没有规则时 request 内部直接返回
+                LaunchedEffect(bentoFeed) {
+                    bentoFeed.take(8).forEach { tagBlocker?.request(it.id) }
+                }
+                if (visible.isNotEmpty()) {
+                    BentoGrid(
+                        items = visible.take(4),
+                        dark = dark,
+                        coverUrl = { repo.coverUrl(it) },
+                        onOpen = { comic, cover ->
+                            onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
+                        },
+                    )
+                }
             }
         }
 
