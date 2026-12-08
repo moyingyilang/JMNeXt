@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.Button
 import com.jmnext.data.AppIcon
 import com.jmnext.data.AppIcons
+import com.jmnext.ui.Notices
 import com.jmnext.data.prefs.AppPrefs
 import com.jmnext.data.prefs.ComicRenderMode
 import com.jmnext.data.SerialNotify
@@ -1681,7 +1682,6 @@ private fun TagHarvestCard() {
         )
         Text(
             text = "已采集 $count 部作品 · $tagCount 个标签",
-            style = MaterialTheme.typography.labelSmall,
             style = MaterialTheme.typography.labelSmall,
             color = c.textTertiary,
             modifier = Modifier.padding(vertical = Spacing.xs),

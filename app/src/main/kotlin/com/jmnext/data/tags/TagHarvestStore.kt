@@ -25,7 +25,8 @@ import java.util.zip.GZIPOutputStream
  */
 class TagHarvestStore(context: Context) {
 
-    private val db = HarvestDb(context.applicationContext)
+    private val appContext: Context = context.applicationContext
+    private val db = HarvestDb(appContext)
 
     /** 是否已开启采集（开关在设置里）。 */
     @Volatile var enabled: Boolean = false
@@ -89,7 +90,7 @@ class TagHarvestStore(context: Context) {
             }
         }
         if (rows.isEmpty()) return@withContext null
-        val out = File(db.context.cacheDir, "tagpack-${System.currentTimeMillis()}.jsonl.gz")
+        val out = File(appContext.cacheDir, "tagpack-${System.currentTimeMillis()}.jsonl.gz")
         GZIPOutputStream(FileOutputStream(out)).bufferedWriter().use { w ->
             rows.forEach { (_, json) -> w.appendLine(json) }
         }
