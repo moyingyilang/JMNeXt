@@ -28,6 +28,7 @@ import com.jmnext.ui.LocalWallpaperStore
 import com.jmnext.ui.components.AmbientBackdrop
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.ThemeStyle
+import com.jmnext.ui.DevVerificationWarning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -42,6 +43,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // 2026/2027 起认证设备会拦截未做开发者认证的 App：每个新版本首次启动提示一次。
+        // 纯 Kotlin 实现，见 ui/DevVerificationWarning（不依赖 FreeDroidWarn / appcompat）。
+        DevVerificationWarning.showIfNewVersion(this)
 
         val prefs = AppPrefs(SharedPrefsKeyValueStore(this, "jm_prefs"))
         val app = application as JmApp
