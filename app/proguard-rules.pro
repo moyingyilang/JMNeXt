@@ -36,3 +36,14 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# Room 生成的 *Database_Impl 是由反射 new 出来的（WorkManager 的 WorkDatabase_Impl、
+# 本地库的 *Database_Impl 同理）。R8 full mode 会把它们的无参构造当死代码裁掉，
+# 结果 WorkManagerInitializer/StartupProvider 一启动就 NoSuchMethodException 闪退。
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keepclassmembers class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
