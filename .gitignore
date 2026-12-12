@@ -42,3 +42,4 @@ desktop/*.zip
 /dist-*/
 i18n/previous/
 .build/
+/dist/
