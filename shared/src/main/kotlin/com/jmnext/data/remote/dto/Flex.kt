@@ -99,15 +99,25 @@ object FlexStringList : KSerializer<List<String>> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("FlexStringList", PrimitiveKind.STRING)
 
+    /**
+     * 服务端的分隔符不止逗号：少数作品用换行，也有把多条标签塞进数组**同一元素**里的。
+     * 以前只拆逗号、数组元素原样保留，于是标签库里收进过
+     * `"大屁股,大胸,..."` 与 `"冒險\n後宮"` 这种整条脏标签。
+     * 这里对两种形态都再拆一次，并去首尾空白、丢空串。
+     */
+    private fun splitAll(raw: String): List<String> =
+        raw.split(',', '\n', '\r')
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+
     override fun deserialize(decoder: Decoder): List<String> {
         val json = decoder as? JsonDecoder ?: return emptyList()
         return when (val el = json.decodeJsonElement()) {
             is JsonNull -> emptyList()
-            is JsonArray -> el.mapNotNull { (it as? JsonPrimitive)?.content?.takeIf(String::isNotBlank) }
-            is JsonPrimitive -> el.content
-                .split(',')
-                .map(String::trim)
-                .filter(String::isNotEmpty)
+            is JsonArray -> el.flatMap { item ->
+                (item as? JsonPrimitive)?.content?.let(::splitAll) ?: emptyList()
+            }
+            is JsonPrimitive -> splitAll(el.content)
             else -> emptyList()
         }
     }
