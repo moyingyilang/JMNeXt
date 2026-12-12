@@ -7,7 +7,7 @@ import com.jmnext.data.prefs.HistoryEntry
 import com.jmnext.data.prefs.FavoriteStore
 import com.jmnext.data.prefs.HistoryStore
 
-import androidx.compose.material.icons.automirrored.filled.DriveFileMove
+import com.jmnext.icons.automirrored.filled.DriveFileMove
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,13 +24,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.DriveFileMove
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.NotificationsOff
+import com.jmnext.icons.filled.BookmarkBorder
+import com.jmnext.icons.filled.DeleteOutline
+import com.jmnext.icons.filled.DriveFileMove
+import com.jmnext.icons.filled.Folder
+import com.jmnext.icons.filled.History
+import com.jmnext.icons.filled.NotificationsNone
+import com.jmnext.icons.filled.NotificationsOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon

@@ -292,7 +292,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.extended)
+    // 图标不再依赖 material-icons-extended（1.1 万个类，只用到 54 个）：
+    // 实际用到的 39 个图标源码已复制到 com/jmnext/icons/，其余 15 个来自 core。
+    // 这一刀把 D8 合并 dex 的输入砍掉一个数量级，也顺带缩短 R8 的分析时间。
+    implementation("androidx.compose.material:material-icons-core")
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.google.material)
