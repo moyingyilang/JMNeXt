@@ -203,7 +203,7 @@ fun TagFavoritesScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "#${item.tag}",
+                                text = "#${com.jmnext.ui.LocalTagDisplay.current(item.tag)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.text,
                                 modifier = Modifier.weight(1f).padding(vertical = Spacing.md),
@@ -267,7 +267,7 @@ fun TagPickerDialog(
                             },
                         ) {
                             Text(
-                                text = "#$tag",
+                                text = "#${com.jmnext.ui.LocalTagDisplay.current(tag)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isSelected) c.accent else c.text,
                                 modifier = Modifier.padding(

@@ -853,7 +853,7 @@ private fun WordChips(words: List<String>, onPick: (String) -> Unit) {
                 onClick = { onPick(word) },
             ) {
                 Text(
-                    text = word,
+                    text = com.jmnext.ui.LocalTagDisplay.current(word),
                     style = MaterialTheme.typography.labelSmall,
                     color = c.accent,
                     modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),

@@ -1225,8 +1225,11 @@ private fun DetailContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                // 有译文就「中文名（原文）」，一眼能看出命中的是哪条规则
+                                val shown = com.jmnext.ui.LocalTagDisplay.current(tag)
+                                val label = if (shown == tag) tag else "$shown（$tag）"
                                 Text(
-                                    text = stringResource(R.string.detail_blocked_tags_fmt, tag),
+                                    text = stringResource(R.string.detail_blocked_tags_fmt, label),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = c.textSecondary,
                                     modifier = Modifier.weight(1f),

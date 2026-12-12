@@ -130,6 +130,11 @@ class JmApp : Application(), SingletonImageLoader.Factory {
         )
     }
 
+    /** 增强标签库（译名）：从 Release 下载 jm.sqlite3 并导入本地，只影响显示。 */
+    val tagLibrary: com.jmnext.data.tagdb.TagLibraryStore by lazy {
+        com.jmnext.data.tagdb.TagLibraryStore(this, repository.okHttp)
+    }
+
     /** 标签采集（2.5.0）：只跟真实浏览，默认关闭。 */
     val tagHarvest: com.jmnext.data.tags.TagHarvestStore by lazy {
         com.jmnext.data.tags.TagHarvestStore(this).also { it.enabled = appPrefs.tagHarvest }

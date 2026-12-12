@@ -337,6 +337,8 @@ fun CategoryChip(
     blocked: Boolean = false,
 ) {
     val c = JmTheme.colors
+    // 词库有译名就显示中文名；作者、等级这类不是标签的字符串查不到，原样返回。
+    val shown = com.jmnext.ui.LocalTagDisplay.current(text)
     Box(
         modifier = modifier
             .clip(jmShape(Radius.xs))
@@ -354,7 +356,7 @@ fun CategoryChip(
             .padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
     ) {
         Text(
-            text = text,
+            text = shown,
             style = MaterialTheme.typography.labelSmall,
             color = if (blocked) c.textTertiary else c.accent,
             textDecoration = if (blocked) TextDecoration.LineThrough else null,

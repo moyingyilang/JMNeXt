@@ -206,7 +206,7 @@ private fun BlockSection(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = value,
+                                text = com.jmnext.ui.LocalTagDisplay.current(value),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.text,
                                 modifier = Modifier

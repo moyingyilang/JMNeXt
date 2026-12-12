@@ -569,7 +569,7 @@ private fun TagBlocks(
                             onClick = { onOpenTag(tag) },
                         ) {
                             Text(
-                                text = tag,
+                                text = com.jmnext.ui.LocalTagDisplay.current(tag),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c.accent,
                                 modifier = Modifier.padding(
@@ -622,7 +622,7 @@ private fun TagFallback(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = tag,
+                            text = com.jmnext.ui.LocalTagDisplay.current(tag),
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.text,
                             maxLines = 2,

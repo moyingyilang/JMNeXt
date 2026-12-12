@@ -17,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jmnext.ui.LocalTagBlocker
+import com.jmnext.ui.LocalTagDisplay
 import com.jmnext.data.prefs.AppPrefs
 import com.jmnext.data.prefs.ThemeMode
 import com.jmnext.data.wallpaper.WallpaperMode
@@ -63,6 +64,9 @@ class MainActivity : ComponentActivity() {
             var themeStyle by remember { mutableStateOf(prefs.themeStyle) }
             var uiOptions by remember { mutableStateOf(prefs.uiOptions) }
             val wallpaper by wallpaperStore.state.collectAsStateWithLifecycle()
+            // 标签库译名：只影响显示。每次启动带 If-None-Match 检查一次（没变就是 304）。
+            val tagNames by app.tagLibrary.names.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) { app.tagLibrary.syncOnLaunch() }
 
             val systemDark = isSystemInDarkTheme()
             val isDark = when (themeMode) {
@@ -123,6 +127,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalRepository provides repository,
                 LocalTagBlocker provides app.tagBlocker,
+                LocalTagDisplay provides { raw: String -> tagNames.display(raw) },
                 LocalWallpaperStore provides wallpaperStore,
                 // lite：不显示壁纸（用户要求去掉所有壁纸与模糊）。
                 // 壁纸一关，依赖它的磨砂/颗粒也自然全部消失 —— 它们的物理前提就是"背后有东西"。

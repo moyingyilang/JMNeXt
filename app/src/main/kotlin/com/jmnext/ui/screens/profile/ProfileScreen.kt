@@ -1686,6 +1686,39 @@ private fun TagHarvestCard() {
             color = c.textTertiary,
             modifier = Modifier.padding(vertical = Spacing.xs),
         )
+
+        // 译名词库：数据来自 GitHub Release，只影响界面显示，不改变搜索与屏蔽用的原始标签
+        val libInfo by app.tagLibrary.info.collectAsStateWithLifecycle()
+        val libBusy by app.tagLibrary.busy.collectAsStateWithLifecycle()
+        Text(
+            text = if (libInfo == null || (libInfo?.tags ?: 0) == 0) {
+                "译名词库：尚未下载（界面先显示原文）"
+            } else {
+                val at = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                    .format(java.util.Date(libInfo!!.checkedAt.takeIf { it > 0 } ?: System.currentTimeMillis()))
+                "译名词库：${libInfo!!.tags} 个标签 · 检查于 $at"
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(vertical = Spacing.xs),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            TextButton(
+                enabled = !libBusy,
+                onClick = {
+                    scope.launch {
+                        val r = app.tagLibrary.refreshNow()
+                        Notices.success(
+                            when {
+                                r.isFailure -> "更新失败：${r.exceptionOrNull()?.message ?: "网络错误"}"
+                                r.getOrDefault(false) -> "词库已更新"
+                                else -> "已是最新词库"
+                            }
+                        )
+                    }
+                },
+            ) { Text(if (libBusy) "更新中…" else "立即更新词库") }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             TextButton(
                 enabled = !busy && count > 0,
