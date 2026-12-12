@@ -41,11 +41,14 @@
 
 1. 版本号：`desktop/.../Version.kt`、`desktop/build.gradle.kts`、三个 `desktop/scripts/package-*.sh`、`README.md`；
 2. CHANGELOG 顶部加索引行 + 新版小节（**必须写明未验证项**）；
-3. 打包桌面产物：`scripts/package-linux.sh dist`、`package-linux-x64.sh dist-x64`、
-   `package-windows-x64.sh dist-win64`、`package-windows-arm64-x.sh dist-win`；
-   需要架构自适应统一包时再加 `package-linux-universal.sh dist-universal` 与
-   `package-windows-universal-exe.sh dist-win-universal`（2.1.6 起提供，2.1.8 的 Release 里含
-   `Windows-universal-2.1.8.exe`）；
+3. 打包桌面产物（**在 `desktop/` 下执行，输出目录参数相对当前目录**，标准 13 件）：
+   `scripts/package-linux.sh dist`、`package-linux-x64.sh dist-x64`、
+   `package-windows-x64.sh dist-win64`、`package-windows-arm64.sh dist-win`、
+   `package-windows-x64-exe.sh dist-win64-exe`、`package-windows-arm64-exe.sh dist-win-arm64-exe`、
+   `package-windows-universal-exe.sh dist-win-universal`；
+   一次跑全部用 `tools/buildkit/40-package-desktop.sh`（`DESKTOP_STEPS` 已对齐上面这套）。
+   旧的 `package-windows-arm64-x.sh` / `package-linux-universal.sh` 已删除：它们产出的
+   `Windows-arm64-<版本>.zip`、`Linux-universal-<版本>.tar.gz` 不符合现行命名规范；
 4. **核对**：与上一版逐项比体积（超 10% 人工查）、Windows ZIP 内必须有 `skiko-windows-*.jar`、
    deb 内必须有两个图标条目；
 5. 发布：`gh release create vX.Y.Z --prerelease --notes-file …` 带上全部附件，

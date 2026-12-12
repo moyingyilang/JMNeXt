@@ -5,7 +5,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; . "$HERE/build.env"
 : "${DESKTOP_DIR:=$PROJECT_DIR/desktop}"
-: "${DESKTOP_STEPS:=$DESKTOP_DIR/scripts/package-linux.sh $DESKTOP_DIR/scripts/package-linux-x64.sh $DESKTOP_DIR/scripts/package-windows-x64.sh $DESKTOP_DIR/scripts/package-windows-arm64-x.sh}"
+# 标准 13 件桌面产物，对应发版规范里的命名（docs/RELEASE-NAMING.md）
+: "${DESKTOP_STEPS:=$DESKTOP_DIR/scripts/package-linux.sh $DESKTOP_DIR/scripts/package-linux-x64.sh $DESKTOP_DIR/scripts/package-windows-x64.sh $DESKTOP_DIR/scripts/package-windows-arm64.sh $DESKTOP_DIR/scripts/package-windows-x64-exe.sh $DESKTOP_DIR/scripts/package-windows-arm64-exe.sh $DESKTOP_DIR/scripts/package-windows-universal-exe.sh}"
 "$HERE/10-enter.sh"
 
 echo "=== 依次执行打包步骤（每步的失败都会中止，避免产出半套）==="
