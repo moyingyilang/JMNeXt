@@ -29,6 +29,8 @@ import com.jmnext.ui.components.AmbientBackdrop
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.ThemeStyle
 import com.jmnext.ui.DevVerificationWarning
+import com.jmnext.BuildConfig
+import com.jmnext.ui.DevVerificationWarningDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -44,16 +46,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // 2026/2027 起认证设备会拦截未做开发者认证的 App：每个新版本首次启动提示一次。
-        // 纯 Kotlin 实现，见 ui/DevVerificationWarning（不依赖 FreeDroidWarn / appcompat）。
-        DevVerificationWarning.showIfNewVersion(this)
-
         val prefs = AppPrefs(SharedPrefsKeyValueStore(this, "jm_prefs"))
         val app = application as JmApp
         val repository = app.repository
         val wallpaperStore = app.wallpaperStore
 
         setContent {
+            // 2026/2027 起认证设备会拦截未做开发者认证的 App：每个新版本首次启动提示一次。
+            // 弹窗是项目自己的 Compose 组件，跟随 JmTheme 配色。
+            var showDevWarn by remember {
+                mutableStateOf(DevVerificationWarning.shouldShow(this, BuildConfig.VERSION_CODE))
+            }
             var themeMode by remember { mutableStateOf(prefs.themeMode) }
             var dynamicColor by remember { mutableStateOf(prefs.dynamicColor) }
             var readerMode by remember { mutableStateOf(prefs.readerMode) }
@@ -131,6 +134,15 @@ class MainActivity : ComponentActivity() {
                     style = themeStyle,
                     options = uiOptions,
                 ) {
+                    if (showDevWarn) {
+                        DevVerificationWarningDialog(
+                            onDismiss = {
+                                DevVerificationWarning.markShown(this@MainActivity, BuildConfig.VERSION_CODE)
+                                showDevWarn = false
+                            },
+                        )
+                    }
+
                     AmbientBackdrop {
                         JmNavHost(
                             readerMode = readerMode,
