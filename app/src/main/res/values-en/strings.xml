@@ -602,5 +602,5 @@
     <string name="dev_verify_message">Starting in 2026/2027, Google will require every app on certified Android devices to have the developer real identity submitted to Google.\n\nThis project will not comply, so it may become impossible to install or run on certified devices with Google services. Until then it keeps working; after that you can sideload via ADB or use a system without Google services.</string>
     <string name="dev_verify_ok">OK</string>
     <string name="dev_verify_more">More info</string>
-    <string name="dev_verify_local_install">Alternative install methods</string>
+    <string name="dev_verify_local_install">Other install methods</string>
 </resources>

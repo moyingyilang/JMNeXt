@@ -679,5 +679,5 @@
     <string name="dev_verify_message">从 2026/2027 年起，Google 要求在认证 Android 设备上运行的 App 由开发者向 Google 提交实名信息。\n\n本项目不参与这一要求，因此届时可能无法在带 Google 服务的认证设备上安装或运行。目前仍可正常使用；未来可选择自行安装（ADB）或不预装 Google 服务的系统。</string>
     <string name="dev_verify_ok">知道了</string>
     <string name="dev_verify_more">更多信息</string>
-    <string name="dev_verify_local_install">了解替代安装方式</string>
+    <string name="dev_verify_local_install">替代安装方式</string>
 </resources>

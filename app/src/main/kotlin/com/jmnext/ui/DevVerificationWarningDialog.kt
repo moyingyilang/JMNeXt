@@ -77,9 +77,28 @@ fun DevVerificationWarningDialog(onDismiss: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
+                    // 次要出路放左侧，主按钮靠右：读起来是「一个决定 + 两条后路」，而不是
+                    // 三颗平级按钮；小屏（384dp）也不会挤成两行。
+                    TextButton(
+                        onClick = {
+                            open("https://keepandroidopen.org")
+                            onDismiss()
+                        },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            horizontal = 0.dp,
+                            vertical = 0.dp,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.dev_verify_local_install),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
                     TextButton(
                         onClick = {
                             open("https://keepandroidopen.org")
@@ -100,20 +119,13 @@ fun DevVerificationWarningDialog(onDismiss: () -> Unit) {
                         )
                     }
                 }
-                TextButton(
-                    onClick = {
-                        open("https://keepandroidopen.org")
-                        onDismiss()
-                    },
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.dev_verify_local_install),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }
 }
+
+// speed-probe 1797092704
+
+// speed-probe2 1797092951
+
+// speed-probe3 1797093035
