@@ -26,7 +26,7 @@ val keystoreProps = Properties().apply {
  * 第四段每次「同一个主.次.修订 下重新出包」都要 +1（这次 2.3.3 已经分发过，
  * 所以修复版从 2.3.3.1 开始）。上限 99，再往上要进位到修订号 —— 见下面的 versionCode 注释。
  */
-val PRODUCT_VERSION = "2.5.0"
+val PRODUCT_VERSION = "2.5.1"
 
 private val PRODUCT_VERSION_PARTS = PRODUCT_VERSION.split(".").map { it.toInt() }
 val PRODUCT_VERSION_MAJOR = PRODUCT_VERSION_PARTS[0]
