@@ -199,6 +199,19 @@ android {
             buildConfigField("boolean", "DEBUG_LOG", "true")
         }
 
+        // 仅用于采集 baseline profile（Macrobenchmark 的目标变体）：
+        // 与 release 同源代码，但**不混淆**（采集到的 HRF 用源码名，构建 release 时
+        // R8 会按 mapping 重写成混淆名），debug 签名，独立包名可并存安装。
+        create("benchmark") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            isDebuggable = false
+            applicationIdSuffix = ".benchmark"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+
         // 追踪包：用于「日志存储 + 错误追踪」。与 debug 的区别是——
         // 它是**release 签名、可长期安装**的，但保留可调试与崩溃落盘，且不混淆便于看栈。
         // 独立包名（.tracer），因此能和正式包并存，不影响日常使用。
@@ -263,6 +276,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // 2.5.0：标签贡献包的每日/延后上传
     implementation(libs.androidx.work)
+    // 2.5.1：Baseline Profile 安装器（Android 9–11 走广播安装，12+ 由系统在安装时直接用）
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // 动图 WebP 转 GIF：awebp 解帧 + square gifencoder 编码
     implementation(libs.awebp)
     implementation(libs.gifencoder)

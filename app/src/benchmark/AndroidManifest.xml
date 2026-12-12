@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  只在 benchmark 变体里放开「shell 可采样 profile」：
+  Baseline Profile 的采集需要它，正式包不需要（安装期 ART 直接读 assets/dexopt/baseline.prof），
+  所以不要把它带进 release 的 manifest。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <profileable android:shell="true" />
+    </application>
+</manifest>
