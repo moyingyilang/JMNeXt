@@ -1492,3 +1492,19 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 
 - `queue.fifo` 曾被写成普通文件，导致 `mkfifo` 失败 + `read` 立即 EOF 忙循环（"空转"）
 - 守护现在会检测并重建非 FIFO 的队列文件，读失败时 sleep 2，日志写 `jobs/daemon.log`
+
+## 2.5.1 发布记录（2026-12-13）
+
+- 定位：**修复版**。2.5.0 的正式包（R8 混淆）一启动就崩，本版修掉。
+- 崩溃根因：R8 剥掉 Room 生成的 `*_Database_Impl` 无参构造 →
+  `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []`（WorkManager 初始化时触发）。
+  `proguard-rules.pro` 对 `RoomDatabase` 子类与 `WorkDatabase_Impl` keep `<init>()`（提交 `936bad2`）。
+- 开发者认证提示：改用项目自己的 Compose 对话框，不再引 Java-only 依赖；不透明卡片 + 三动作一行（`98ade4a` / `d8b1c40` / `a144f19`）。
+- Baseline Profile：新增 `:baselineprofile`（com.android.test + Macrobenchmark 1.5.0）与 `benchmark` 构建类型、
+  `profileinstaller:1.4.1`；产物 `app/src/main/baseline-prof.txt` 被打进 `assets/dexopt/baseline.prof`。
+  冷启动 353ms → 267ms（约 −24%）（`632c527`）。
+- 构建提速：`material-icons-extended`（约 1.1 万类）换成 44 个本地图标源（包名 `com.jmnext.icons.*`），
+  依赖改 `material-icons-core`。单变体增量 46s → 31s（`mergeDexFullBenchmark` 25.8s → 22.9s）。
+- 构建耗时结论（本机）：增量构建的瓶颈是 D8 `mergeDex`（约 23s），release 的瓶颈是 R8 全程序（约 285s，
+  整个 `assembleFullRelease` 约 5m43s）。日常验证用 benchmark 变体（同 release 代码、不混淆），出包才跑 release。
+- 验收：三档虚拟屏（720x1280@320 / 1080x2400@400 / 1440x3200@600）弹窗排版通过；2.5.1 full release 装机启动正常。
