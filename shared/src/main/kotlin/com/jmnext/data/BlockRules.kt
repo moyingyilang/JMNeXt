@@ -24,9 +24,12 @@ data class BlockRules(
     val words: Set<String> = emptySet(),
     val tags: Set<String> = emptySet(),
     val categories: Set<String> = emptySet(),
+    /** 按作品 id（本子号）屏蔽：列表接口带着 id，所以这类屏蔽是**同步**生效的。 */
+    val ids: Set<String> = emptySet(),
 ) {
     /** 没有任何规则时，列表过滤整条路径都可以跳掉。 */
-    val isEmpty: Boolean get() = words.isEmpty() && tags.isEmpty() && categories.isEmpty()
+    val isEmpty: Boolean
+        get() = words.isEmpty() && tags.isEmpty() && categories.isEmpty() && ids.isEmpty()
 
     /**
      * 这个列表项是否该被隐藏。
@@ -36,6 +39,8 @@ data class BlockRules(
      */
     fun hides(item: ListItem): Boolean {
         if (isEmpty) return false
+        // 本子号是精确匹配，不需要归一化；列表项自带 id，所以这条不用等详情
+        if (ids.isNotEmpty() && item.id in ids) return true
         val name = item.name.orEmpty()
         val author = item.author.orEmpty()
         if (words.any { name.contains(it, ignoreCase = true) || author.contains(it, ignoreCase = true) }) {
@@ -73,6 +78,9 @@ data class BlockRules(
     /** 这组标签是否命中任一标签规则。 */
     fun matchesTags(values: Collection<String>): Boolean =
         tags.isNotEmpty() && hitRuleTags(values).isNotEmpty()
+
+    /** 这个作品 id 是否在屏蔽名单里（详情页据此提示并给取消入口）。 */
+    fun blocksWork(id: String): Boolean = ids.isNotEmpty() && id in ids
 
     /** 详情页用：作者是否命中关键词（命中则给出「已屏蔽该作者」的提示）。 */
     fun hitsAuthor(detail: AlbumDetail): Boolean =

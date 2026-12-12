@@ -137,4 +137,21 @@ class BlockRulesTest {
         assertFalse(BlockRules(tags = setOf("百合")).matchesTags(values))
         assertTrue(BlockRules(tags = setOf("百合")).hitRuleTags(values).isEmpty())
     }
+
+    @Test
+    fun `按本子号屏蔽是精确匹配`() {
+        val rules = BlockRules(ids = setOf("1496726"))
+        assertTrue(rules.blocksWork("1496726"))
+        assertFalse(rules.blocksWork("1496727"))
+        assertFalse(rules.blocksWork(""))
+    }
+
+    @Test
+    fun `本子号命中时列表项被隐藏`() {
+        val rules = BlockRules(ids = setOf("42"))
+        val hit = ListItem(id = "42", name = "某作品")
+        val miss = ListItem(id = "43", name = "某作品")
+        assertTrue(rules.hides(hit))
+        assertFalse(rules.hides(miss))
+    }
 }

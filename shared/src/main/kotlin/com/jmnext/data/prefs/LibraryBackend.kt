@@ -44,6 +44,7 @@ class JsonLibraryBackend(private val kv: KeyValueStore) : LibraryBackend {
         BlockKind.Word -> "words"
         BlockKind.Tag -> "tags"
         BlockKind.Category -> "categories"
+        BlockKind.Work -> "works"
     }
 
     override fun favorites(namespace: String): List<FavoriteEntry> = runCatching {

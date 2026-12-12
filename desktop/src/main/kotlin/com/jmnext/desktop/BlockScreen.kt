@@ -76,6 +76,13 @@ fun BlockScreen(repository: JmRepository, modifier: Modifier = Modifier) {
             onRemove = { store.removeTag(it) },
         )
         BlockSection(
+            title = tl("本子号"),
+            hint = tl("按作品编号精确屏蔽。列表接口本身带编号，所以这条是立刻生效的，不用等详情。"),
+            values = rules.ids,
+            onAdd = { store.addWork(it.trim()) },
+            onRemove = { store.removeWork(it) },
+        )
+        BlockSection(
             title = tl("分类名"),
             hint = tl("例如：同人。命中分区或分类名即隐藏。"),
             values = rules.categories,

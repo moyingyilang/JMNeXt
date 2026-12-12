@@ -179,6 +179,7 @@ class SqliteLibraryBackend(context: Context) : LibraryBackend {
         BlockKind.Word -> "word"
         BlockKind.Tag -> "tag"
         BlockKind.Category -> "category"
+        BlockKind.Work -> "work"
     }
 
     private class LibraryDb(context: Context) : SQLiteOpenHelper(context, "jmnext.db", null, 2) {

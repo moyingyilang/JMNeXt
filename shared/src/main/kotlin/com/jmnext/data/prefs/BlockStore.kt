@@ -32,6 +32,8 @@ class BlockStore(private val backend: LibraryBackend) : BlockStoreApi {
     override fun removeTag(tag: String) = update { it.copy(tags = it.tags - tag) }
     override fun addCategory(name: String) = update { it.copy(categories = it.categories + name) }
     override fun removeCategory(name: String) = update { it.copy(categories = it.categories - name) }
+    override fun addWork(id: String) = update { it.copy(ids = it.ids + id) }
+    override fun removeWork(id: String) = update { it.copy(ids = it.ids - id) }
 
     /** 该条目是否已在名单里（界面用来提示「已屏蔽」而不是重复添加）。 */
     override fun isBlocked(type: BlockKind, value: String): Boolean {
@@ -40,6 +42,7 @@ class BlockStore(private val backend: LibraryBackend) : BlockStoreApi {
             BlockKind.Word -> rules.words.any { it.equals(value, ignoreCase = true) }
             BlockKind.Tag -> rules.tags.any { it.equals(value, ignoreCase = true) }
             BlockKind.Category -> rules.categories.any { it.equals(value, ignoreCase = true) }
+            BlockKind.Work -> rules.ids.contains(value)
         }
     }
 
@@ -54,6 +57,7 @@ class BlockStore(private val backend: LibraryBackend) : BlockStoreApi {
         words = backend.blocks(BlockKind.Word),
         tags = backend.blocks(BlockKind.Tag),
         categories = backend.blocks(BlockKind.Category),
+        ids = backend.blocks(BlockKind.Work),
     )
 
     private fun write(rules: BlockRules) {

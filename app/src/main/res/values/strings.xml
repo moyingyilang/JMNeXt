@@ -609,11 +609,19 @@
     <!-- 屏蔽添加与杂项 -->
     <string name="block_remove_cd_fmt">移除 %1$s</string>
     <string name="block_kind_word">关键词</string>
+    <string name="block_works_title">屏蔽本子</string>
+    <string name="block_works_hint">按本子号精确屏蔽 · %1$d 条</string>
+    <string name="block_kind_work">本子号</string>
+    <string name="block_eg_work">例如：1496726</string>
     <string name="block_kind_tag">标签</string>
     <string name="block_kind_category">分类名</string>
     <string name="block_add_title_fmt">添加%1$s</string>
     <string name="block_eg_word">例如：NTR</string>
     <string name="block_eg_tag">例如：纯爱</string>
+    <string name="block_work_invalid">本子号只能是数字</string>
+    <string name="detail_blocked_work_row">已屏蔽这个本子号</string>
+    <string name="detail_block_work">屏蔽这个本子</string>
+    <string name="detail_block_work_done">已屏蔽 %1$s</string>
     <string name="block_eg_category">例如：同人</string>
     <string name="block_len_hint_fmt">%1$d~%2$d 个字符</string>
     <string name="block_add">添加</string>

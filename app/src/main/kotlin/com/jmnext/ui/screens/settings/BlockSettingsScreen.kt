@@ -134,6 +134,17 @@ fun BlockSettingsScreen(
                     onRemove = { store?.removeTag(it) },
                 )
             }
+
+            // 按本子号屏蔽：列表接口本身带 id，所以这条是同步生效的（不像标签要等详情）
+            item(key = "works") {
+                BlockSection(
+                    title = stringResource(R.string.block_works_title),
+                    hint = stringResource(R.string.block_works_hint, rules.ids.size),
+                    values = rules.ids.toList(),
+                    onAdd = { dialog = BlockKind.Work },
+                    onRemove = { store?.removeWork(it) },
+                )
+            }
         }
     }
 
@@ -147,6 +158,9 @@ fun BlockSettingsScreen(
                     trimmed.length < MIN_LENGTH || trimmed.length > MAX_LENGTH ->
                         ctx.getString(R.string.block_length_fmt, MIN_LENGTH, MAX_LENGTH)
 
+                    kind == BlockKind.Work && !trimmed.all { it.isDigit() } ->
+                        ctx.getString(R.string.block_work_invalid)
+
                     store?.isBlocked(kind, trimmed) == true -> ctx.getString(R.string.block_exists_fmt, trimmed)
 
                     else -> {
@@ -154,6 +168,7 @@ fun BlockSettingsScreen(
                             BlockKind.Word -> store?.addWord(trimmed)
                             BlockKind.Tag -> store?.addTag(trimmed)
                             BlockKind.Category -> store?.addCategory(trimmed)
+                            BlockKind.Work -> store?.addWork(trimmed)
                         }
                         ctx.getString(R.string.block_added_fmt, trimmed)
                     }
@@ -253,6 +268,7 @@ private fun AddBlockDialog(
         BlockKind.Word -> stringResource(R.string.block_kind_word)
         BlockKind.Tag -> stringResource(R.string.block_kind_tag)
         BlockKind.Category -> stringResource(R.string.block_kind_category)
+        BlockKind.Work -> stringResource(R.string.block_kind_work)
     }
 
     AlertDialog(
@@ -270,6 +286,7 @@ private fun AddBlockDialog(
                                 BlockKind.Word -> stringResource(R.string.block_eg_word)
                                 BlockKind.Tag -> stringResource(R.string.block_eg_tag)
                                 BlockKind.Category -> stringResource(R.string.block_eg_category)
+                                BlockKind.Work -> stringResource(R.string.block_eg_work)
                             },
                             color = c.textTertiary,
                         )

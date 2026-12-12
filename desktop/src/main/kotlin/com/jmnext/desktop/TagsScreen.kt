@@ -168,7 +168,7 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                             .padding(horizontal = 12.dp, vertical = 7.dp),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        Text(tag, style = MaterialTheme.typography.bodyMedium)
+                        Text(TagNames.display(tag), style = MaterialTheme.typography.bodyMedium)
                         Text(
                             n.toString(),
                             style = MaterialTheme.typography.labelSmall,

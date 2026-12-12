@@ -22,6 +22,8 @@ interface BlockStoreApi {
     fun removeTag(tag: String)
     fun addCategory(name: String)
     fun removeCategory(name: String)
+    fun addWork(id: String)
+    fun removeWork(id: String)
 
     /** 某条内容是否命中名单（界面用来提示「已经在名单里」）。 */
     fun isBlocked(type: BlockKind, value: String): Boolean

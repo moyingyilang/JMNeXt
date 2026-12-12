@@ -5,4 +5,4 @@ package com.jmnext.data.prefs
  *
  * 提升的原因：`BlockStoreApi.isBlocked` 需要它，而接口必须待在跨平台模块里。
  */
-enum class BlockKind { Word, Tag, Category }
+enum class BlockKind { Word, Tag, Category, Work }

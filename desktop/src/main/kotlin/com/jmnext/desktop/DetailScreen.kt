@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -482,6 +483,8 @@ fun DetailScreen(
                 InfoLine(tl("作者"), d.author.joinToString(" / "))
                 // 作品编号：与 Android 详情页一致，方便按号找人
                 InfoLine(tl("编号"), d.id)
+                // 按本子号屏蔽：与 Android 详情页同一入口语义（同一份屏蔽名单）
+                WorkBlockRow(repository, d.id)
                 webHost?.let { host ->
                     TextButton(onClick = {
                         clipboard.setText(AnnotatedString("$host/album/${d.id}"))
@@ -509,7 +512,7 @@ fun DetailScreen(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                             ) {
                                 Text(
-                                    text = "#$tag",
+                                    text = "#${TagNames.display(tag)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
@@ -684,5 +687,27 @@ private fun InfoLine(label: String, value: String) {
         SelectionContainer {
             Text(value, style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+/** 详情页的「屏蔽本作」一行：与标签屏蔽共用同一份名单，只是按 id 精确匹配。 */
+@Composable
+private fun WorkBlockRow(repository: JmRepository, id: String) {
+    val flow = repository.blockStore?.state
+        ?: kotlinx.coroutines.flow.MutableStateFlow(com.jmnext.data.BlockRules())
+    val rules by flow.collectAsState()
+    val blocked = rules.blocksWork(id)
+    val removedMsg = tl("已移除本作屏蔽")
+    val addedMsg = tl("已屏蔽本作")
+    val blockedLabel = tl("已屏蔽本作 · 移除")
+    val blockLabel = tl("屏蔽本作")
+    TextButton(onClick = {
+        if (blocked) repository.blockStore?.removeWork(id) else repository.blockStore?.addWork(id)
+        Notices.success(if (blocked) removedMsg else addedMsg)
+    }) {
+        Text(
+            if (blocked) blockedLabel else blockLabel,
+            style = MaterialTheme.typography.labelSmall,
+        )
     }
 }

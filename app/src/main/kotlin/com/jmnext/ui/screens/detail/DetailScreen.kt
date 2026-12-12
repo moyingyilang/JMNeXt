@@ -148,6 +148,8 @@ data class DetailUiState(
     /** 屏蔽命中情况：非空表示这部作品含被屏蔽的标签 / 作者。 */
     val blockedTags: List<String> = emptyList(),
     val blockedAuthor: Boolean = false,
+    /** 本子号（作品 id）是否在屏蔽名单里。列表接口带 id，所以这条屏蔽是同步生效的。 */
+    val blockedWork: Boolean = false,
     /** 点赞动作的结果提示。 */
     val likeNotice: String? = null,
     @StringRes val likeNoticeRes: Int? = null,
@@ -290,6 +292,7 @@ class DetailViewModel(
                     it.copy(
                         blockedTags = r?.hitsTags(fresh).orEmpty(),
                         blockedAuthor = r?.hitsAuthor(fresh) == true,
+                        blockedWork = r?.blocksWork(fresh.id) == true,
                     )
                 }
             }
@@ -447,6 +450,32 @@ class DetailViewModel(
                 blockedTags = it.blockedTags - tag,
                 actionNotice = null,
                   actionNoticeRes = R.string.detail_unblocked_tag_fmt, actionNoticeArg = tag,
+            )
+        }
+    }
+
+    /** 屏蔽当前作品（按本子号）。与标签屏蔽同一套名单，只是按 id 精确匹配。 */
+    fun blockWork() {
+        val id = _state.value.detail?.id ?: return
+        repo.blockStore?.addWork(id)
+        _state.update {
+            it.copy(
+                blockedWork = true,
+                actionNotice = null,
+                actionNoticeRes = R.string.detail_blocked_work_row,
+            )
+        }
+    }
+
+    fun unblockWork() {
+        val id = _state.value.detail?.id ?: return
+        repo.blockStore?.removeWork(id)
+        _state.update {
+            it.copy(
+                blockedWork = false,
+                actionNotice = null,
+                actionNoticeRes = R.string.detail_unblocked_tag_fmt,
+                actionNoticeArg = id,
             )
         }
     }
@@ -861,10 +890,13 @@ fun DetailScreen(
             onOpenTagPicker = { vm.setTagPicker(true) },
             blockedTags = state.blockedTags,
             blockedAuthor = state.blockedAuthor,
+            blockedWork = state.blockedWork,
             onBlockTag = { vm.blockTag(it) },
             onBlockAuthor = { vm.blockAuthor(it) },
             onUnblockTag = { vm.unblockTag(it) },
             onUnblockAuthor = { vm.unblockAuthor() },
+            onBlockWork = { vm.blockWork() },
+            onUnblockWork = { vm.unblockWork() },
         )
     }
 
@@ -1071,10 +1103,14 @@ private fun DetailContent(
     /** 命中本地屏蔽规则的标签与作者：页面顶部据此给提示，标签也据此画成删除线。 */
     blockedTags: List<String>,
     blockedAuthor: Boolean,
+    /** 本子号是否被屏蔽（列表里同步生效，详情页给提示与取消入口）。 */
+    blockedWork: Boolean,
     onBlockTag: (String) -> Unit,
     onBlockAuthor: (String) -> Unit,
     onUnblockTag: (String) -> Unit,
     onUnblockAuthor: () -> Unit,
+    onBlockWork: () -> Unit,
+    onUnblockWork: () -> Unit,
 ) {
     val c = JmTheme.colors
     val worksLabel = stringResource(R.string.detail_works)
@@ -1239,6 +1275,22 @@ private fun DetailContent(
                                 }
                             }
                         }
+                        if (blockedWork) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.detail_blocked_work_row),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.textSecondary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = onUnblockWork) {
+                                    Text(stringResource(R.string.detail_block_remove), color = c.accent)
+                                }
+                            }
+                        }
                         if (blockedAuthor) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -1356,6 +1408,17 @@ private fun DetailContent(
                         onClick = onOpenTagPicker,
                     )
                 }
+                // 按本子号屏蔽：和标签屏蔽共用一份名单，这里做成可切换的一行
+                ActionRow(
+                    icon = Icons.Filled.Block,
+                    label = if (blockedWork) {
+                        stringResource(R.string.detail_block_work_done, detail.id)
+                    } else {
+                        stringResource(R.string.detail_block_work)
+                    },
+                    trailing = null,
+                    onClick = { if (blockedWork) onUnblockWork() else onBlockWork() },
+                )
                 ActionRow(
                     icon = Icons.Filled.ChatBubbleOutline,
                     label = stringResource(R.string.detail_comments),
