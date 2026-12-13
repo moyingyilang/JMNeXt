@@ -41,6 +41,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -766,6 +767,9 @@ private fun HomeSectionHeader(
         if (onMore != null) {
             // 玻璃小胶囊而不是裸文字按钮：与卡片同一套表面语言，点击区域也更大
             GlassSurface(
+                // 胶囊本身只有 ~28dp 高，点起来很考手指；minimumInteractiveComponentSize
+                // 只放大触摸区域、不改视觉尺寸，符合 Material 的 48dp 最小可点标准。
+                modifier = Modifier.minimumInteractiveComponentSize(),
                 level = GlassLevel.Card,
                 shape = RoundedCornerShape(Radius.pill),
                 onClick = onMore,

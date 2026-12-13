@@ -243,7 +243,8 @@ class JmRemote(
             }
             return JmException(message, JmException.Kind.Auth)
         }
-        return JmException(serverMessage ?: "服务端返回 $status", JmException.Kind.Api)
+        // 「服务端返回 500」对用户没意义，给个能理解的说法；具体状态码留在 cause 里
+        return JmException(serverMessage ?: "服务端暂时出错（$status）", JmException.Kind.Api)
     }
 
     private fun <T> decode(payload: String, deserializer: DeserializationStrategy<T>): T =
@@ -276,11 +277,36 @@ class JmRemote(
         }
         // 走到这里基本都是连接/超时/DNS：当前主机的可用性存疑
         session.hostSuspect = true
-        return JmException(
-            "网络请求失败：${message ?: this::class.java.simpleName}",
-            JmException.Kind.Network,
-            this,
-        )
+        return JmException(networkErrorText(this), JmException.Kind.Network, this)
+    }
+
+}
+
+/**
+ * 把网络层异常翻成**人话**。
+ *
+ * 之前直接把 Throwable.message 拼进界面，用户会看到
+ * `网络请求失败：Unable to resolve host "www.cdngwc.club": No address associated with hostname`
+ * 这种一大段英文——在中文界面里既突兀又占三四行，还暴露了内部域名。
+ * 原始异常仍保留在 JmException.cause 里，日志/排查不受影响。
+ */
+internal fun networkErrorText(t: Throwable): String {
+    val raw = t.message.orEmpty()
+    return when (t) {
+        is java.net.UnknownHostException -> "网络不可用：解析不到服务器地址"
+        is java.net.SocketTimeoutException -> "连接超时，请稍后重试"
+        is java.net.ConnectException -> "连不上服务器，请检查网络"
+        is javax.net.ssl.SSLException -> "安全连接失败，检查代理或网络环境"
+        else -> when {
+            raw.contains("timeout", ignoreCase = true) -> "连接超时，请稍后重试"
+            raw.contains("Unable to resolve host", ignoreCase = true) ||
+                raw.contains("No address associated", ignoreCase = true) ->
+                "网络不可用：解析不到服务器地址"
+            raw.contains("Failed to connect", ignoreCase = true) ||
+                raw.contains("Connection refused", ignoreCase = true) ->
+                "连不上服务器，请检查网络"
+            else -> "网络请求失败"
+        }
     }
 }
 
