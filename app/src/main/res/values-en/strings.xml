@@ -338,7 +338,7 @@
     <string name="block_title">Blocking</string>
     <string name="block_subtitle">Local rules, never uploaded</string>
     <string name="block_back">Back</string>
-    <string name="block_help">Matches are hidden, case-insensitive.\n· Keyword: the title or author contains it\n· Category: the category or subcategory equals it (e.g. block "doujin")\n· Tag: the list API doesn\'t return tags, so details are read one by one in the background to get tags, and matches are hidden from lists (only requested when tag rules exist)</string>
+    <string name="block_help">Matches are hidden, case-insensitive.\n· Keyword: the title or author contains it\n· Category: the category or subcategory equals it (e.g. block "doujin")\n· Tag: the list API doesn\'t return tags, so details are read one by one in the background to get tags, and matches are hidden from lists (only requested when tag rules exist)\n· Work id: exact match on the work number; lists already carry it, so it applies immediately</string>
     <string name="block_words_title">Keyword blocking</string>
     <string name="block_words_hint">Hidden when the title or author matches · %1$d rules</string>
     <string name="block_categories_title">Category blocking</string>

@@ -374,7 +374,7 @@
     <string name="block_title">屏蔽设置</string>
     <string name="block_subtitle">本地规则，不上传</string>
     <string name="block_back">返回</string>
-    <string name="block_help">命中即隐藏，匹配忽略大小写。\n· 关键词：作品名或作者包含它\n· 分类：分类或子分类等于它（例如屏蔽「同人」）\n· 标签：列表接口不下发标签，因此改为在后台逐条读取作品详情取标签，命中即从列表中隐藏（只在存在标签规则时才会请求）</string>
+    <string name="block_help">命中即隐藏，匹配忽略大小写。\n· 关键词：作品名或作者包含它\n· 分类：分类或子分类等于它（例如屏蔽「同人」）\n· 标签：列表接口不下发标签，因此改为在后台逐条读取作品详情取标签，命中即从列表中隐藏（只在存在标签规则时才会请求）\n· 屏蔽本子：按作品编号精确隐藏，列表本来就带编号，所以立刻生效</string>
     <string name="block_words_title">关键词屏蔽</string>
     <string name="block_words_hint">作品名或作者命中即隐藏 · %1$d 条</string>
     <string name="block_categories_title">分类屏蔽</string>
