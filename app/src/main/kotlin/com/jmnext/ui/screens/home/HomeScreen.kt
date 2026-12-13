@@ -80,6 +80,7 @@ import com.jmnext.ui.components.ComicCard
 import com.jmnext.ui.components.ComicRow
 import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
+import com.jmnext.ui.components.topBarTitleStyle
 import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.LoadMoreFooter
@@ -803,7 +804,9 @@ private fun HomeCompactBar(
         ) {
             Text(
                 text = stringResource(com.jmnext.R.string.app_name),
-                style = MaterialTheme.typography.titleMedium,
+                // 与其它页顶栏同一个字号来源（见 topBarTitleStyle）：
+                // 首页这条曾经自己写死 titleMedium，比其它页小一档。
+                style = topBarTitleStyle(),
                 color = c.text,
                 modifier = Modifier.weight(1f),
             )

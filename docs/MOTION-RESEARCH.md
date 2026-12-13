@@ -101,3 +101,34 @@
 - HyperOS 2 OTA 动效（打断 / 并行景深 / 甩尾）：<https://m.ithome.com/html/820607.htm>
 - HyperOS 2 年中升级（二级页打断动画）：<https://www.163.com/dy/article/K0LGH4JP0511B8LM.html>
 - MiuixMotion（press/bouncy 两类弹簧）：<https://pub.dev/documentation/flutter_miuix/latest/miuix/MiuixMotion-class.html>
+
+## 2.6.1.2 补充：M3 motion physics 与 Miuix 官方弹簧
+
+两条来源，各自的适用面不同，一起用：
+
+- **Material 3 motion physics**（2025-05 起）：运动分 spatial（位置/尺寸/缩放/旋转/形状，允许过冲）
+  与 effects（颜色/透明度/海拔，**绝不**过冲）。弹簧取值见
+  [`ExpressiveMotionTokens.kt`](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt)：
+  fast 0.6/800、default 0.8/380、slow 0.8/200，effects 一律 ζ=1（3800 / 1600 / 800）。
+  实现见 `ui/theme/M3Motion.kt`。
+- **Miuix / HyperOS 官方控件参数**：滑块位移 0.7/987、滑块缩放 0.6/987、
+  轨道颜色 0.99/438.6、越界回弹 1.0/280、手势 settle 1.0/146、按压下沉 94%。
+  实现见 `ui/theme/MiuixMotion.kt`。
+
+映射（本仓库现状）：
+
+| 交互 | 之前 | 现在 | 依据 |
+| --- | --- | --- | --- |
+| 按压缩放 | 3%（2.6.1.2 起 4%） | **94% 下沉** | Miuix pressable |
+| 底栏胶囊位移 | 0.78/420 点击、0.85/450 拖拽 | **0.7/987（两者同一组）** | Miuix Switch thumb |
+| 越界回弹 | 0.85 / StiffnessMedium | **1.0/280（临界阻尼）** | Miuix overscroll |
+| 页面转场 | 0.88/400 | **0.8/380** | M3 default spatial |
+| 展开/收起 | 0.8/300 | **0.8/200** | M3 slow spatial |
+| 阅读页页码回弹 | 0.7/600 | **0.6/800** | M3 fast spatial |
+
+两个最容易做错的地方（写进代码注释了）：
+
+1. **不要全局压欠阻尼**。按压与手势 settle 必须临界阻尼（不过冲、干脆），
+   只有切换、弹窗形变这类展示性小元素才允许 ζ 0.6–0.8。全局压到 0.6 以下会显得浮夸。
+2. **手势驱动的动画必须把松手速度作为种子**（`Animatable.animateTo(initialVelocity=…)`）。
+   丢掉速度，"跟手"就退化成"播放一段预设动画"——底栏拖拽与越界回弹都已带上。

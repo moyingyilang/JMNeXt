@@ -32,6 +32,23 @@ import com.jmnext.ui.theme.SurfaceCraft
  * @param navigation 左侧，通常是返回键
  * @param actions 右侧操作区
  */
+/**
+ * 顶栏标题的字号：**所有顶栏共用这一个来源**。
+ *
+ * 之前只有 [GlassTopBar] 走这条规则，首页那条紧凑顶栏自己写了 `titleMedium`，
+ * 于是首页顶栏比其它页小一档（16sp vs 22sp），同一套界面里两种顶栏字号。
+ *
+ * 字重按材质取官方值：Material 的 app bar 用 titleLarge（M3 标准），
+ * Miuix（HyperOS）标题层级更低一档，用 titleMedium 更接近原生观感。
+ */
+@Composable
+fun topBarTitleStyle(): androidx.compose.ui.text.TextStyle =
+    if (JmTheme.spec.surface.craft == SurfaceCraft.Card) {
+        MaterialTheme.typography.titleMedium
+    } else {
+        MaterialTheme.typography.titleLarge
+    }
+
 @Composable
 fun GlassTopBar(
     title: String,
@@ -64,13 +81,7 @@ fun GlassTopBar(
                 ) {
                     Text(
                         text = title,
-                        // 字重按材质取官方值：Material 的 app bar 用 titleLarge（M3 标准），
-                        // Miuix（HyperOS）标题层级更低一档，用 titleMedium 更接近原生观感。
-                        style = if (JmTheme.spec.surface.craft == SurfaceCraft.Card) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.titleLarge
-                        },
+                        style = topBarTitleStyle(),
                         color = c.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

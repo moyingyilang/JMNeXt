@@ -366,7 +366,7 @@ private fun tabSlideSpec(motion: MotionSpec, reduceMotion: Boolean = false): Fin
         tween(durationMillis = 120, easing = JmEasing.standard)
     } else if (motion.springy) {
         // HyperOS：Tab 横滑用欠阻尼 + 更高刚度，收尾干脆（320 会显得"拖"）
-        spring(dampingRatio = 0.9f, stiffness = 500f)
+        com.jmnext.ui.theme.M3Motion.defaultSpatial<IntOffset>()
     } else {
         tween(durationMillis = tabSlideDurationMs(motion), easing = motion.enter)
     }
@@ -494,7 +494,7 @@ fun JmNavHost(
     var barVisible by remember { mutableStateOf(true) }
     val barShift by animateFloatAsState(
         targetValue = if (barVisible) 0f else 1f,
-        animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f),
+        animationSpec = com.jmnext.ui.theme.M3Motion.defaultSpatial<Float>(),
         label = "barHide",
     )
     var barInsetPx by remember { mutableIntStateOf(0) }

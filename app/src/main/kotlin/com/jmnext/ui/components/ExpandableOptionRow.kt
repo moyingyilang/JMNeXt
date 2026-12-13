@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.jmnext.ui.theme.JmSpring
 import com.jmnext.ui.theme.JmTheme
@@ -131,12 +132,12 @@ fun <T> ExpandableOptionRow(
             // 展开：spring 带一点过冲（0.72 / MediumLow），像抽屉被轻轻弹出来
             enter = expandVertically(
                 animationSpec = if (com.jmnext.LiteFeatures.ENABLED) tween(0) else
-                spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+                com.jmnext.ui.theme.M3Motion.slowSpatial<IntSize>(),
             ) + if (com.jmnext.LiteFeatures.ENABLED) EnterTransition.None else fadeIn(tween(140)),
             // 收起：阻尼更低、更干脆，不让它慢慢缩
             exit = shrinkVertically(
                 animationSpec = if (com.jmnext.LiteFeatures.ENABLED) tween(0) else
-                spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+                com.jmnext.ui.theme.M3Motion.defaultSpatial<IntSize>(),
             ) + if (com.jmnext.LiteFeatures.ENABLED) ExitTransition.None else fadeOut(tween(120)),
         ) {
             Column(

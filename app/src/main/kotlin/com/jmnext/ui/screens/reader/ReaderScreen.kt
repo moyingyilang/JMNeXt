@@ -712,7 +712,7 @@ private fun PageSeekRow(
     LaunchedEffect(currentPage) {
         if (currentPage > 0 || totalPages > 1) {
             pop.snapTo(1f)
-            pop.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 600f))
+            pop.animateTo(0f, com.jmnext.ui.theme.M3Motion.fastSpatial())
         }
     }
     // 2.4.0：页码从两段裸文字变成一颗胶囊「3 / 120」，上一个/下一个也收成圆形按块，
@@ -963,7 +963,7 @@ private fun PagedReader(
     val pageSettle = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(pagerState.settledPage) {
         pageSettle.snapTo(0.985f)
-        pageSettle.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f))
+        pageSettle.animateTo(1f, com.jmnext.ui.theme.M3Motion.defaultSpatial())
     }
 
     Box(

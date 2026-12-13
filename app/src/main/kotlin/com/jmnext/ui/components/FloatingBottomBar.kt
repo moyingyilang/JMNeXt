@@ -135,9 +135,9 @@ fun FloatingBottomBar(
     val lift by animateFloatAsState(
         targetValue = if (dragging) 1f else 0f,
         animationSpec = if (motion.springy) {
-            spring(dampingRatio = 0.45f, stiffness = 900f)
+            com.jmnext.ui.theme.M3Motion.fastSpatial<Float>()
         } else {
-            spring(dampingRatio = 1f, stiffness = 700f)
+            com.jmnext.ui.theme.M3Motion.defaultEffects<Float>()
         },
         label = "pillLift",
     )
@@ -151,16 +151,14 @@ fun FloatingBottomBar(
      * 胶囊从远处滑过来时轻微过冲反而让落位更有分量。0.72 会来回晃两下，底栏不该那样。
      */
     val clickSpec = remember(motion.springy) {
-        if (motion.springy) spring<Float>(dampingRatio = 0.78f, stiffness = 420f)
-        else spring<Float>(dampingRatio = 1f, stiffness = 300f)
+        // 胶囊本质就是滑块拇指：直接复用官方 Switch 的位移参数（0.7 / 987）
+        if (motion.springy) com.jmnext.ui.theme.MiuixMotion.thumbOffset()
+        else com.jmnext.ui.theme.M3Motion.defaultEffects<Float>()
     }
     val snapSpec = remember(motion.springy) {
-        if (motion.springy) {
-            // HyperOS：欠阻尼但收得住（0.72 会来回晃，底栏不该晃两下）
-            spring<Float>(dampingRatio = 0.85f, stiffness = 450f)
-        } else {
-            spring<Float>(dampingRatio = 1f, stiffness = 300f)
-        }
+        // 拖拽松手带着速度（initialVelocity 已经喂进去）：同拇指参数，收尾干净
+        if (motion.springy) com.jmnext.ui.theme.MiuixMotion.thumbOffset()
+        else com.jmnext.ui.theme.M3Motion.defaultEffects<Float>()
     }
 
     // 选择从**外面**变了（点栏、手势返回、深链）也要让胶囊滑过去；拖拽中不跟它抢。

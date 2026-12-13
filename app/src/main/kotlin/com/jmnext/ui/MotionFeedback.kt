@@ -45,7 +45,8 @@ fun rememberJmPressScale(interactionSource: MutableInteractionSource? = null): F
     val spec = motion.press
     // 退化判定：press 被压到 120ms 且曲线回到 standard，说明系统要求减少动画
     val reduce = spec.durationMillis == 120
-    val target = if (pressed && !reduce) 0.96f else 1f
+    // 下沉幅度取官方 pressable 的 94%：之前的 96%/97% 按下去几乎看不出
+    val target = if (pressed && !reduce) com.jmnext.ui.theme.MiuixMotion.SINK else 1f
     val scale by animateFloatAsState(target, spec.tween(), label = "jmPressScale")
     return scale
 }

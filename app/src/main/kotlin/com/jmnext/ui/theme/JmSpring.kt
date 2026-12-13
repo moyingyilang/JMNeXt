@@ -23,11 +23,14 @@ object JmSpring {
     /** 吸附/快速切换：轻微欠阻尼。 */
     val snap = spring<Float>(dampingRatio = 0.9f, stiffness = 500f)
 
-    /** 页面转场：与共享元素同参，保证"一套节奏"。 */
-    val page = spring<Float>(dampingRatio = 0.88f, stiffness = 400f)
+    /**
+     * 页面转场：与共享元素同参，保证"一套节奏"。
+     * 2.6.1.2 起直接取 M3 的 default spatial（0.8 / 380），见 [M3Motion]。
+     */
+    val page = M3Motion.defaultSpatial<Float>()
 
-    /** 展开/收起：允许一点回弹，但别超过 0.8。 */
-    val expand = spring<Float>(dampingRatio = 0.8f, stiffness = 300f)
+    /** 展开/收起：大范围变化，取 M3 的 slow spatial（0.8 / 200）。 */
+    val expand = M3Motion.slowSpatial<Float>()
 
     /** 减少动效时全部退化为瞬时（保留 0 时长，避免"看似没响应"）。 */
     fun press(reduceMotion: Boolean) = if (reduceMotion) tween<Float>(0) else press

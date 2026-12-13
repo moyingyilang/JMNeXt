@@ -99,10 +99,8 @@ fun Modifier.rubberBand(state: RubberBandState): Modifier {
                     val v = (available.y * 0.35f).coerceIn(-4000f, 4000f)
                     anim.animateTo(
                         targetValue = 0f,
-                        animationSpec = spring(
-                            dampingRatio = 0.85f,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
+                        // 官方越界回弹默认值：临界阻尼（不过冲）+ 刚度 280，回弹干脆
+                        animationSpec = com.jmnext.ui.theme.MiuixMotion.overscroll(),
                         initialVelocity = v,
                     ) { state.offset = value }
                 }
