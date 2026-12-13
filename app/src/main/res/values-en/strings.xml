@@ -446,7 +446,7 @@
     <string name="search_year_label">Year</string>
     <string name="search_month_label">Month</string>
     <string name="search_any">Any</string>
-    <string name="profile_block_empty">Nothing is blocked yet. Block by title, author, category or tag; matches are hidden from lists.</string>
+    <string name="profile_block_empty">Nothing is blocked yet. Block by title, author, category, tag or work id; matches are hidden from lists.</string>
     <string name="profile_block_active_fmt">%1$d rules active. Works missing from lists may be hidden by them.</string>
     <string name="profile_block_summary_fmt">%1$d words · %2$d categories · %3$d tags (%4$d total)</string>
     <string name="profile_tracking_desc">Notify me when my subscriptions update</string>
