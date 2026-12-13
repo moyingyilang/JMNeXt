@@ -11,6 +11,8 @@ import com.jmnext.data.SelfTuner
 import com.jmnext.data.prefs.SharedPrefsKeyValueStore
 import com.jmnext.LiteFeatures
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -427,7 +429,7 @@ fun ReaderScreen(
                 (state.errorRes?.let { stringResource(it, state.error.orEmpty()) } ?: state.error)?.let { message ->
                     AnimatedVisibility(
                         visible = barsVisible,
-                        enter = slideInVertically { -it },
+                        enter = slideInVertically(jmMotion.readerBarsIn.tween()) { -it },
                         exit = slideOutVertically(jmMotion.readerBarsOut.tween()) { -it },
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp),
                     ) {
@@ -444,7 +446,7 @@ fun ReaderScreen(
 
                 AnimatedVisibility(
                     visible = barsVisible,
-                    enter = slideInVertically { -it },
+                    enter = slideInVertically(jmMotion.readerBarsIn.tween()) { -it },
                     exit = slideOutVertically(jmMotion.readerBarsOut.tween()) { -it },
                     modifier = Modifier.align(Alignment.TopCenter),
                 ) {
@@ -704,6 +706,15 @@ private fun PageSeekRow(
 ) {
     val c = JmTheme.colors
     val max = (totalPages - 1).coerceAtLeast(0)
+    // 翻页时页码胶囊轻轻"弹"一下：翻页本身是整屏换图，很容易看不出到底翻了没有，
+    // 页码这一下提供的是"确实翻过去了"的确认（幅度 8%，不多不少）。
+    val pop = remember { Animatable(0f) }
+    LaunchedEffect(currentPage) {
+        if (currentPage > 0 || totalPages > 1) {
+            pop.snapTo(1f)
+            pop.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 600f))
+        }
+    }
     // 2.4.0：页码从两段裸文字变成一颗胶囊「3 / 120」，上一个/下一个也收成圆形按块，
     // 整行与设置页的行高语言一致（56dp 内可点）。
     Row(
@@ -736,7 +747,12 @@ private fun PageSeekRow(
             modifier = Modifier
                 .clip(RoundedCornerShape(Radius.pill))
                 .background(c.accentSoft)
-                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
+                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
+                .graphicsLayer {
+                    val s = 1f + 0.08f * pop.value
+                    scaleX = s
+                    scaleY = s
+                },
         ) {
             Text(
                 text = "${currentPage + 1} / $totalPages",

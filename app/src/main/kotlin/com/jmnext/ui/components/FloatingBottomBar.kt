@@ -144,6 +144,16 @@ fun FloatingBottomBar(
 
     // 吸附/点击的弹簧。弹性风格留一点回弹，其余用临界阻尼（停住，不晃）——
     // 底栏是"定位"用的，晃两下会让人怀疑是不是没点中。
+    /**
+     * 点击切页用的弹簧：比拖拽松手更松一点（0.78 vs 0.85）。
+     *
+     * 拖拽松手时手指刚离开，胶囊还在滑，太弹会"甩过头"；而点击是一次干脆的指令，
+     * 胶囊从远处滑过来时轻微过冲反而让落位更有分量。0.72 会来回晃两下，底栏不该那样。
+     */
+    val clickSpec = remember(motion.springy) {
+        if (motion.springy) spring<Float>(dampingRatio = 0.78f, stiffness = 420f)
+        else spring<Float>(dampingRatio = 1f, stiffness = 300f)
+    }
     val snapSpec = remember(motion.springy) {
         if (motion.springy) {
             // HyperOS：欠阻尼但收得住（0.72 会来回晃，底栏不该晃两下）
@@ -157,7 +167,7 @@ fun FloatingBottomBar(
     LaunchedEffect(selectedIndex, tabCount) {
         val target = clampPill(selectedIndex.toFloat(), tabCount)
         if (!dragging && pill.value != target) {
-            pill.animateTo(target, snapSpec)
+            pill.animateTo(target, clickSpec)
         }
     }
 

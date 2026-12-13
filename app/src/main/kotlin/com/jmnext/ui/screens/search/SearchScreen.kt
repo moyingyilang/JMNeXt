@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 import com.jmnext.R
 import com.jmnext.data.prefs.SharedPrefsKeyValueStore
 import com.jmnext.ui.components.jmAnimateItem
+import com.jmnext.ui.components.jmEnterStagger
 import com.jmnext.ui.LocalTagBlocker
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -623,11 +625,14 @@ fun SearchScreen(
                     }
                 }
                 // 命中标签规则的作品滤掉（标签是异步取回来的，所以列表会随结果收敛）
-                items(state.results.filterNot { it.id in hiddenIds }, key = { it.id }) { comic ->
+                itemsIndexed(
+                    items = state.results.filterNot { it.id in hiddenIds },
+                    key = { _, it -> it.id },
+                ) { index, comic ->
                     // 条目可见才去取详情拿标签；没有标签规则时 request 内部直接返回，不发任何请求
                     LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
                     val cover = repo.coverUrl(comic)
-                    Box(Modifier.fillMaxWidth().jmAnimateItem(this)) {
+                    Box(Modifier.fillMaxWidth().jmAnimateItem(this).jmEnterStagger(index)) {
                         ComicRow(
                             item = comic,
                             coverUrl = cover,
@@ -810,7 +815,10 @@ private fun SuggestionPanel(
                     tagBlocker?.hidden ?: MutableStateFlow(emptySet<String>())
                 }.collectAsStateWithLifecycle()
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    items(recommend.filterNot { it.id in hiddenIds }, key = { it.id }) { comic ->
+                    itemsIndexed(
+                        items = recommend.filterNot { it.id in hiddenIds },
+                        key = { _, it -> it.id },
+                    ) { index, comic ->
                         // 条目可见才去取详情拿标签（没有标签规则时不发请求）
                         LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
                         val cover = coverUrl(comic)
@@ -822,7 +830,7 @@ private fun SuggestionPanel(
                             },
                             onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                             sharedKey = jmComicSharedKey(comic.id),
-                            modifier = Modifier.jmAnimateItem(this),
+                            modifier = Modifier.jmAnimateItem(this).jmEnterStagger(index),
                         )
                     }
                 }

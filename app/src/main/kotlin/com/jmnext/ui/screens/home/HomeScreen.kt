@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 
 import com.jmnext.ui.components.SectionTitle
 import com.jmnext.ui.components.jmAnimateItem
+import com.jmnext.ui.components.jmEnterStagger
 import com.jmnext.data.remote.dto.NotificationItem
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import com.jmnext.icons.filled.CalendarMonth
 import com.jmnext.icons.filled.DarkMode
@@ -337,12 +339,12 @@ private fun HomeContent(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     // 命中标签规则的作品直接滤掉（标签是异步取回来的，所以列表会随结果收敛）。
-                    items(
+                    itemsIndexed(
                         items = section.content.filterNot { it.id in hiddenIds },
-                        key = { it.id },
+                        key = { _, it -> it.id },
                         // 同一行里都是封面卡：声明 contentType，列表可跨 section 复用同一批组合
-                        contentType = { "cover" },
-                    ) { comic ->
+                        contentType = { _, _ -> "cover" },
+                    ) { index, comic ->
                         // 条目可见才去取它的详情（拿标签）。**没有标签规则时 request 内部首行就返回**，
                         // 一个请求都不会发；并发上限与缓存都在解析器里。
                         LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
@@ -362,8 +364,8 @@ private fun HomeContent(
                                 jmComicSharedKey(comic.id)
                             },
                             updated = comic.id in updatedIds,
-                            // 被滤掉时下面的条目**平滑上移**而不是跳一下
-                            modifier = Modifier.jmAnimateItem(this),
+                            // 首屏按序号错开淡入；被滤掉时下面的条目**平滑上移**而不是跳一下
+                            modifier = Modifier.jmAnimateItem(this).jmEnterStagger(index),
                         )
                     }
                 }
@@ -412,10 +414,13 @@ private fun HomeContent(
         // 最新上架也要过屏蔽：与上面的分区同一套（标签异步取回，命中即滤掉）。
         // 注：这里的集合在父级收集，后台每扫出一条结果会让本列表重组一次——这是把过滤做在
         // 同一个 LazyColumn 里的代价（LazyListScope 不是 composable 作用域，无法下沉到这一行）。
-        items(state.latest.filterNot { it.id in latestHiddenIds }, key = { "latest-${it.id}" }) { comic ->
+        itemsIndexed(
+            items = state.latest.filterNot { it.id in latestHiddenIds },
+            key = { _, it -> "latest-${it.id}" },
+        ) { index, comic ->
             LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
             val cover = repo.coverUrl(comic)
-            Box(Modifier.padding(horizontal = Spacing.lg)) {
+            Box(Modifier.padding(horizontal = Spacing.lg).jmEnterStagger(index)) {
                 ComicRow(
                     item = comic,
                     coverUrl = cover,

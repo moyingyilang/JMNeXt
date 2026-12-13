@@ -20,7 +20,8 @@ import com.jmnext.ui.theme.rememberJmMotion
  * 而**尺寸变化**在余光里也能被感知 —— 这是"我确实按到了"的即时确认（<100ms 才有触觉感，token 里 press=fast）。
  *
  * 两个刻意的限制：
- * 1. 只在 5% 以内缩放：超过就会像"按钮在躲手指"，反而显得廉价；
+ * 1. 只在 5% 以内缩放：超过就会像"按钮在躲手指"，反而显得廉价（当前 4%，2.6.2 起从 3% 调上来，
+ *    因为 3% 在动图封面上几乎看不出来）；
  * 2. **不自己建 InteractionSource**：默认用 `remember { MutableInteractionSource() }`，
  *    但调用方可以传入自己的，避免与 `clickable` 的 ripple 抢同一个 source 导致两者都失效。
  *
@@ -44,7 +45,7 @@ fun rememberJmPressScale(interactionSource: MutableInteractionSource? = null): F
     val spec = motion.press
     // 退化判定：press 被压到 120ms 且曲线回到 standard，说明系统要求减少动画
     val reduce = spec.durationMillis == 120
-    val target = if (pressed && !reduce) 0.97f else 1f
+    val target = if (pressed && !reduce) 0.96f else 1f
     val scale by animateFloatAsState(target, spec.tween(), label = "jmPressScale")
     return scale
 }

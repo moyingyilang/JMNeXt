@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.jmnext.R
 import com.jmnext.ui.components.jmAnimateItem
+import com.jmnext.ui.components.jmEnterStagger
 import com.jmnext.ui.LocalTagBlocker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import com.jmnext.icons.filled.ExpandMore
@@ -498,7 +500,10 @@ private fun CategoryGrid(
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         // 命中标签规则的作品滤掉；animateItem() 让被移除后下面的格子平滑上移而不是跳
-        items(comics.filterNot { it.id in hiddenIds }, key = { it.id }) { comic ->
+        itemsIndexed(
+            items = comics.filterNot { it.id in hiddenIds },
+            key = { _, it -> it.id },
+        ) { index, comic ->
             // 条目可见才去取详情拿标签；没有标签规则时 request 内部直接返回，不发任何请求
             LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
             val cover = repo.coverUrl(comic)
@@ -509,7 +514,7 @@ private fun CategoryGrid(
                 onClick = { onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty())) },
                 onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                 sharedKey = jmComicSharedKey(comic.id),
-                modifier = Modifier.jmAnimateItem(this),
+                modifier = Modifier.jmAnimateItem(this).jmEnterStagger(index),
                 width = CardSizes.grid,
             )
         }
