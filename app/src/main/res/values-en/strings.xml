@@ -502,7 +502,7 @@
     <string name="detail_block_remove">Remove</string>
     <string name="detail_blocked_author_row">Author matched a keyword</string>
     <string name="detail_blocked_tags_fmt">: contains "%1$s"</string>
-    <string name="detail_comment_total_fmt">%1$d comments</string>
+    <string name="detail_comment_total_fmt">%1$s comments</string>
     <string name="detail_no_comments">None</string>
     <string name="detail_track_updated">Subscription updated</string>
     <string name="detail_track_failed">Subscription failed</string>

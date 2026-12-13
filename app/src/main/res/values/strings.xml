@@ -561,7 +561,7 @@
     <string name="detail_block_remove">移除</string>
     <string name="detail_blocked_author_row">作者命中关键词</string>
     <string name="detail_blocked_tags_fmt">：含「%1$s」</string>
-    <string name="detail_comment_total_fmt">%1$d 条</string>
+    <string name="detail_comment_total_fmt">%1$s 条</string>
     <string name="detail_no_comments">暂无</string>
 
     <!-- 详情动作提示 -->

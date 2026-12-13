@@ -1433,7 +1433,11 @@ private fun DetailContent(
                     icon = Icons.Filled.ChatBubbleOutline,
                     label = stringResource(R.string.detail_comments),
                     trailing = if (detail.commentTotal > 0) {
-                        stringResource(R.string.detail_comment_total_fmt, detail.commentTotal)
+                        // 评论数同上：上万之后用「万」，避免一长串数字
+                        stringResource(
+                            R.string.detail_comment_total_fmt,
+                            com.jmnext.data.CountFormat.short(detail.commentTotal),
+                        )
                     } else {
                         stringResource(R.string.detail_no_comments)
                     },
