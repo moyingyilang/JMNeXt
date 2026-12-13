@@ -1511,3 +1511,8 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 - 构建耗时结论（本机）：增量构建的瓶颈是 D8 `mergeDex`（约 23s），release 的瓶颈是 R8 全程序（约 285s，
   整个 `assembleFullRelease` 约 5m43s）。日常验证用 benchmark 变体（同 release 代码、不混淆），出包才跑 release。
 - 验收：三档虚拟屏（720x1280@320 / 1080x2400@400 / 1440x3200@600）弹窗排版通过；2.5.1 full release 装机启动正常。
+- 2.6.1（2026-12-13）：错误提示全部换成人话（`JmRemote.networkErrorText` 按异常类型映射，5xx「服务端暂时出错（500）」），
+  详情加载加 20s 超时、加载超 8s 补提示；点赞/评论数用「万/亿」缩写（`CountFormat.short`）；
+  阅读页副标题改「第 3 / 141 话」；顶栏/底栏/阅读页底栏补不透明终点渐变遮罩（半透明玻璃压内容会糊）。
+  桌面端 `pickLocale()` 把**未知语言回退英文**（原来回退中文）、按 `LC_ALL/LC_MESSAGES/LANG` 读系统语言，
+  回应 AppImage 目录收录 PR `AppImage/appimage.github.io#13538`。
