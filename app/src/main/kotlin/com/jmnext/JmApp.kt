@@ -14,7 +14,6 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.memory.MemoryCache
-import coil3.request.allowHardware
 import coil3.request.crossfade
 import com.jmnext.data.JmRepository
 import com.jmnext.data.TagCache
@@ -181,10 +180,6 @@ class JmApp : Application(), SingletonImageLoader.Factory {
         ImageLoader.Builder(context)
             // 图片淡入而不是"啪"地出现（列表滚动与详情页都受益）；全局一处，避免各页面各写一遍
             .crossfade(true)
-            // 基准包（com.jmnext.benchmark）在虚拟屏上抓帧时，硬件位图会以 BGRA 上传，
-            // 截图里人像偏蓝（用 R/B 通道一换就能和源图对上）。这只影响我们自己的抓帧工具，
-            // 真机上不会出现；所以只在基准包里退回软件位图，正式包保持硬件位图（省内存、上传快）。
-            .allowHardware(!BuildConfig.APPLICATION_ID.endsWith(".benchmark"))
             .components {
                 // 复用业务请求的客户端：这样图片通道同样受 AdBlocker 保护，
                 // 也共享连接池与超时设置。若在此 new 一个默认客户端，
