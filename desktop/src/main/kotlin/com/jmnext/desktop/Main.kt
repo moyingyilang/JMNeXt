@@ -868,26 +868,46 @@ private fun dailyAlreadyChecked(message: String?): Boolean {
  */
 /** åçç¨æ·è®¾ç½®éå­çè¯­è¨ï¼æ²¡æå°±æç¯å¢åé/ç³»ç»è¯­è¨ã */
 internal fun resolveLocaleFromPrefs(): String =
-    // ç¯å¢åéä¼åï¼èæ¬ä¸æªå¾è¦è½å¼ºå¶æå®è¯­è¨ï¼ä¸è½è¢«ä¸æ¬¡çé¢ééè¿çåå¥½çä½
-    System.getenv("JMNEXT_LANG")?.takeIf { it.isNotBlank() }
+    System.getenv("JMNEXT_LANG")?.takeIf { it.isNotBlank() }?.let(::pickLocale)
         ?: runCatching { PreferencesKeyValueStore("jm_ui").getString("locale", null) }
-            .getOrNull()?.takeIf { it.isNotBlank() }
+            .getOrNull()?.takeIf { it.isNotBlank() }?.let(::pickLocale)
         ?: resolveLocale()
 
-internal fun resolveLocale(): String {
-    val supported = listOf("zh-CN", "zh-rTW", "zh-rHK", "en", "ja", "ru", "ko")
-    fun normalize(tag: String): String {
-        val lower = tag.replace('_', '-').lowercase()
-        return when {
-            lower.startsWith("zh") && (lower.contains("tw") || lower.contains("hant")) -> "zh-rTW"
-            lower.startsWith("zh") && lower.contains("hk") -> "zh-rHK"
-            lower.startsWith("zh") -> "zh-CN"
-            else -> lower.substringBefore('-')
-        }
+internal fun resolveLocale(): String = pickLocale(systemLocaleTag())
+
+/**
+ * 系统语言环境。AppImage 用户的语言来自 `LANG` / `LC_ALL`，不一定被 JVM 正确接住，
+ * 所以这里按 POSIX 优先级自己读一遍；都没有才退回 JVM 的默认 Locale。
+ */
+internal fun systemLocaleTag(): String =
+    listOf("LC_ALL", "LC_MESSAGES", "LANG")
+        .firstNotNullOfOrNull { System.getenv(it)?.takeIf { v -> v.isNotBlank() } }
+        ?: java.util.Locale.getDefault().toLanguageTag()
+
+/**
+ * 把任意语言标记收敛到界面支持的那几种。
+ *
+ * **不支持的语言一律回退英文**（原来是回退中文）：AppImage 目录面向全球用户，
+ * 德语/法语用户拿到中文界面等于不可用；英文至少能看懂。
+ * 中文（简/繁/香港）仍然各自显示中文。
+ */
+internal fun pickLocale(tag: String?): String {
+    // "zh_CN.UTF-8" / "de_DE@euro" 这类 POSIX 写法：去掉 .编码 与 @修饰
+    val cleaned = (tag ?: "")
+        .substringBefore('.')
+        .substringBefore('@')
+        .replace('_', '-')
+        .lowercase()
+    val candidate = when {
+        cleaned.isEmpty() -> return "en"          // "C" / "POSIX" / 空
+        cleaned == "c" || cleaned == "posix" -> return "en"
+        cleaned.startsWith("zh") && (cleaned.contains("tw") || cleaned.contains("hant")) -> "zh-rTW"
+        cleaned.startsWith("zh") && cleaned.contains("hk") -> "zh-rHK"
+        cleaned.startsWith("zh") -> "zh-CN"
+        else -> cleaned.substringBefore('-')
     }
-    val fromEnv = System.getenv("JMNEXT_LANG")?.takeIf { it.isNotBlank() }
-    val candidate = fromEnv?.let(::normalize) ?: normalize(java.util.Locale.getDefault().toLanguageTag())
-    return supported.firstOrNull { it == candidate } ?: "zh-CN"
+    val supported = listOf("zh-CN", "zh-rTW", "zh-rHK", "en", "ja", "ru", "ko")
+    return supported.firstOrNull { it == candidate } ?: "en"
 }
 
 /** 桌面端的右键点击（长按的等价物）。 */
