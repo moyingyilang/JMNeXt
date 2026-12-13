@@ -48,22 +48,41 @@ fun ComicActionDialog(
     onDismiss: () -> Unit,
 ) {
     val author = item.author.orEmpty().substringBefore(',').trim()
+    val surfaces = com.jmnext.ui.theme.JmTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(item.name.orEmpty().ifBlank { item.id }) },
+        // 不透明表面：长按菜单是要做决定的地方，后面透出封面会干扰阅读
+        containerColor = surfaces.surface1,
+        title = {
+            Text(
+                // 作品名可能长到三四行（含汉化组后缀），这里收成两行，避免对话框被撑满一屏
+                text = item.name.orEmpty().ifBlank { item.id },
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        },
         text = {
             Text(
-                "本子号 ${item.id}" + if (author.isNotEmpty()) "\n作者 $author" else "",
+                buildString {
+                    append("本子号 ")
+                    append(item.id)
+                    if (author.isNotEmpty()) {
+                        append("\n作者 ")
+                        append(author)
+                    }
+                },
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
             )
         },
         confirmButton = {
             TextButton(onClick = onBlockWork) { Text("屏蔽本作") }
         },
         dismissButton = {
-            if (author.isNotEmpty()) {
-                TextButton(onClick = onBlockAuthor) { Text("屏蔽作者") }
-            } else {
+            androidx.compose.foundation.layout.Row {
                 TextButton(onClick = onDismiss) { Text("取消") }
+                if (author.isNotEmpty()) {
+                    TextButton(onClick = onBlockAuthor) { Text("屏蔽作者") }
+                }
             }
         },
     )
