@@ -78,6 +78,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -665,7 +666,20 @@ private fun ReaderBottomBar(
             level = GlassLevel.Flyout,
             shape = RectangleShape,
             tinted = true,
-            modifier = Modifier.fillMaxWidth(),
+            // 底栏压在漫画页上：只靠玻璃本身，遇到亮/花的画面时「横向/章节/评论/收藏/点赞」
+            // 会和画面对冲。这里补一层往上渐隐的遮罩，保证标签始终读得清。
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    val mica = c.surfaceMica
+                    drawRect(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to androidx.compose.ui.graphics.Color.Transparent,
+                            0.35f to mica.copy(alpha = 0.85f),
+                            1f to mica.copy(alpha = 1f),
+                        ),
+                    )
+                },
         ) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
                 seek()
