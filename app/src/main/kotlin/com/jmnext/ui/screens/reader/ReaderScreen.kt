@@ -607,6 +607,7 @@ private fun ReaderBottomBar(
     onToggleLike: () -> Unit,
 ) {
     val enabled = !switching
+    val c = JmTheme.colors
     val seek: @Composable () -> Unit = {
         PageSeekRow(
             currentPage = currentPage,
