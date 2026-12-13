@@ -33,6 +33,48 @@ object UpdateFetcher {
     var lastTried: Int = 0
         private set
 
+    /**
+     * nighty 通道：取 rolling tag `nightly` 那一份里记录的版本号。
+     *
+     * 版本号只出现在**附件名**（`JMNeXt-nightly-20261213-0830-abc1234_android…apk`）里，
+     * 标题是 `Nightly 2026-12-13`（没有时间），所以从 assets 的 name 里挖；
+     * 正文与标题也扫一遍兜底。全失败返回 null。
+     */
+    suspend fun nightly(
+        client: OkHttpClient,
+        sourceId: String = UpdateSources.AUTO,
+    ): Latest? = withContext(Dispatchers.IO) {
+        lastTried = 0
+        val client = client.newBuilder()
+            .callTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        val sources = UpdateSources.apiCandidatesForTag(
+            UpdateCheck.REPO, UpdateCheck.NIGHTLY_TAG, sourceId,
+        )
+        for (url in sources) {
+            lastTried += 1
+            val got = runCatching {
+                val req = Request.Builder()
+                    .url(url)
+                    .header("Accept", "application/vnd.github+json")
+                    .build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use null
+                    val obj = runCatching {
+                        Json.parseToJsonElement(resp.body.string()).jsonObject
+                    }.getOrNull() ?: return@use null
+                    val assets = obj["assets"]?.toString().orEmpty()
+                    val hit = UpdateCheck.extractNightly(assets)
+                        ?: UpdateCheck.extractNightly(obj["body"]?.jsonPrimitive?.content)
+                        ?: UpdateCheck.extractNightly(obj["name"]?.jsonPrimitive?.content)
+                    hit?.let { Latest(tag = it, notes = obj["body"]?.jsonPrimitive?.content.orEmpty()) }
+                }
+            }.getOrNull()
+            if (got != null) return@withContext got
+        }
+        null
+    }
+
     suspend fun latest(
         client: OkHttpClient,
         sourceId: String = UpdateSources.AUTO,

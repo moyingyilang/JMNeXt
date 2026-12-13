@@ -41,11 +41,22 @@ object StartupUpdateCheck {
                 com.jmnext.data.prefs.SharedPrefsKeyValueStore(app, "jm_prefs"),
             ).updateSource
         }.getOrDefault(com.jmnext.data.UpdateSources.AUTO)
-        val tag = UpdateFetcher.latest(app.repository.okHttp, sourceId)?.tag
+        // nightly 包只跟 nightly 通道比，否则会被提示"升级"到正式版（两者不是一条版本线）
+        val nightly = UpdateCheck.isNightlyBuild(BuildConfig.APPLICATION_ID)
+        val tag = if (nightly) {
+            UpdateFetcher.nightly(app.repository.okHttp, sourceId)?.tag
+        } else {
+            UpdateFetcher.latest(app.repository.okHttp, sourceId)?.tag
+        }
         // 成功失败都记时间：失败时也不该频繁重试，避免离线用户被反复打网络
         sp.edit().putLong(KEY_LAST_AT, System.currentTimeMillis()).apply()
         if (tag == null) return@withContext null
-        if (!UpdateCheck.isNewer(tag, BuildConfig.VERSION_NAME)) return@withContext null
+        val newer = if (nightly) {
+            UpdateCheck.isNightlyNewer(tag, BuildConfig.VERSION_NAME)
+        } else {
+            UpdateCheck.isNewer(tag, BuildConfig.VERSION_NAME)
+        }
+        if (!newer) return@withContext null
         if (sp.getString(KEY_LAST_TAG, null) == tag) return@withContext null
         sp.edit().putString(KEY_LAST_TAG, tag).apply()
 

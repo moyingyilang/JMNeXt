@@ -63,6 +63,22 @@ object UpdateSources {
     }
 
     /**
+     * 指定 tag 的 API 候选（nightly 通道用：tag 固定是 `nightly`）。
+     */
+    fun apiCandidatesForTag(repo: String, tag: String, sourceId: String?): List<String> {
+        val official = "https://api.github.com/repos/$repo/releases/tags/$tag"
+        val proxies = builtin.filter { it.prefix.isNotEmpty() }.map { it.prefix + official }
+        return when (val id = byId(sourceId).id) {
+            AUTO -> listOf(official) + proxies
+            OFFICIAL -> listOf(official)
+            else -> {
+                val chosen = byId(id).prefix + official
+                listOf(chosen, official) + proxies.filter { it != chosen }
+            }
+        }
+    }
+
+    /**
      * API 候选地址，按尝试顺序。
      *
      * - `auto`：官方优先，再依次试各个代理；

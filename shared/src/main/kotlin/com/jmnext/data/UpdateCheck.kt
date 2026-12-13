@@ -56,6 +56,37 @@ object UpdateCheck {
         return false
     }
 
+    // ---------------- nightly 通道 ----------------
+    //
+    // nightly 跟正式版**不是一条版本线**：版本号是 `nightly-20261213-0830-<短哈希>`，
+    // 发布在固定的 rolling tag `nightly`（pre-release）。所以它不能去比 2.6.0，
+    // 只能比时间戳 —— 否则 nightly 用户会被提示"升级"到更旧的正式版。
+
+    /** nightly 的 rolling tag。 */
+    const val NIGHTLY_TAG = "nightly"
+
+    private val NIGHTLY_RE = Regex("""nightly-\d{8}-\d{4}-[0-9a-zA-Z]{4,}""")
+    private val NIGHTLY_STAMP_RE = Regex("""nightly-(\d{8}-\d{4})""")
+
+    /** 这个包是不是 nightly 通道（按包名判定，与构建时 -Pnightly 一致）。 */
+    fun isNightlyBuild(applicationId: String?): Boolean =
+        applicationId?.endsWith(".nightly") == true
+
+    /** 从任意文本（标题/正文/附件名）里挖出 nightly 版本号。 */
+    fun extractNightly(text: String?): String? =
+        NIGHTLY_RE.find(text.orEmpty())?.value
+
+    /** 取 nightly 的时间戳段（`20261213-0830`），用于比较新旧。 */
+    fun nightlyStamp(version: String?): String? =
+        NIGHTLY_STAMP_RE.find(version.orEmpty())?.groupValues?.getOrNull(1)
+
+    /** 远端 nightly 是否比本地新。任一侧解析不出来就返回 false（宁可漏报不误报）。 */
+    fun isNightlyNewer(remote: String?, local: String?): Boolean {
+        val r = nightlyStamp(remote) ?: return false
+        val l = nightlyStamp(local) ?: return false
+        return r > l   // 固定宽度 `yyyyMMdd-HHmm`，字典序即时间序
+    }
+
     /** 该把用户带到哪个页面：优先完整的 URL，其次按 tag 拼发布页。 */
     fun releaseUrl(tagOrUrl: String?, repo: String = REPO): String {
         val t = tagOrUrl?.trim().orEmpty()
@@ -138,11 +169,12 @@ object UpdateCheck {
      * **名字里没有架构**（一个包同时含 arm64 与 x86_64 的 native 库）。
      * 用户按"arm64 版"去找，自然找不到。
      */
-    fun androidAssetName(version: String?, lite: Boolean): String =
-        // 2.3.x 起的实际命名：JMNeXt-<v>_android.universal.<变体>.release.apk。
+    fun androidAssetName(version: String?, lite: Boolean, nightly: Boolean = false): String =
+        // 2.3.x 起的实际命名：JMNeXt-<v>_android.universal.<变体>.<类型>.apk。
         // 旧写法 "Android-full-<v>.apk" 在 2.3.0 之后就不存在了，检查更新给的直链会 404。
+        // nightly 只产出 tracer：不混淆、可长期安装（与 workflow 的 assembleFullTracer 对应）。
         "JMNeXt-" + cleanVersion(version) + "_android.universal." +
-            (if (lite) "lite" else "full") + ".release.apk"
+            (if (lite) "lite" else "full") + "." + (if (nightly) "tracer" else "release") + ".apk"
 
     /**
      * 桌面端按系统与架构给出候选附件名，**第一个是最推荐的**（统一包，内含两套运行时，不用分辨架构）。

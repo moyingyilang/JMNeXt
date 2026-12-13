@@ -198,15 +198,26 @@ fun AboutScreen(
                         result = null
                         updatable = null
                         scope.launch {
+                            // nightly 包只跟 nightly 通道比，不能拿正式版当"新版本"
+                            val nightly = UpdateCheck.isNightlyBuild(BuildConfig.APPLICATION_ID)
                             val latest = runCatching {
-                                com.jmnext.data.UpdateFetcher.latest(repo.okHttp, sourceId)
+                                if (nightly) {
+                                    com.jmnext.data.UpdateFetcher.nightly(repo.okHttp, sourceId)
+                                } else {
+                                    com.jmnext.data.UpdateFetcher.latest(repo.okHttp, sourceId)
+                                }
                             }.getOrNull()
                             val tried = com.jmnext.data.UpdateFetcher.lastTried
                             val tag = latest?.tag
                             checking = false
+                            val isNewer = if (nightly) {
+                                UpdateCheck.isNightlyNewer(tag, BuildConfig.VERSION_NAME)
+                            } else {
+                                UpdateCheck.isNewer(tag, BuildConfig.VERSION_NAME)
+                            }
                             result = when {
                                 tag == null -> ctx.getString(R.string.about_check_failed_src, tried)
-                                UpdateCheck.isNewer(tag, BuildConfig.VERSION_NAME) ->
+                                isNewer ->
                                     ctx.getString(R.string.about_check_new, tag).also {
                                         updatable = tag
                                         notes = latest?.notes.orEmpty()
@@ -242,7 +253,11 @@ fun AboutScreen(
                             val started = System.currentTimeMillis()
                             // 测试要测"真实的检查路径"（先网页跳转、再 API），而不是只 ping 一个 API
                             val tag = runCatching {
-                                com.jmnext.data.UpdateFetcher.latest(repo.okHttp, sourceId)?.tag
+                                if (UpdateCheck.isNightlyBuild(BuildConfig.APPLICATION_ID)) {
+                                    com.jmnext.data.UpdateFetcher.nightly(repo.okHttp, sourceId)?.tag
+                                } else {
+                                    com.jmnext.data.UpdateFetcher.latest(repo.okHttp, sourceId)?.tag
+                                }
                             }.getOrNull()
                             val ms = System.currentTimeMillis() - started
                             testing = false
@@ -276,10 +291,15 @@ fun AboutScreen(
                     // 发布页上的附件名是 Android-full-<版本>.apk，**名字里没有架构**（一个包同时含
                     // arm64 与 x86_64 的 native 库），用户按"arm64 版"去找自然找不到。
                     val isLite = BuildConfig.APPLICATION_ID.endsWith(".lite")
-                    val asset = UpdateCheck.androidAssetName(tag, lite = isLite)
+                    val isNightly = UpdateCheck.isNightlyBuild(BuildConfig.APPLICATION_ID)
+                    val asset = UpdateCheck.androidAssetName(tag, lite = isLite, nightly = isNightly)
+                    // nightly 的版本号不是 tag：它挂在固定的 rolling tag `nightly` 下
+                    val downloadTag = if (isNightly) UpdateCheck.NIGHTLY_TAG else tag
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         TextButton(onClick = {
-                            uri.openUri(UpdateSources.proxied(UpdateCheck.assetUrl(tag, asset), sourceId))
+                            uri.openUri(
+                                UpdateSources.proxied(UpdateCheck.assetUrl(downloadTag, asset), sourceId),
+                            )
                         }) {
                             Text(ctx.getString(R.string.about_download_pkg, asset))
                         }
