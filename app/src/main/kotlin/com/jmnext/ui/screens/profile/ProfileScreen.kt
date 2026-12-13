@@ -1710,7 +1710,7 @@ private fun TagHarvestCard() {
                         val r = app.tagLibrary.refreshNow()
                         Notices.success(
                             when {
-                                r.isFailure -> "更新失败：${r.exceptionOrNull()?.message ?: "网络错误"}"
+                                r.isFailure -> "更新失败，请稍后重试"
                                 r.getOrDefault(false) -> "词库已更新"
                                 else -> "已是最新词库"
                             }

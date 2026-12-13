@@ -179,7 +179,7 @@ class BuiltInDownloader(
             }.onFailure { e ->
                 _tasks.update { list ->
                     list.map {
-                        if (it.id == id) it.copy(state = State.Done, error = "转换失败：${e.message}") else it
+                        if (it.id == id) it.copy(state = State.Done, error = "转换失败，文件可能已损坏") else it
                     }
                 }
             }

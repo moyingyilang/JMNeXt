@@ -251,7 +251,8 @@ class JmRemote(
         try {
             json.decodeFromString(deserializer, payload)
         } catch (t: Throwable) {
-            throw JmException("响应解析失败：${t.message}", JmException.Kind.Parse, t)
+            // 同样别把英文堆栈甩给用户：解析失败对用户来说就是"数据有问题，稍后再试"
+            throw JmException("数据格式异常，可能是接口改版了", JmException.Kind.Parse, t)
         }
 
     /**
