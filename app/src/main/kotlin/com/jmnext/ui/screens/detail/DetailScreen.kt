@@ -1074,7 +1074,8 @@ private fun DetailHeader(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = " $likes",
+                            // 原始数字（180043）要数零；换成「18万」一眼读完
+                            text = " " + com.jmnext.data.CountFormat.short(likes),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (liked) c.accent else c.textSecondary,
                         )
