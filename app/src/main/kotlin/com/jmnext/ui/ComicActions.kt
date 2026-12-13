@@ -64,24 +64,29 @@ fun ComicActionDialog(
         text = {
             Text(
                 buildString {
-                    append("本子号 ")
-                    append(item.id)
+                    append(androidx.compose.ui.res.stringResource(R.string.block_work_id_fmt, item.id))
                     if (author.isNotEmpty()) {
-                        append("\n作者 ")
-                        append(author)
+                        append("\n")
+                        append(androidx.compose.ui.res.stringResource(R.string.block_author_fmt, author))
                     }
                 },
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
             )
         },
         confirmButton = {
-            TextButton(onClick = onBlockWork) { Text("屏蔽本作") }
+            TextButton(onClick = onBlockWork) {
+                Text(androidx.compose.ui.res.stringResource(R.string.block_action_work))
+            }
         },
         dismissButton = {
             androidx.compose.foundation.layout.Row {
-                TextButton(onClick = onDismiss) { Text("取消") }
+                TextButton(onClick = onDismiss) {
+                    Text(androidx.compose.ui.res.stringResource(R.string.block_cancel))
+                }
                 if (author.isNotEmpty()) {
-                    TextButton(onClick = onBlockAuthor) { Text("屏蔽作者") }
+                    TextButton(onClick = onBlockAuthor) {
+                        Text(androidx.compose.ui.res.stringResource(R.string.block_action_author))
+                    }
                 }
             }
         },

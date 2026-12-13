@@ -613,4 +613,11 @@
     <string name="dev_verify_local_install">Other install methods</string>
     <string name="loading_slow_hint">Slow network — still loading…</string>
     <string name="reader_chapter_index_fmt">Ch. %1$d of %2$d</string>
+    <string name="block_action_work">Block this work</string>
+    <string name="block_action_author">Block this author</string>
+    <string name="block_work_id_fmt">Work ID %1$s</string>
+    <string name="block_author_fmt">Author %1$s</string>
+    <string name="notice_blocked_work_fmt">Blocked work %1$s</string>
+    <string name="notice_blocked_author_fmt">Blocked author %1$s</string>
+    <string name="profile_update_failed">Update failed, try again later</string>
 </resources>

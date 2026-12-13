@@ -690,4 +690,11 @@
     <string name="dev_verify_local_install">替代安装方式</string>
     <string name="loading_slow_hint">网络较慢，还在加载…</string>
     <string name="reader_chapter_index_fmt">第 %1$d / %2$d 话</string>
+    <string name="block_action_work">屏蔽本作</string>
+    <string name="block_action_author">屏蔽作者</string>
+    <string name="block_work_id_fmt">本子号 %1$s</string>
+    <string name="block_author_fmt">作者 %1$s</string>
+    <string name="notice_blocked_work_fmt">已屏蔽本作 %1$s</string>
+    <string name="notice_blocked_author_fmt">已屏蔽作者 %1$s</string>
+    <string name="profile_update_failed">更新失败，请稍后重试</string>
 </resources>

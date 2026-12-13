@@ -201,13 +201,13 @@ class MainActivity : ComponentActivity() {
                                 onBlockWork = {
                                     app.repository.blockStore?.addWork(item.id)
                                     comicActionItem = null
-                                    com.jmnext.ui.Notices.success("已屏蔽本作 ${item.id}")
+                                    com.jmnext.ui.Notices.success(getString(R.string.notice_blocked_work_fmt, item.id))
                                 },
                                 onBlockAuthor = {
                                     val author = item.author.orEmpty().substringBefore(',').trim()
                                     if (author.isNotEmpty()) app.repository.blockStore?.addWord(author)
                                     comicActionItem = null
-                                    com.jmnext.ui.Notices.success("已屏蔽作者 $author")
+                                    com.jmnext.ui.Notices.success(getString(R.string.notice_blocked_author_fmt, author))
                                 },
                                 onDismiss = { comicActionItem = null },
                             )
