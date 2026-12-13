@@ -689,4 +689,5 @@
     <string name="dev_verify_more">更多信息</string>
     <string name="dev_verify_local_install">替代安装方式</string>
     <string name="loading_slow_hint">网络较慢，还在加载…</string>
+    <string name="reader_chapter_index_fmt">第 %1$d / %2$d 话</string>
 </resources>

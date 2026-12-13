@@ -452,7 +452,11 @@ fun ReaderScreen(
                             ?: if (index > 0) stringResource(R.string.reader_chapter_fmt, index) else stringResource(R.string.reader_title_fallback),
                         subtitle = buildString {
                             append(stringResource(R.string.reader_pages_fmt, payload.images.size))
-                            if (state.series.isNotEmpty()) append(" · ${index}/${state.series.size}")
+                            // 原来直接拼 "3/141"：和前面的页数连在一起，看不出是"第几话"
+                            if (state.series.isNotEmpty()) {
+                                append(" · ")
+                                append(stringResource(R.string.reader_chapter_index_fmt, index, state.series.size))
+                            }
                         },
                         navigation = {
                             IconButton(onClick = onBack) {
