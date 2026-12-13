@@ -156,6 +156,12 @@ class MainActivity : ComponentActivity() {
 
                     AmbientBackdrop {
                         JmNavHost(
+                            // 基准包专用：adb/root 可以直接落到某个路由，虚拟屏没有输入焦点时靠它翻页
+                            debugStartRoute = if (com.jmnext.BuildConfig.APPLICATION_ID.endsWith(".benchmark")) {
+                                intent?.getStringExtra("jm_start")?.takeIf { it.isNotBlank() }
+                            } else {
+                                null
+                            },
                             readerMode = readerMode,
                             onReaderModeChange = {
                                 readerMode = it

@@ -878,7 +878,11 @@ class JmRepository(
     fun coverUrl(item: ListItem): String {
         val raw = item.image?.takeIf { it.isNotBlank() }
         if (raw != null) {
-            return if (raw.startsWith("http")) raw else session.imageUrl(raw)
+            // 图床主机要等 bootstrap 完才有；深链直接进详情、或进程被回收后恢复页面时，
+            // 这里可能还没初始化。之前会抛 IllegalStateException 直接把页面打崩
+            //（实测：冷启动直达详情 → 「图床主机尚未初始化」），宁可返回空串让封面空着。
+            return if (raw.startsWith("http")) raw
+            else runCatching { session.imageUrl(raw) }.getOrDefault("")
         }
         return coverUrl(item.id, item.updateAt)
     }
@@ -892,7 +896,8 @@ class JmRepository(
      */
     fun coverUrl(id: String, updateAt: String? = null): String {
         val path = JmPaths.COVER_TEMPLATE.format(id)
-        val base = session.imageUrl(path)
+        // 同上：图床主机未就绪时返回空串，不要把「没初始化」变成一次崩溃
+        val base = runCatching { session.imageUrl(path) }.getOrNull() ?: return ""
         return if (updateAt.isNullOrBlank()) base else "$base?v=$updateAt"
     }
 

@@ -45,6 +45,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
@@ -391,8 +392,22 @@ fun JmNavHost(
     isDark: Boolean,
     uiOptions: UiOptions,
     onUiOptionsChange: (UiOptions) -> Unit,
+    /** 基准包专用：从 Intent 带上来的起始路由（见 MainActivity），正式包恒为 null。 */
+    debugStartRoute: String? = null,
 ) {
     val nav = rememberNavController()
+    // 基准包专用：`am start -n com.jmnext.benchmark/com.jmnext.MainActivity --es jm_start block`
+    // 直接落到指定路由。虚拟屏一旦拿不到输入焦点（mCurrentFocus=null），注入的点击全被丢弃，
+    // 这是唯一还能稳定检查各个页面的办法；正式包（com.jmnext）里这段永远是 null，不影响用户。
+    // 基准包专用：先正常进首页（这样 bootstrap、登录态、图床主机都会初始化），
+    // 再跳到指定路由。直接把它当 startDestination 会在初始化完成前渲染目标页，
+    // 反而看到一堆"加载中"（历史教训：直达详情曾直接崩在「图床主机尚未初始化」）。
+    if (debugStartRoute != null) {
+        LaunchedEffect(debugStartRoute) {
+            kotlinx.coroutines.delay(2500)
+            runCatching { nav.navigate(debugStartRoute) }
+        }
+    }
     val repo = LocalRepository.current
     val scope = rememberCoroutineScope()
     val entry by nav.currentBackStackEntryAsState()
