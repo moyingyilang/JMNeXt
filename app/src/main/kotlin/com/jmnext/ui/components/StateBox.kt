@@ -17,6 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,16 +42,33 @@ import com.jmnext.ui.LocalUiOptions
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
     val anim = LocalUiOptions.current.loadingAnim
+    // 慢网提示：bootstrap（主机发现 + 登录态）有时要好几秒，期间界面上只有一个转圈，
+    // 用户会以为卡死。超过 8 秒补一句说明，至少知道「它还在动」。
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(8_000)
+        slow = true
+    }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        when (anim) {
-            LoadingAnim.Classic -> GifLoading()
-            LoadingAnim.Default -> CircularProgressIndicator(
-                color = JmTheme.colors.accent,
-                strokeWidth = 2.5.dp,
-                modifier = Modifier.size(36.dp),
-            )
-            LoadingAnim.ThreeArc -> ThreeArcLoading(color = JmTheme.colors.accent)
-            LoadingAnim.Off -> Unit
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            when (anim) {
+                LoadingAnim.Classic -> GifLoading()
+                LoadingAnim.Default -> CircularProgressIndicator(
+                    color = JmTheme.colors.accent,
+                    strokeWidth = 2.5.dp,
+                    modifier = Modifier.size(36.dp),
+                )
+                LoadingAnim.ThreeArc -> ThreeArcLoading(color = JmTheme.colors.accent)
+                LoadingAnim.Off -> Unit
+            }
+            if (slow) {
+                Text(
+                    text = stringResource(R.string.loading_slow_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = JmTheme.colors.textTertiary,
+                    modifier = Modifier.padding(top = Spacing.sm),
+                )
+            }
         }
     }
 }

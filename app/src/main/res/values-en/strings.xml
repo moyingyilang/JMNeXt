@@ -611,4 +611,5 @@
     <string name="dev_verify_ok">OK</string>
     <string name="dev_verify_more">More info</string>
     <string name="dev_verify_local_install">Other install methods</string>
+    <string name="loading_slow_hint">Slow network — still loading…</string>
 </resources>

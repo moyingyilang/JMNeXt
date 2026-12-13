@@ -394,6 +394,8 @@ fun JmNavHost(
     onUiOptionsChange: (UiOptions) -> Unit,
     /** 基准包专用：从 Intent 带上来的起始路由（见 MainActivity），正式包恒为 null。 */
     debugStartRoute: String? = null,
+    /** 基准包专用：进首页后等多久再跳（毫秒）；默认 6 秒，等 bootstrap 完成。 */
+    debugStartDelayMs: Long = 6_000,
 ) {
     val nav = rememberNavController()
     // 基准包专用：`am start -n com.jmnext.benchmark/com.jmnext.MainActivity --es jm_start block`
@@ -404,7 +406,7 @@ fun JmNavHost(
     // 反而看到一堆"加载中"（历史教训：直达详情曾直接崩在「图床主机尚未初始化」）。
     if (debugStartRoute != null) {
         LaunchedEffect(debugStartRoute) {
-            kotlinx.coroutines.delay(2500)
+            kotlinx.coroutines.delay(debugStartDelayMs)
             runCatching { nav.navigate(debugStartRoute) }
         }
     }

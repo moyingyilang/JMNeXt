@@ -162,6 +162,11 @@ class MainActivity : ComponentActivity() {
                             } else {
                                 null
                             },
+                            debugStartDelayMs = if (com.jmnext.BuildConfig.APPLICATION_ID.endsWith(".benchmark")) {
+                                intent?.getIntExtra("jm_delay", 6000)?.toLong() ?: 6_000L
+                            } else {
+                                6_000L
+                            },
                             readerMode = readerMode,
                             onReaderModeChange = {
                                 readerMode = it
