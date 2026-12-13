@@ -379,14 +379,14 @@ private fun BlockCard(onOpenBlock: () -> Unit) {
     val store = LocalRepository.current.blockStore
     val rules by store?.state?.collectAsStateWithLifecycle()
         ?: remember { mutableStateOf(BlockRules()) }
-    val total = rules.words.size + rules.categories.size + rules.tags.size
+    val total = rules.total
 
     val subtitle = if (total == 0) {
         stringResource(R.string.profile_block_empty)
     } else {
         stringResource(
             R.string.profile_block_summary_fmt,
-            rules.words.size, rules.categories.size, rules.tags.size, total,
+            rules.words.size, rules.categories.size, rules.tags.size, rules.ids.size, total,
         )
     }
     // 扁平分组里的一行：和开关行同高、同一条分隔线，不再是"分组里再套一张卡"
