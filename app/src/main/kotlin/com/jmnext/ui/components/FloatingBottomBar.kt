@@ -9,8 +9,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -166,21 +164,6 @@ fun FloatingBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            // 底栏下方压一层"从透明到页面底色"的渐变。
-            // 没有它时，滚动到底部附近的内容会直接从玻璃底栏下面透出来，
-            // 和「首页/分类/搜索/下载/我的」这些标签叠在一起，读不清是哪个字。
-            .drawBehind {
-                drawRect(
-                    // 前 1/4 快速淡出、之后基本不透明：滚动内容只要挨到栏边就看不见了，
-                    // 不会出现「文字与标签叠在一起」的情况。
-                    brush = Brush.verticalGradient(
-                        // 顶端就给一半以上的遮挡；surfaceMica 自带 alpha，必须 copy 拉满
-                        0f to c.surfaceMica.copy(alpha = 0.62f),
-                        0.18f to c.surfaceMica.copy(alpha = 1f),
-                        1f to c.surfaceMica.copy(alpha = 1f),
-                    ),
-                )
-            }
             // 浮起来，但不压到系统手势条上
             .navigationBarsPadding()
             .padding(

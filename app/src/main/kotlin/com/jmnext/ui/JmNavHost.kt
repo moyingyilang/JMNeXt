@@ -59,11 +59,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -970,23 +968,8 @@ private fun DockedBottomBar(
     currentRoute: String?,
     onSelect: (MainTab) -> Unit,
 ) {
-    val mica = JmTheme.colors.surfaceMica
     GlassSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            // 贴底栏同样要压一层渐变：否则滚到底部的设置项会从半透明栏下面透出来，
-            // 和「首页/分类/搜索/下载/我的」的标签叠在一起。
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        // 顶端就给一半以上的遮挡：内容刚挨到栏边就该淡掉，
-                        // 否则文字会卡在渐变最弱的那一段上，和标签叠在一起。
-                        0f to mica.copy(alpha = 0.62f),
-                        0.18f to mica.copy(alpha = 1f),
-                        1f to mica.copy(alpha = 1f),
-                    ),
-                )
-            },
+        modifier = Modifier.fillMaxWidth(),
         level = GlassLevel.Raised,
         shape = RectangleShape,
         tinted = true,

@@ -16,9 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jmnext.ui.theme.JmTheme
@@ -45,21 +42,8 @@ fun GlassTopBar(
 ) {
     val c = JmTheme.colors
 
-    val mica = c.surfaceMica
     GlassSurface(
-        modifier = modifier
-            .fillMaxWidth()
-            // 顶栏背后压一层「从页面底色到透明」的渐变：列表滚到分区标题时，
-            // 标题会直接从半透明顶栏下面穿出来，和「JMNeXt」叠在一起（截图上很明显）。
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        0f to mica.copy(alpha = 1f),
-                        0.65f to mica.copy(alpha = 1f),
-                        1f to Color.Transparent,
-                    ),
-                )
-            },
+        modifier = modifier.fillMaxWidth(),
         level = GlassLevel.Raised,
         shape = RectangleShape,
         tinted = false,   // 纯粹的玻璃：不要暖→冷渐变层（用户明确要去掉栏上的渐变残留）
