@@ -174,11 +174,9 @@ fun FloatingBottomBar(
                     // 前 1/4 快速淡出、之后基本不透明：滚动内容只要挨到栏边就看不见了，
                     // 不会出现「文字与标签叠在一起」的情况。
                     brush = Brush.verticalGradient(
-                        0f to androidx.compose.ui.graphics.Color.Transparent,
-                        // surfaceMica 本身带透明度（深色 0x99…、浅色 0x8C…），
-                        // 直接拿来当渐变终点等于"什么都没挡"；这里取它的 RGB、把 alpha 拉满。
-                        0.25f to c.surfaceMica.copy(alpha = 0.90f),
-                        0.55f to c.surfaceMica.copy(alpha = 1f),
+                        // 顶端就给一半以上的遮挡；surfaceMica 自带 alpha，必须 copy 拉满
+                        0f to c.surfaceMica.copy(alpha = 0.62f),
+                        0.18f to c.surfaceMica.copy(alpha = 1f),
                         1f to c.surfaceMica.copy(alpha = 1f),
                     ),
                 )

@@ -962,9 +962,10 @@ private fun DockedBottomBar(
             .drawBehind {
                 drawRect(
                     brush = Brush.verticalGradient(
-                        0f to Color.Transparent,
-                        0.25f to mica.copy(alpha = 0.90f),
-                        0.55f to mica.copy(alpha = 1f),
+                        // 顶端就给一半以上的遮挡：内容刚挨到栏边就该淡掉，
+                        // 否则文字会卡在渐变最弱的那一段上，和标签叠在一起。
+                        0f to mica.copy(alpha = 0.62f),
+                        0.18f to mica.copy(alpha = 1f),
                         1f to mica.copy(alpha = 1f),
                     ),
                 )
