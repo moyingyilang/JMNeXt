@@ -53,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
@@ -697,13 +698,30 @@ private fun HomeCompactBar(
     val c = JmTheme.colors
     val visible = listState.firstVisibleItemIndex > 0
     if (!visible) return
+    val mica = JmTheme.colors.surfaceMica
     GlassSurface(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding(),
+        // 状态栏 padding 要加在**内层**：加在 GlassSurface 上会让表面本身从状态栏下方开始，
+        // 于是滚动的分区标题会露在状态栏那条缝里，和顶栏文字叠在一起（截图实测）。
+        modifier = Modifier
+            .fillMaxWidth()
+            // 和 GlassTopBar 一样压一层遮挡：否则列表文字会从半透明顶栏里透出来
+            .drawBehind {
+                drawRect(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to mica.copy(alpha = 1f),
+                        0.7f to mica.copy(alpha = 1f),
+                        1f to androidx.compose.ui.graphics.Color.Transparent,
+                    ),
+                )
+            },
         level = GlassLevel.Flyout,
         shape = RectangleShape,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
