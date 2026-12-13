@@ -313,3 +313,26 @@ internal fun networkErrorText(t: Throwable): String {
 
 /** 钉在 OkHttp 请求上的「本次请求使用的时间戳」，用于响应解密。 */
 internal data class RequestStamp(val time: Long)
+
+/**
+ * 界面上该显示的失败原因。
+ *
+ * [networkErrorText] 只处理网络层；这里再兜住两类常见情况：
+ *   - 协程超时：`Timed out waiting for 20000 ms`（withTimeout 的英文消息，用户看不懂）
+ *   - 其它异常：优先用已有的中文 message（JmException 都带中文），否则给通用兜底
+ */
+fun userFacingErrorText(t: Throwable?): String? {
+    if (t == null) return null
+    if (t is kotlinx.coroutines.TimeoutCancellationException ||
+        t.message?.contains("Timed out waiting", ignoreCase = true) == true
+    ) {
+        return "加载超时，请重试"
+    }
+    val m = t.message?.trim().orEmpty()
+    return when {
+        m.isEmpty() -> "加载失败，请重试"
+        // 英文报错一律不展示给用户
+        m.any { it.code > 127 } -> m
+        else -> if (t is java.io.IOException || t is java.net.SocketException) networkErrorText(t) else "加载失败，请重试"
+    }
+}

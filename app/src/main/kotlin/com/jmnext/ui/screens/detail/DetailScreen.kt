@@ -244,9 +244,13 @@ class DetailViewModel(
             _state.update { it.copy(loading = true, error = null) }
         }
         viewModelScope.launch {
+            // 硬超时：主机发现 + 详情请求在弱网/服务端抽风时可能长时间没有结果，
+            // 界面就只剩一个转圈。20 秒还没回来当失败处理，至少能让用户看到「重试」。
             val result = runCatching {
-                repo.bootstrap()
-                repo.album(comicId)
+                kotlinx.coroutines.withTimeout(20_000) {
+                    repo.bootstrap()
+                    repo.album(comicId)
+                }
             }
             inFlight = false
             lastFetchAt = System.currentTimeMillis()
@@ -278,7 +282,11 @@ class DetailViewModel(
                     loading = false,
                     detail = detail,
                     readEntry = entry,
-                    error = if (detail == null) result.exceptionOrNull()?.message else null,
+                    error = if (detail == null) {
+                        com.jmnext.data.remote.userFacingErrorText(result.exceptionOrNull())
+                    } else {
+                        null
+                    },
                 )
             }
             // 标签采集：用户真实打开详情时标签本来就是现成的，不额外请求
@@ -1073,7 +1081,8 @@ private fun DetailHeader(
                     }
                 }
             }
-            addTime?.takeIf { it.isNotBlank() }?.let {
+            // 服务端这一栏给的是 Unix 秒（"1797087377"），直接印出来用户看不懂。
+            formatAddTime(addTime)?.let {
                 Text(stringResource(R.string.detail_updated_fmt, it), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
         }
@@ -1618,5 +1627,24 @@ private fun ChapterPager(
                 }
             }
         }
+    }
+}
+
+/**
+ * 「更新」那一行的时间。
+ *
+ * 接口给的是 Unix 秒字符串（实测 `1797087377`），之前原样显示在界面上，
+ * 看起来像一串编号。这里转成 `yyyy-MM-dd`；本来就带日期的字符串原样保留；
+ * 既不是数字也不是日期就返回 null（宁可不显示，也不要印垃圾）。
+ */
+private fun formatAddTime(raw: String?): String? {
+    val v = raw?.trim().orEmpty()
+    if (v.isEmpty()) return null
+    val sec = v.toLongOrNull()
+    return if (sec != null && sec > 0) {
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            .format(java.util.Date(sec * 1000))
+    } else {
+        v.takeIf { it.any(Char::isLetter) }
     }
 }
