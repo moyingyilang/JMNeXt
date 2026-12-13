@@ -1507,6 +1507,7 @@ private fun DetailContent(
                             onClick = {
                                 onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                             },
+                            onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                         )
                     }
                 }

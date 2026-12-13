@@ -98,6 +98,8 @@ fun ComicCard(
      * 默认 false：不影响任何现有调用点。
      */
     updated: Boolean = false,
+    /** 长按动作：列表里长按出「屏蔽本作 / 屏蔽作者」。 */
+    onLongClick: (() -> Unit)? = null,
 ) {
     // 进入动画：首次组合时从「下方 12dp + 透明」到位（listEnter token）。
     // 只在首次出现时播一次（remember 记忆），滚动复用不会再触发，避免网格闪动。
@@ -117,10 +119,21 @@ fun ComicCard(
                 translationY = jmEnterShift
             }
             .clip(jmShape(Radius.lg))
-            .clickable(
-                interactionSource = jmPressInteraction,
-                indication = LocalIndication.current,
-                onClick = onClick,
+            .then(
+                if (onLongClick != null) {
+                    Modifier.combinedClickable(
+                        interactionSource = jmPressInteraction,
+                        indication = LocalIndication.current,
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier.clickable(
+                        interactionSource = jmPressInteraction,
+                        indication = LocalIndication.current,
+                        onClick = onClick,
+                    )
+                }
             )
             .jmPressScale(jmPressInteraction)
             .padding(bottom = Spacing.sm),
@@ -199,6 +212,8 @@ fun ComicRow(
      * 由外层容器画整块表面。这样一屏列表只有一块玻璃，而不是十几张卡叠在一起。
      */
     grouped: Boolean = false,
+    /** 长按动作（仅分组行实现；非分组行沿用 GlassSurface 的点击）。 */
+    onLongClick: (() -> Unit)? = null,
 ) {
     val c = JmTheme.colors
     if (grouped) {
@@ -214,7 +229,18 @@ fun ComicRow(
             modifier = modifier
                 .fillMaxWidth()
                 .graphicsLayer { scaleX = scale; scaleY = scale }
-                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .then(
+                    if (onLongClick != null) {
+                        Modifier.combinedClickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            onLongClick = onLongClick,
+                            onClick = onClick,
+                        )
+                    } else {
+                        Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                    }
+                )
                 .drawBehind {
                     drawLine(
                         color = c.stroke,

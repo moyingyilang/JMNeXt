@@ -66,6 +66,11 @@ class MainActivity : ComponentActivity() {
             val wallpaper by wallpaperStore.state.collectAsStateWithLifecycle()
             // 标签库译名：只影响显示。每次启动带 If-None-Match 检查一次（没变就是 304）。
             val tagNames by app.tagLibrary.names.collectAsStateWithLifecycle()
+            // 列表卡片长按菜单（全局一致的「屏蔽本作 / 屏蔽作者」入口）
+            var comicActionItem by remember { mutableStateOf<com.jmnext.data.remote.dto.ListItem?>(null) }
+            val comicActions = remember {
+                com.jmnext.ui.ComicActions { comicActionItem = it }
+            }
             LaunchedEffect(Unit) { app.tagLibrary.syncOnLaunch() }
 
             val systemDark = isSystemInDarkTheme()
@@ -128,6 +133,7 @@ class MainActivity : ComponentActivity() {
                 LocalRepository provides repository,
                 LocalTagBlocker provides app.tagBlocker,
                 LocalTagDisplay provides { raw: String -> tagNames.display(raw) },
+                com.jmnext.ui.LocalComicActions provides comicActions,
                 LocalWallpaperStore provides wallpaperStore,
                 // lite：不显示壁纸（用户要求去掉所有壁纸与模糊）。
                 // 壁纸一关，依赖它的磨砂/颗粒也自然全部消失 —— 它们的物理前提就是"背后有东西"。
@@ -177,6 +183,24 @@ class MainActivity : ComponentActivity() {
                                 prefs.uiOptions = it
                             },
                         )
+
+                        comicActionItem?.let { item ->
+                            com.jmnext.ui.ComicActionDialog(
+                                item = item,
+                                onBlockWork = {
+                                    app.repository.blockStore?.addWork(item.id)
+                                    comicActionItem = null
+                                    com.jmnext.ui.Notices.success("已屏蔽本作 ${item.id}")
+                                },
+                                onBlockAuthor = {
+                                    val author = item.author.orEmpty().substringBefore(',').trim()
+                                    if (author.isNotEmpty()) app.repository.blockStore?.addWord(author)
+                                    comicActionItem = null
+                                    com.jmnext.ui.Notices.success("已屏蔽作者 $author")
+                                },
+                                onDismiss = { comicActionItem = null },
+                            )
+                        }
                     }
                 }
             }

@@ -507,6 +507,7 @@ private fun CategoryGrid(
                 coverUrl = cover,
                 // 封面与标题随路由带给详情页：共享元素的第一帧目标矩形
                 onClick = { onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty())) },
+                onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                 sharedKey = jmComicSharedKey(comic.id),
                 modifier = Modifier.jmAnimateItem(this),
                 width = CardSizes.grid,

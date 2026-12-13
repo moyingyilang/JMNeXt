@@ -635,6 +635,7 @@ fun SearchScreen(
                             onClick = {
                                 onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                             },
+                            onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                         )
                     }
                 }
@@ -819,6 +820,7 @@ private fun SuggestionPanel(
                             onClick = {
                                 onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                             },
+                            onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                             sharedKey = jmComicSharedKey(comic.id),
                             modifier = Modifier.jmAnimateItem(this),
                         )

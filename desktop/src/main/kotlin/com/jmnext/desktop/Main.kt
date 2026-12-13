@@ -44,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.isSecondary
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -323,9 +325,12 @@ private fun HomeScreen(
 private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Unit) {
     val coverUrl = remember(item.id) { runCatching { repository.coverUrl(item) }.getOrNull() }
     val bitmap = rememberRemoteImage(coverUrl)
+    // 右键 = 长按的桌面等价物：出「屏蔽本作 / 屏蔽作者」
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
     Column(
         modifier = Modifier
+            .onSecondaryClick { menu = true }
             .jmPressable { onOpen() }
             .clip(RoundedCornerShape(Radius.lg))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
@@ -374,6 +379,38 @@ private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Un
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             modifier = Modifier.padding(top = Spacing.xxs),
+        )
+    }
+    if (menu) {
+        val author = item.author.orEmpty().substringBefore(',').trim()
+        val workBlockedMsg = tl("已屏蔽本作")
+        val authorBlockedMsg = tl("已屏蔽作者")
+        val blockWorkLabel = tl("屏蔽本作")
+        val blockAuthorLabel = tl("屏蔽作者")
+        val cancelLabel = tl("取消")
+        val idLabel = tl("本子号")
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { menu = false },
+            title = { Text(item.name.orEmpty().ifBlank { item.id }) },
+            text = { Text(idLabel + " " + item.id) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    repository.blockStore?.addWork(item.id)
+                    menu = false
+                    Notices.show(workBlockedMsg)
+                }) { Text(blockWorkLabel) }
+            },
+            dismissButton = {
+                if (author.isNotEmpty()) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        repository.blockStore?.addWord(author)
+                        menu = false
+                        Notices.show(authorBlockedMsg)
+                    }) { Text(blockAuthorLabel) }
+                } else {
+                    androidx.compose.material3.TextButton(onClick = { menu = false }) { Text(cancelLabel) }
+                }
+            },
         )
     }
 }
@@ -851,4 +888,20 @@ internal fun resolveLocale(): String {
     val fromEnv = System.getenv("JMNEXT_LANG")?.takeIf { it.isNotBlank() }
     val candidate = fromEnv?.let(::normalize) ?: normalize(java.util.Locale.getDefault().toLanguageTag())
     return supported.firstOrNull { it == candidate } ?: "zh-CN"
+}
+
+/** 桌面端的右键点击（长按的等价物）。 */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun Modifier.onSecondaryClick(onClick: () -> Unit): Modifier = this.pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press &&
+                event.button?.isSecondary == true
+            ) {
+                event.changes.forEach { it.consume() }
+                onClick()
+            }
+        }
+    }
 }

@@ -652,6 +652,7 @@ fun AccountListScreen(
                                             ComicTarget(comic.id, cover, comic.name.orEmpty())
                                         )
                                     },
+                                    onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                                     // 来源标注：本地条目会一直保留（换号/退登后仍在），
                                     // 账号条目只是登录后补充进来的，两者要能分辨
                                     badge = if (state.sources[comic.id] == "local") {

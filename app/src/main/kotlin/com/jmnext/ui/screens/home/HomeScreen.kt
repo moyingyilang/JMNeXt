@@ -353,6 +353,7 @@ private fun HomeContent(
                             onClick = {
                                 onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                             },
+                            onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                             sharedKey = if (comic.id in duplicatedComicIds) {
                                 null
                             } else {
@@ -419,6 +420,7 @@ private fun HomeContent(
                     onClick = {
                         onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
                     },
+                    onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
                 )
             }
         }

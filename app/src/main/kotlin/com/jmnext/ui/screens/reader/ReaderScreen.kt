@@ -491,6 +491,14 @@ fun ReaderScreen(
                                     },
                                 )
                                 DropdownMenuItem(
+                                    text = { Text("屏蔽本作") },
+                                    onClick = {
+                                        menuOpen = false
+                                        repo.blockStore?.addWork(comicId)
+                                        com.jmnext.ui.Notices.success("已屏蔽本作 $comicId")
+                                    },
+                                )
+                                DropdownMenuItem(
                                     text = {
                                         Text(
                                             if (readerComicRenderMode.value == ComicRenderMode.Grayscale) {
