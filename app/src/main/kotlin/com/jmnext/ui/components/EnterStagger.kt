@@ -15,6 +15,9 @@ import com.jmnext.LiteFeatures
 import com.jmnext.ui.theme.rememberJmMotion
 import kotlin.math.min
 
+/** 参与逐项入场的最大条目数（约一屏）。 */
+private const val STAGGER_MAX_ITEMS = 8
+
 /**
  * 列表条目的**首次入场**：淡入 + 轻微上浮，并按序号错开。
  *
@@ -34,6 +37,10 @@ import kotlin.math.min
 @Composable
 fun Modifier.jmEnterStagger(index: Int): Modifier {
     if (!LiteFeatures.itemAnimations) return this
+    // 只给首屏那一屏幕的条目播入场。懒列表滚出屏幕后条目会被回收，
+    // 再滚回来是**重新组合**，`remember` 里的状态也跟着没了 ——
+    // 不加这个门槛，往回翻的时候每一屏都会再淡入一次，像是页面在闪。
+    if (index >= STAGGER_MAX_ITEMS) return this
     val motion = rememberJmMotion()
     val spec = motion.listEnter
     // 减少动画时 token 会退化成 120ms 的淡入：此时只做透明度，不做位移
@@ -45,7 +52,7 @@ fun Modifier.jmEnterStagger(index: Int): Modifier {
         // 时长/曲线仍取 token（不同风格快慢不同），只额外加一个按序号的延迟
         animationSpec = tween(
             durationMillis = spec.durationMillis,
-            delayMillis = min(index, 7) * 30,
+            delayMillis = min(index, STAGGER_MAX_ITEMS - 1) * 30,
             easing = spec.easing,
         ),
         label = "jmEnterStagger",

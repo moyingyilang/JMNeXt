@@ -966,18 +966,18 @@ private fun PagedReader(
         pageSettle.animateTo(1f, com.jmnext.ui.theme.M3Motion.defaultSpatial())
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                scaleX = pageSettle.value
-                scaleY = pageSettle.value
-            },
-    ) {
+    Box(Modifier.fillMaxSize()) {
         HorizontalPager(
             state = pagerState,
             userScrollEnabled = !zoomed,
-            modifier = Modifier.fillMaxSize(),
+            // 落页微动效只作用于**画面本身**：之前这一层包住了整屏，
+            // 页码指示器也跟着一起缩，读者会看到「页没动、页码在放大」。
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = pageSettle.value
+                    scaleY = pageSettle.value
+                },
         ) { pageIndex ->
             ZoomableReaderImage(
                 image = payload.images[pageIndex],
@@ -1110,9 +1110,20 @@ private fun ReaderImage(
 
     // 占位高度取「最可信的那个比例」：按 URL 记住的最准，其次本作品最近实测的，
     // 最后才是兜底常数。顺序不能反 —— 常数只是没有信息时的赌注，而**猜错就是一次跳动**。
-    val ratio = PageRatioMemory.ratioFor(image.image)
+    val rememberedRatio = PageRatioMemory.ratioFor(image.image)
         ?: PageRatioMemory.albumRatio(aid)
         ?: placeholderRatio
+
+    // **按比例定高**（只有连续滚动模式需要，翻页模式是整屏 Fit）：
+    // 之前这套是"外层 Box 不限高 + Image fillMaxSize + ContentScale.FillWidth"，
+    // 结果布局高度取的是**解码后的像素高**，而 FillWidth 只把宽度铺满 ——
+    // 高度对不上，超出的部分就被列表条目裁掉了，滚动时表现为"页面被截取"，
+    // 且每页实际高度与占位高度不一致，图到了还会跳一下。
+    // 现在整条链路只认一个比例：画家给出的真实比例 > 记下来的比例 > 兜底常数。
+    val intrinsicRatio = painter.intrinsicSize
+        .takeIf { it.isSpecified && it.width > 0f && it.height > 0f }
+        ?.let { it.width / it.height }
+    val ratio = intrinsicRatio ?: rememberedRatio
 
     // 图到位后把实测比例记下来。这一页自己已经跳完了，但它能让**后面还没加载的页**
     // 一上来就占对高度 —— 这才是「不再被弹走」的关键。
@@ -1134,7 +1145,13 @@ private fun ReaderImage(
         }
     }
 
-    Box(modifier) {
+    // FillWidth + 固定比例 = 正好铺满，不裁切；翻页模式（Fit）仍交给 fillMaxSize 整屏适配
+    val sized = if (contentScale == ContentScale.FillWidth && ratio != null) {
+        modifier.aspectRatio(ratio)
+    } else {
+        modifier
+    }
+    Box(sized) {
         Image(
             painter = painter,
             contentDescription = stringResource(R.string.reader_page_fmt, image.page),
