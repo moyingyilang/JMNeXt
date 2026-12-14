@@ -11,6 +11,7 @@ import com.jmnext.ui.screens.random.RandomListScreen
 import com.jmnext.ui.screens.notifications.NotificationsScreen
 import android.net.Uri
 import android.os.Build
+import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -462,22 +463,26 @@ fun JmNavHost(
     // 用 Animatable 而不是普通状态：手势过程中 snapTo 精确跟手（不加插值、不滞后），
     // 手势取消时再 animateTo 回 1.0 —— 否则松手会"啪"地跳回不透明（反馈里的"取消后跳一下"）。
     val backFeedback = remember { Animatable(0f) }
+    // 手势从哪一侧边缘开始：内容跟着往那一侧让一点（像被手指推着），
+    // 否则"只淡不缩"在应用内返回时几乎看不出变化。只做位移、不做缩放。
+    var backDir by remember { mutableStateOf(1f) }
     val canGoBack = nav.previousBackStackEntry != null
 
-    // **我们自己这层"跟手淡出"要不要画** —— 只在"系统没有这一层"的系统版本上画。
+    // **我们自己这层"跟手淡出"要不要画** —— Android 13（API 33）起都画。
     //
-    // Android 15（API 35）起，系统级预测性返回动画（返回桌面 / 跨 Activity / 跨任务）对
-    // targetSdk ≥ 35 的应用**默认开启**：返回手势进行中，是**系统在窗口层面**把整个应用
-    // 推开（本应用 targetSdk = 36，清单里也显式写着 enableOnBackInvokedCallback="true"）。
-    // 那一层应用关不掉，也不该关 —— 我们再叠一层整页 alpha，就是同一件事做两遍。
-    // 所以 35+ 上这一项直接不生效（设置页里也如实写出来，见 ProfileScreen）。
+    // 之前把 Android 15+ 关掉了，理由是"系统会在窗口层面推动整个应用"。
+    // 那只说对了**跨 Activity** 的那一半（返回桌面 / 切应用，本应用 targetSdk = 36，
+    // 清单里 enableOnBackInvokedCallback="true"）：那一层确实由系统做，应用也关不掉。
+    // 但**应用内**的返回（详情 → 列表、阅读 → 详情）根本没有窗口切换，系统需要应用自己
+    // 注册 OnBackAnimationCallback 才会跟手 —— 我们把 handler 禁用了，于是那条返回手势
+    // 全程毫无反馈，松手才"啪"地跳回去，看起来就不像人手在操作。
     //
-    // Android 13 / 14（API 33–34）系统默认没有，才轮到我们这层作为可选增强；
-    // 更早的系统连 BackEvent 都没有，没有"跟手"可言，注册它只会白白抢走 NavHost 的返回。
+    // androidx 的 PredictiveBackHandler 在 API 34+ 走的正是 OnBackAnimationCallback。
+    // 现在 33+ 一律开启：应用内由我们这层跟手，跨 Activity 时 canGoBack=false（handler
+    // enabled=false）自动让给系统，两层不会叠。
     val ownBackFeedback =
         uiOptions.predictiveBack &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     // 这一项从"开"变成"关"（用户拨开关、或系统版本不吃这一套）时把跟手值归零。
     // 手势进行到一半把开关关掉的话，收尾那段 animateTo 会随着 handler 一起被取消，
@@ -578,6 +583,8 @@ fun JmNavHost(
                     // backFeedback，不可能留下任何残影。
                     val p = if (ownBackFeedback) backFeedback.value else 0f
                     alpha = 1f - 0.35f * p
+                    // 跟手位移：最多让出屏宽的 6%，方向取决于从哪边开始划
+                    translationX = backDir * 0.06f * size.width * p
                 },
         ) {
             NavHost(
@@ -937,7 +944,10 @@ fun JmNavHost(
         // 返回手势一定落到 NavHost 那一个上。
         PredictiveBackHandler(enabled = ownBackFeedback && canGoBack) { progress ->
             try {
-                progress.collect { backEvent -> backFeedback.snapTo(backEvent.progress) }
+                progress.collect { backEvent ->
+                    backFeedback.snapTo(backEvent.progress)
+                    backDir = if (backEvent.swipeEdge == androidx.activity.BackEventCompat.EDGE_LEFT) 1f else -1f
+                }
                 // 手势走完 → 真正出栈
                 nav.popBackStack()
             } finally {

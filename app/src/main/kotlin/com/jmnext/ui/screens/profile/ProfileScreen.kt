@@ -640,28 +640,20 @@ private fun AppearanceCard(
             onCheckedChange = { onUiOptionsChange(uiOptions.copy(monetBlur = it)) },
         )
 
-        // 预测性返回：这一项**只在"系统自己没有这一层"的版本上**有意义（Android 13 / 14）。
+        // 预测性返回：Android 13（API 33）起这一项都生效。
         //
-        //  · Android 15（API 35）起，系统级预测性返回对 targetSdk ≥ 35 的应用默认开启，
-        //    是**系统在窗口层面**推整个应用（本应用 targetSdk = 36），应用关不掉。
-        //    那时再叠我们这层跟手淡出就是同一件事做两遍 —— JmNavHost 在 35+ 上不生效。
-        //  · Android 12 及更早没有预测性返回手势，这一项没有可跟的手。
-        //
-        // 这两种情况都**置灰并写清原因**：与其让用户"关掉了还看到返回动作"以为开关坏了，
-        // 不如如实说明。开关的**存值**保留不动（换回 Android 13 / 14 的设备仍按原样生效）。
-        val predictiveBackUsable =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
+        // 之前把 Android 15+ 置灰了，但那只是**跨 Activity** 的返回由系统在窗口层推动；
+        // **应用内**返回（详情 → 列表）仍需应用自己注册回调才跟手，禁掉后那条手势
+        // 全程没有反馈（见 JmNavHost 里 ownBackFeedback 的注释）。
+        // 所以 35+ 不再置灰；只有 Android 12 及更早没有 BackEvent，才置灰并写明原因。
+        val predictiveBackUsable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
         OptionSwitch(
             title = stringResource(R.string.appearance_predictive_back),
-            desc = when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM ->
-                    stringResource(R.string.appearance_predictive_android15)
-                predictiveBackUsable ->
-                    // 1.4.3 起跟手阶段只做淡、不做缩放（缩放会把整页内容连同封面一起缩），
-                    // 文案也必须跟着改 —— 否则用户会去找那个"缩小"。
-                    stringResource(R.string.appearance_predictive_on)
-                else -> stringResource(R.string.appearance_predictive_unsupported)
+            desc = if (predictiveBackUsable) {
+                // 跟手阶段只做淡、不做缩放（缩放会把整页内容连同封面一起缩）
+                stringResource(R.string.appearance_predictive_on)
+            } else {
+                stringResource(R.string.appearance_predictive_unsupported)
             },
             checked = uiOptions.predictiveBack,
             enabled = predictiveBackUsable,
