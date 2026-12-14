@@ -308,50 +308,72 @@ internal fun slidingTabRoutesOf(routes: List<String?>): Set<String> {
 /**
  * 进入态。
  *
- * Tab 之间切换时**从目标 Tab 所在的那一侧滑入**（往右切就从右边进），
- * 其余情况仍是淡入 —— 整屏页面之间没有位移可言（见 [jmSharedElement] 那段规则）。
+ * Tab 之间切换时**从目标 Tab 所在的那一侧滑入**（往右切就从右边进）。
+ *
+ * 其余目的地（详情/阅读/评论/设置…）同样是整屏页面，但**有明确的来去方向**：
+ * - 前进（push）：新页从右侧整屏滑入，旧页向左让出 30% 并淡出；
+ * - 返回（pop）：上一页从左侧 30% 处回到原位，当前页向右整屏滑出并淡出。
+ *
+ * 2.6.1.2 之前这里是 `fadeIn + scaleIn(0.97)` / `fadeOut + scaleOut(0.98)`：
+ * 返回时看到的就是"整页缩小一下、然后没了"，既没有方向也没有"回到上一页"的意思
+ * （用户原话：缩小，然后 do nothing）。整页缩放还会把内容连同封面一起缩，
+ * 而退出时该动的只有那张封面（共享元素）。现在缩放全部去掉，改回真实的空间位移。
  */
 private fun enterFor(
     initialRoute: String?,
     targetRoute: String?,
     motion: MotionSpec,
     reduceMotion: Boolean = false,
+    pop: Boolean = false,
 ): EnterTransition {
     val shift = tabShiftOf(initialRoute, targetRoute)
     // 系统要求减少动画：退化为极短淡入（120ms），不取消"发生了变化"的反馈
     if (reduceMotion) return fadeIn(tween(120, easing = JmEasing.standard))
-    // 非 Tab（进入详情/阅读等）：不只是淡入，加一点**从 0.97 放大**，
-    // 像"这张卡被掀开"而不是换了一张图 —— 与共享元素的封面动画同向。
     if (shift == 0) {
-        return fadeIn(JmSpring.page) + scaleIn(
-            animationSpec = JmSpring.page,
-            initialScale = 0.97f,
-        )
+        return if (pop) {
+            // 返回：上一页从左侧三分之一处滑回原位
+            slideInHorizontally(pageSlideSpec(motion)) { -it / 3 } + fadeIn(pageFadeSpec(motion))
+        } else {
+            slideInHorizontally(pageSlideSpec(motion)) { it } + fadeIn(pageFadeSpec(motion))
+        }
     }
     return slideInHorizontally(tabSlideSpec(motion, reduceMotion)) { width ->
         tabSlideEnterOffset(shift, width)
     }
 }
 
-/** 退出态：Tab 之间切换时朝相反的一侧滑出，其余情况淡出。 */
+/** 退出态：Tab 之间切换时朝相反的一侧滑出；整屏页面按 push / pop 向相反方向滑出。 */
 private fun exitFor(
     initialRoute: String?,
     targetRoute: String?,
     motion: MotionSpec,
     reduceMotion: Boolean = false,
+    pop: Boolean = false,
 ): ExitTransition {
     val shift = tabShiftOf(initialRoute, targetRoute)
     if (reduceMotion) return fadeOut(tween(120, easing = JmEasing.standard))
     if (shift == 0) {
-        return fadeOut(JmSpring.snap) + scaleOut(
-            animationSpec = JmSpring.snap,
-            targetScale = 0.98f,
-        )
+        return if (pop) {
+            // 返回：当前页向右整屏滑出——"回到上一页"的方向感来自这里
+            slideOutHorizontally(pageSlideSpec(motion)) { it } + fadeOut(pageFadeSpec(motion))
+        } else {
+            slideOutHorizontally(pageSlideSpec(motion)) { -it / 3 } + fadeOut(pageFadeSpec(motion))
+        }
     }
     return slideOutHorizontally(tabSlideSpec(motion, reduceMotion)) { width ->
         tabSlideExitOffset(shift, width)
     }
 }
+
+/** 整屏页面位移用的弹簧：与 Tab 横滑同一套空间弹簧（不缩放）。 */
+private fun pageSlideSpec(motion: MotionSpec): FiniteAnimationSpec<IntOffset> =
+    if (motion.springy) com.jmnext.ui.theme.M3Motion.defaultSpatial<IntOffset>()
+    else tween(durationMillis = (motion.base * 1.1f).toInt().coerceIn(150, 400), easing = motion.enter)
+
+/** 整屏页面淡入淡出：用 M3 的 effects 弹簧（临界阻尼，不过冲——透明度不该晃）。 */
+private fun pageFadeSpec(motion: MotionSpec): FiniteAnimationSpec<Float> =
+    if (motion.springy) com.jmnext.ui.theme.M3Motion.defaultEffects<Float>()
+    else tween(durationMillis = (motion.base * 1.1f).toInt().coerceIn(150, 400), easing = motion.enter)
 
 /**
  * Tab 横滑的动画规格 —— 进入与退出**用同一个**。
@@ -610,16 +632,16 @@ fun JmNavHost(
                 // 四段转场共用同一份方向计算：Tab 切换既有 push（点底栏）也有 pop
                 // （详情页的标签 push 到搜索页后退回），两边用同一几何，来回才对称。
                 enterTransition = {
-                    enterFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion)
+                    enterFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion, pop = false)
                 },
                 exitTransition = {
-                    exitFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion)
+                    exitFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion, pop = false)
                 },
                 popEnterTransition = {
-                    enterFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion)
+                    enterFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion, pop = true)
                 },
                 popExitTransition = {
-                    exitFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion)
+                    exitFor(initialState.destination.route, targetState.destination.route, motion, reduceMotion, pop = true)
                 },
             ) {
                 composable(MainTab.Home.route) {
