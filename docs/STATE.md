@@ -1519,3 +1519,11 @@ tag `v2.1.9` → `45adbb72`（发布时 HEAD 一致），**15 个附件**，正�
 - 2.6.1.1：2.6.1 的顶栏/底栏/阅读页底栏在内容上刷了 `surfaceMica` 不透明渐变，玻璃背面被纯色顶掉、
   边缘出现雾状分界；全部撤掉，回到玻璃自身不透明度压内容（与 2.6.0 渲染一致）。
   教训：遮罩要画在玻璃**里面**（tint）或干脆靠玻璃档位，不要用 `drawBehind` 在内容上刷色。
+- 2026-12：**JMNeXt 进入维护阶段**（README 有专节）。功能新增放慢，以修 bug / 跟协议 / 界面细节为主；
+  激进的数据结构演进转到衍生项目 **MultiComiX**（沿用 JMNeXt 的界面/主题/组件与 AGPL-3.0；
+  数据层从单源走向多源可插拔）。JMNeXt 不引入多源架构，保持单源稳定。
+  `MultiComiX` 仓库：<https://github.com/moyingyilang/MultiComiX>。
+- 2.6.1.2（2026-12-13，维护阶段前最后一版）：动效令牌化（M3Motion / MiuixMotion）、
+  首页顶栏跟滚动连续收起、详情 hero 删除模糊背景与蒙板斜坡、非 Tab 页面转场改横向滑移、
+  **关闭预测性返回**（manifest `enableOnBackInvokedCallback=false`，删掉整套相关代码，
+  去掉 Android 15+ 系统窗口缩小动画）、桌面端同步（路由滑移 + 封面去缩放）。
