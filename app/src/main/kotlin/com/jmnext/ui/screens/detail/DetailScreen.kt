@@ -65,7 +65,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -966,34 +965,27 @@ private fun DetailHeader(
     // 2.6.1.2 起 hero 背后什么都不画：没有模糊封面、没有渐变蒙板。
     // 封面缩略图与标题直接压在页面背景上（浅色 #F2F3F5 / 深色 #000000，跟着主题走）。
     Box(Modifier.fillMaxWidth()) {
-        // 渐变蒙板（按用户要求加回；这是删除前的版本）。
-        // 深色：0.10 → 0.92 斜坡，画到 hero 底 + 列表项间距（深色下这一版是对的）。
-        // 浅色：均匀 0.55、只盖封面那块、末尾 20% 淡回透明（浅色下不会出现白色色带）。
-        val veilDark = c.backdrop.first().luminance() < 0.5f
+        // 渐变蒙板：**深色与浅色同形**，都是「越往上越实、往下淡出」。
+        //
+        // 之前两套主题是不一样的：深色画 0.10 → 0.92 的斜坡（越往下越黑，到 hero 底还往下
+        // 延伸 16dp），浅色是均匀 0.55 再淡出（越往上越实）。同样是蒙板，方向相反，
+        // 深色里那条黑带和浅色里那条白带就是同一个问题的两面。
+        // 现在统一成浅色的样子：只盖封面那一块（顶部留白 + 120dp × 4:3），
+        // 前 80% 均匀 0.55，最后 20% 淡回透明。颜色仍取 backdrop（浅色近白、深色纯黑），
+        // 所以深色下是"越往上越实、往下淡出"的暗色版本，方向与浅色一致。
         val veilEndPx = with(androidx.compose.ui.platform.LocalDensity.current) {
-            if (veilDark) Spacing.lg.toPx()
-            else (Spacing.xl + 120.dp * (4f / 3f)).toPx()
+            (Spacing.xl + 120.dp * (4f / 3f)).toPx()
         }
         Box(
             Modifier.matchParentSize().drawBehind {
-                val endY = if (veilDark) size.height + veilEndPx else veilEndPx
                 drawRect(
-                    brush = if (veilDark) {
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to c.backdrop.first().copy(alpha = 0.10f),
-                            1f to c.backdrop.first().copy(alpha = 0.92f),
-                            startY = 0f,
-                            endY = endY,
-                        )
-                    } else {
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to c.backdrop.first().copy(alpha = 0.55f),
-                            0.80f to c.backdrop.first().copy(alpha = 0.55f),
-                            1f to androidx.compose.ui.graphics.Color.Transparent,
-                            startY = 0f,
-                            endY = endY,
-                        )
-                    },
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to c.backdrop.first().copy(alpha = 0.55f),
+                        0.80f to c.backdrop.first().copy(alpha = 0.55f),
+                        1f to androidx.compose.ui.graphics.Color.Transparent,
+                        startY = 0f,
+                        endY = veilEndPx,
+                    ),
                 )
             },
         )
