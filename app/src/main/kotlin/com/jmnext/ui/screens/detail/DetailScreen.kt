@@ -65,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -953,8 +954,6 @@ private fun DetailHeader(
     /** 为空表示还没有数据：不显示点赞按钮（它要联网，加载态画出来也点不了）。 */
     onLike: (() -> Unit)?,
     onBlockAuthor: (() -> Unit)?,
-    /** 首项滚动偏移（px）：只用于背后模糊封面的视差（前景不位移、不缩放）。 */
-    parallaxPx: Float = 0f,
 ) {
     val c = JmTheme.colors
     // HyperOS 式 hero（2.4.0）：封面自身做背景并高斯模糊，前景再放封面与标题。
@@ -964,33 +963,40 @@ private fun DetailHeader(
     //
     // 背景放 1.15 倍：位移让它的上边缘往下走时，不会在 hero 顶部露出空白。
     // （2.6.1.2 起没有渐变蒙板，原因见下面那一大段注释。）
+    // 2.6.1.2 起 hero 背后什么都不画：没有模糊封面、没有渐变蒙板。
+    // 封面缩略图与标题直接压在页面背景上（浅色 #F2F3F5 / 深色 #000000，跟着主题走）。
     Box(Modifier.fillMaxWidth()) {
-        AsyncImage(
-            model = coverUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .matchParentSize()
-                .graphicsLayer {
-                    translationY = parallaxPx * 0.45f
-                    scaleX = 1.15f
-                    scaleY = 1.15f
-                }
-                .blur(28.dp)
-                .alpha(0.45f),
+        // 渐变蒙板（按用户要求加回；这是删除前的版本）。
+        // 深色：0.10 → 0.92 斜坡，画到 hero 底 + 列表项间距（深色下这一版是对的）。
+        // 浅色：均匀 0.55、只盖封面那块、末尾 20% 淡回透明（浅色下不会出现白色色带）。
+        val veilDark = c.backdrop.first().luminance() < 0.5f
+        val veilEndPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+            if (veilDark) Spacing.lg.toPx()
+            else (Spacing.xl + 120.dp * (4f / 3f)).toPx()
+        }
+        Box(
+            Modifier.matchParentSize().drawBehind {
+                val endY = if (veilDark) size.height + veilEndPx else veilEndPx
+                drawRect(
+                    brush = if (veilDark) {
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to c.backdrop.first().copy(alpha = 0.10f),
+                            1f to c.backdrop.first().copy(alpha = 0.92f),
+                            startY = 0f,
+                            endY = endY,
+                        )
+                    } else {
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to c.backdrop.first().copy(alpha = 0.55f),
+                            0.80f to c.backdrop.first().copy(alpha = 0.55f),
+                            1f to androidx.compose.ui.graphics.Color.Transparent,
+                            startY = 0f,
+                            endY = endY,
+                        )
+                    },
+                )
+            },
         )
-        // **没有渐变蒙板了**（删掉了）。
-        //
-        // 它是为了解决"文字压在封面上读不清"而加的补丁，但它的颜色只能取页面底色（backdrop）：
-        // 浅色是 #F2F3F5 → 底部堆出一条白色色带；深色是 #000000 → 底部堆成一条黑带。
-        // 同一个斜坡在两种主题下是两种毛病，只能来回改参数——这就是之前反复翻车的根源。
-        //
-        // 而 hero 背后那张封面本来就带 `alpha 0.45`：它已经让 55% 的页面底色透上来，
-        // 也就是说文字背后的实际亮度天然跟着主题走（浅色发亮、深色发暗）。
-        // 蒙板只是在这之上又盖了一层同色，纯属多余。
-        //
-        // 去掉之后：浅色没有白带、深色没有黑带，也没有需要按主题分支的逻辑。
-        // 标题/作者用的是 c.text（浅色深字、深色浅字），压在 45% 透明度的模糊封面上对比度足够。
         Row(
             modifier = Modifier.fillMaxWidth().padding(
                 start = Spacing.lg,
@@ -1130,19 +1136,6 @@ private fun DetailContent(
     // 默认停在第一章所在的那一页目录
     var chapterPage by rememberSaveable { mutableIntStateOf(0) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    // hero 视差（2.4.0）：首项滚动时让 hero 走得比正文慢一点（0.45 的滞后），
-    // 形成"封面在后面、内容在前面"的层次；**不做缩放**（缩放会把封面和标题一起吹大）。
-    // 滚过第一屏后归零，不影响其它项。
-    val heroParallax by remember {
-        derivedStateOf {
-            if (listState.firstVisibleItemIndex == 0) {
-                listState.firstVisibleItemScrollOffset.toFloat()
-            } else {
-                0f
-            }
-        }
-    }
 
     LazyColumn(
         state = listState,
@@ -1178,7 +1171,6 @@ private fun DetailContent(
                 // 还没有数据时不显示点赞按钮：它要联网，画出来也点不了
                 onLike = if (detail == null) null else onLike,
                 onBlockAuthor = detail?.author?.firstOrNull()?.let { first -> { onBlockAuthor(first) } },
-                parallaxPx = with(density) { heroParallax },
             )
         }
 
