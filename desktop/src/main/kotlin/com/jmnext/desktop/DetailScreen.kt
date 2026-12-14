@@ -340,10 +340,8 @@ fun DetailScreen(
             ) {
                 val coverUrl = remember(d.id) { runCatching { repository.coverUrl(d.id) }.getOrNull() }
                 val bitmap = rememberRemoteImage(coverUrl)
-                // 封面进入的近似共享元素效果：从略小、透明放大到原尺寸。
-                // 与真正的共享元素（SharedTransitionLayout + sharedElement）不同：它不是从列表封面位置
-                // 连续过渡过来，而是在详情页内做一次有方向的入场。真正的共享元素需要把 scope 从根部
-                // 一路传到两个页面，改动面大，留作后续。
+                // 封面淡入（只做透明度）。Android 详情页的 hero 已经去掉缩放；
+                // 这里跟着去掉，封面不再从 0.94 鼓到 1。
                 val coverIn by animateFloatAsState(
                     targetValue = if (bitmap != null) 1f else 0f,
                     animationSpec = tween(durationMillis = JmMotion.base, easing = Motion.Enter),
@@ -358,7 +356,9 @@ fun DetailScreen(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     if (bitmap != null) {
-                        Image(bitmap, contentDescription = d.name, modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 0.94f + 0.06f * coverIn; scaleY = 0.94f + 0.06f * coverIn; alpha = coverIn }.graphicsLayer { scaleX = 0.94f + 0.06f * coverIn; scaleY = 0.94f + 0.06f * coverIn; alpha = coverIn }, contentScale = ContentScale.Crop)
+                        // 只淡入，不缩放：封面从 0.94 放大到 1 会让整张图"鼓"一下，
+                        // 与 Android 详情页 hero 去掉缩放后的做法保持一致。
+                        Image(bitmap, contentDescription = d.name, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = coverIn }, contentScale = ContentScale.Crop)
                     }
                 }
 

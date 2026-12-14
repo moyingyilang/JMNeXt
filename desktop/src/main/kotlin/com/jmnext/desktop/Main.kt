@@ -63,6 +63,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -416,6 +417,15 @@ private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Un
 }
 
 /** 桌面端的页面栈（2.0.0 第一版：就两个页面，用手写状态机而不是导航库）。 */
+/** 页面层级：前进往更深一层走、返回往浅一层走 —— 只用来决定路由转场的滑移方向。 */
+private fun screenDepth(s: Screen): Int = when (s) {
+    is Screen.Home -> 0
+    is Screen.Login -> 1
+    is Screen.Page -> 1
+    is Screen.Detail -> 1
+    is Screen.Reader -> 2
+}
+
 private sealed interface Screen {
     data object Home : Screen
     data class Detail(val id: String, val title: String) : Screen
@@ -555,8 +565,17 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                     targetState = screen,
                     modifier = Modifier.fillMaxSize(),
                     transitionSpec = {
-                        (fadeIn(enterFade) + slideInHorizontally(enterSlide) { it / 14 })
-                            .togetherWith(fadeOut(exitFade))
+                        // 与 Android 2.6.1.2 的整屏转场对齐：按层级判断前进/返回，用**滑移**表达方向，
+                        // 不再"各级别都从右边滑一点进来 + 淡出"（那样返回和前进看起来一模一样）。
+                        // 层级：Home 0 / 页面与详情 1 / 阅读 2。
+                        val back = screenDepth(targetState) < screenDepth(initialState)
+                        if (back) {
+                            (fadeIn(enterFade) + slideInHorizontally(enterSlide) { -it / 3 })
+                                .togetherWith(fadeOut(exitFade) + slideOutHorizontally(enterSlide) { it })
+                        } else {
+                            (fadeIn(enterFade) + slideInHorizontally(enterSlide) { it })
+                                .togetherWith(fadeOut(exitFade) + slideOutHorizontally(enterSlide) { -it / 3 })
+                        }
                     },
                     label = "route",
                 ) { target ->
