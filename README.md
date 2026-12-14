@@ -6,6 +6,17 @@ JMComic 的第三方客户端，Kotlin + Compose 写的。Android 是主项目�
 
 起因很简单：官方客户端的广告和推荐位太吵，桌面端又没有。顺手也想拿 Compose Multiplatform 练个手，于是就变成了现在这样。
 
+## 维护阶段（2026-12 起）
+
+**JMNeXt 从 2026-12 起进入维护阶段。** 功能新增会明显放慢，之后以修 bug、跟协议、修界面细节为主；
+不保证发版频率，也不承诺路线图。
+
+激进的数据结构演进（多内容源统一、跨源收藏/历史、能力位等）**转到 [MultiComiX](https://github.com/moyingyilang/MultiComiX)** ——
+它是 JMNeXt 的衍生/继承项目：沿用同一套界面、主题与组件（同一作者、同一许可证 AGPL-3.0），
+但数据层从"单源"走向"多源可插拔"。JMNeXt 这边**不引入多源架构**，保持单源、稳定优先。
+
+两边的关系是"接棒"而不是"替代"：JMNeXt 继续按现有形态维护与发布；想要多源、想试新数据结构去 MultiComiX。
+
 ## 能干什么
 
 - 看：阅读页、章节切换、预取、横翻与纵滚，图片反切片还原
@@ -20,7 +31,13 @@ JMComic 的第三方客户端，Kotlin + Compose 写的。Android 是主项目�
 
 ## 下载
 
-都在 [Releases](https://github.com/moyingyilang/JMNeXt/releases)。附件名是 `<平台>-<架构>-<版本>`，Android 固定叫 `Android-full-<版本>.apk`，lite 同理。每个版本 21 个附件：15 个标准包 + 2 个 Android 追踪包 + 4 个桌面调试包。
+都在 [Releases](https://github.com/moyingyilang/JMNeXt/releases)。附件名统一为
+`JMNeXt-<版本>_<平台>.<架构>[.<类型>].<扩展名>`，每个版本 18 个附件：
+
+- Android：`_android.universal.{full,lite}.{release,tracer}.apk`（4 个；`release` 是正式包，`tracer` 是同代码不混淆的排障包，可并存）
+- Linux：`_linux.{arm64,x86_64}.standard.{AppImage,deb,rpm,tar.gz}`（8 个）
+- Windows：`_windows.{arm64,x64}.{zip,exe}`、`_windows.universal.exe`（5 个）
+- `SHA256SUMS.txt`（1 个）
 
 Linux 便携包：
 
@@ -42,6 +59,24 @@ Windows 解压后双击 `jmnext.bat`，或者直接双击单体 exe。包里自�
 
 Android 装上就能用。`full` 和 `lite` 的包名不同，可以同时装；数据不共享，这点是故意的。
 
+## 里程碑
+
+按真实发布记录整理，细节见 [CHANGELOG.md](CHANGELOG.md)。
+
+| 时间 | 版本 | 里程碑 |
+| --- | --- | --- |
+| 2026-10 | 1.1.2 | 漫画侧功能与官方客户端对齐（首个合并的 PR） |
+| 2026-10-25 | 2.2.0 | **动效体系化**：时长/曲线收成 token，尊重系统"减少动画"；跟随官方 2.1.12 协议 |
+| 2026-11-14 | 2.3.0 | **双端多语言**：安卓全文案迁入字符串资源，新增 6 个语言；桌面端七语言 |
+| 2026-11 | 2.3.1 / 2.3.2 | 搜索语法、屏蔽命中就地移除、双端分享/复制 |
+| 2026-12-06 | 2.4.0 | **内置下载器 + 下载页**、整部包格式处理、首页 Bento、hero 视差、分组列表 |
+| 2026-12-08 | 2.5.0 | **标签采集**：默认关闭，只上传作品 id + 标签原文 + 随机去重码 |
+| 2026-12-13 | 2.5.1 | 标准化桌面打包（18 件资产）；修 2.5.0 启动崩溃（R8 strip Room 构造） |
+| 2026-12-13 | 2.6.0 | **增强标签库**（标签显示中文名）与**按本子号屏蔽** |
+| 2026-12-13 | 2.6.1 | 错误提示说人话、数字缩写、阅读页副标题、桌面端非中文默认英文（回应 AppImage 目录收录 PR） |
+| 2026-12 | 2.6.1.1 / 2.6.1.2 | 修玻璃栏发雾、详情 hero、页面转场改滑移、去掉预测性返回窗口缩小动画、动效令牌化 |
+| **2026-12** | — | **转入维护阶段**；数据结构演进转入衍生项目 [MultiComiX](https://github.com/moyingyilang/MultiComiX) |
+
 ## 赞助支持
 
 如果这个项目对你有帮助，可以通过爱发电支持维护：
@@ -59,6 +94,8 @@ https://ifdian.net/a/luyaoqisen6173
 - 桌面端十几个包只验了产物形态，我一个都没实际运行过
 
 架构和构建那堆细节写得比这里细，见 [docs/STATE.md](docs/STATE.md)；不过那份是 1.9.x 时期写的快照，看的时候留个心眼。
+
+以上是**截至进入维护阶段**的状态；之后新功能会慢很多，多源方向的功能不在这里做，见 [MultiComiX](https://github.com/moyingyilang/MultiComiX)。
 
 ## 怎么编
 
@@ -112,6 +149,8 @@ https://ifdian.net/a/luyaoqisen6173
 跟官方客户端版本走。官方 2.1.14 对应我们的 2.3.1：上报版本（Tokenparam）与 i18n 字典一起更新；2.1.13 已被服务端拒绝，不能再用。
 
 有更新就两端一起出包，版本号保持一致——哪怕这次只改了 Android。这条是硬性要求，写在发版手册里。
+
+（维护阶段这条不变：改了什么仍然两端一起发；只是"有多少要改"变少了。）
 
 逐版本细节见 [CHANGELOG.md](CHANGELOG.md)。
 
