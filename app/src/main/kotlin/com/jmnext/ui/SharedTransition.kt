@@ -3,7 +3,6 @@ package com.jmnext.ui
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.BoundsTransform
-import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.runtime.Composable
@@ -140,34 +139,3 @@ fun Modifier.jmSharedElement(key: String?): Modifier {
  */
 fun jmComicSharedKey(comicId: String): String = "jm-cover-$comicId"
 
-/**
- * **退出时立刻隐藏自己的内容**（不做淡出）。
- *
- * 详情页的退出规则是"内容直接消失、只有封面在动"：封面走的是共享元素的 overlay
- * （见 [jmSharedElement]），跟本页淡不淡没有关系；本页自己的淡出只会让标题、作者、
- * 标签、章节、按钮这些**不该动的东西**跟着慢慢化掉 —— 而它们本该在按下的那一刻就没了。
- *
- * 为什么不用最直接的 `ExitTransition.None`（1.4.3 实测后放弃）：
- * 把详情页目的地的 popExit 换成 None 之后，**目的地并不会当场消失，而是"冻"在原样
- * 被留了两帧**（逐帧像素：退出后第 1、2 帧里详情页那几个按钮仍与退出前**完全一致**、
- * 满不透明度），而共享元素的时钟已经在这两帧里走过大半 —— 封面第一次被画出来时
- * 已经走完约 80% 的路程（起始位置那几帧根本没被看见）。也就是说：页面级动画确实没了，
- * 但"封面完整地飞回去"也跟着没了。所以这里反过来做：**保留目的地的转场**（让共享元素
- * 与页面共用同一条时间线），只把本页内容在退出中藏掉。
- *
- * 条件里那句 [SharedTransitionScope.isTransitionActive] 不能省：它正好是"共享元素
- * 正在 overlay 里画着"的时刻。没有它时，详情 → 阅读 这类**没有共享元素**的退出会
- * 变成"本页瞬隐 + 下一页淡入"，中间露出背景，比原来的交叉淡出更差；有共享元素在飞时
- * 则相反 —— 藏掉本页只是收走"另一份内容"，屏幕上并不空（封面还在飞）。
- *
- * 不在 [SharedTransitionScope] 里、或当前目的地没有可见性作用域时，这个修饰符不做任何事。
- */
-@Composable
-fun Modifier.jmVanishWhenLeaving(): Modifier {
-    val visibility = LocalNavVisibilityScope.current ?: return this
-    val shared = LocalSharedTransitionScope.current
-    // 目的地正在离开（目标状态不再是 Visible）—— 读的是 Transition 的状态，会自动重组。
-    val leaving = visibility.transition.targetState != EnterExitState.Visible
-    if (!leaving || shared?.isTransitionActive != true) return this
-    return this.graphicsLayer { alpha = 0f }
-}

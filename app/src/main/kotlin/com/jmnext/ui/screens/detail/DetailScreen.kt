@@ -83,7 +83,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
 import com.jmnext.ui.ComicTarget
 import com.jmnext.ui.jmSharedElement
-import com.jmnext.ui.jmVanishWhenLeaving
 import com.jmnext.ui.jmComicSharedKey
 import com.jmnext.data.JmRepository
 import com.jmnext.data.trackedOrFalse
@@ -745,9 +744,10 @@ fun DetailScreen(
         }
     }
 
-    // 退出（返回列表）时本页内容**直接消失**：只有封面在动，标题/作者/标签/章节/按钮
-    // 不跟着淡出、更不跟着缩小。见 jmVanishWhenLeaving 里的实测说明。
-    Column(modifier = modifier.fillMaxSize().jmVanishWhenLeaving()) {
+    // 退出时整页跟着页面的横向滑移一起走（含标题、作者、标签、章节、按钮）；
+    // 封面另外走共享元素，沿自己的矩形飞回列表。之前那个"本页内容瞬隐、只有封面动"
+    // 的特例（jmVanishWhenLeaving）随整页缩放一起删掉了。
+    Column(modifier = modifier.fillMaxSize()) {
         GlassTopBar(
             title = state.detail?.name?.takeIf { it.isNotBlank() }
                 ?: initialTitle.ifBlank { stringResource(R.string.detail_title_placeholder) },

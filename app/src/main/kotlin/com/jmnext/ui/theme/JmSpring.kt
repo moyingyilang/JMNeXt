@@ -23,12 +23,6 @@ object JmSpring {
     /** 吸附/快速切换：轻微欠阻尼。 */
     val snap = spring<Float>(dampingRatio = 0.9f, stiffness = 500f)
 
-    /**
-     * 页面转场：与共享元素同参，保证"一套节奏"。
-     * 2.6.1.2 起直接取 M3 的 default spatial（0.8 / 380），见 [M3Motion]。
-     */
-    val page = M3Motion.defaultSpatial<Float>()
-
     /** 展开/收起：大范围变化，取 M3 的 slow spatial（0.8 / 200）。 */
     val expand = M3Motion.slowSpatial<Float>()
 

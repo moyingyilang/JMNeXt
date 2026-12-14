@@ -19,8 +19,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeOut
@@ -896,14 +894,8 @@ fun JmNavHost(
                         defaultValue = ""
                     },
                 ),
-                // 退出（返回列表）时详情页"除了封面以外的内容直接消失"是最终效果，
-                // 但它**不是**靠 `popExitTransition = ExitTransition.None` 做到的：那一版
-                // 实测（逐帧像素）更差 —— 目的地不会当场消失，而是"冻"在原样被留了两帧
-                // （详情页那几个按钮与退出前逐像素一致、满不透明度），而共享元素的时钟已经
-                // 在这两帧里走掉大半，封面第一次被看见时已在 80% 的位置上，回归动画只剩
-                // 最后一段。现在的做法见 SharedTransition.kt 的 jmVanishWhenLeaving()：
-                // 目的地转场保持原样（共享元素与页面共用同一条时间线），本页内容在共享元素
-                // 开始飞的那一帧直接藏掉。
+                // 退出时整页跟着横向滑移一起走；封面另外走共享元素飞回列表——
+                // 两者共用同一条时间线（见 jmSharedElement 的 bounds 取 motion.hero）。
             ) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
                 CompositionLocalProvider(LocalNavVisibilityScope provides this) {
