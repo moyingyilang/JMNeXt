@@ -953,29 +953,33 @@ private fun DetailHeader(
     /** 为空表示还没有数据：不显示点赞按钮（它要联网，加载态画出来也点不了）。 */
     onLike: (() -> Unit)?,
     onBlockAuthor: (() -> Unit)?,
-    /** 首项滚动偏移（px）：用于 hero 视差与轻微放大。 */
+    /** 首项滚动偏移（px）：只用于背后模糊封面的视差（前景不位移、不缩放）。 */
     parallaxPx: Float = 0f,
 ) {
     val c = JmTheme.colors
     // HyperOS 式 hero（2.4.0）：封面自身做背景并高斯模糊 + 渐变遮罩，前景再放封面与标题。
     // 模糊只作用在这一块 hero 上，滚动时它会随列表滚出，不会给整页持续付费。
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                // 视差只做**位移**，不缩放（2.6.1.2 按反馈改）：
-                // 之前这里还会随滚动把整块 hero 放大到 1.06 —— 读者看到的是"封面和漫画名
-                // 在往上滑的同时被吹大了"，糊成一片；正常的手感应是跟着列表向上走，
-                // 只是走得比正文慢一点（0.45 的滞后），形成层次而不改变尺寸。
-                translationY = parallaxPx * 0.45f
-            },
-    ) {
+    // 视差只挂在**背后那张模糊封面**上，不挂整块 hero。
+    //
+    // 为什么：渐变蒙板是按 hero 的边界画的（顶部 10% 白 → 底部 92% 底色），
+    // 它的最低侧就是 hero 的下边界、也就是下面标签区的上边界。
+    // 整块 hero 一起位移的话，蒙板底边会跟着跑偏 —— 看起来像"白雾压到了封面中部"，
+    // 而不是"和标签的背部蒙板接上"。前景（封面缩略图、漫画名）也不该有自己的位移：
+    // 它们跟着列表向上走即可。
+    //
+    // 背景放 1.15 倍：位移让它的上边缘往下走时，不会在 hero 顶部露出空白。
+    Box(Modifier.fillMaxWidth()) {
         AsyncImage(
             model = coverUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .matchParentSize()
+                .graphicsLayer {
+                    translationY = parallaxPx * 0.45f
+                    scaleX = 1.15f
+                    scaleY = 1.15f
+                }
                 .blur(28.dp)
                 .alpha(0.45f),
         )
