@@ -272,7 +272,6 @@ class ThemeStyleTest {
         assertFalse("悬浮底栏默认关", d.floatingBottomBar)
         assertFalse("莫奈套用到模糊默认关", d.monetBlur)
         assertFalse("通透模式默认关", d.ultraTranslucent)
-        assertFalse("预测性返回默认关", d.predictiveBack)
         assertEquals(MotionStyle.Standard, d.motionStyle)
         assertEquals(MotionStyle.Standard, MotionStyle.Default)
 

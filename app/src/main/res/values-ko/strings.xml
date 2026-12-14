@@ -100,7 +100,6 @@
     <string name="appearance_floating_bar">플로팅 하단 바</string>
     <string name="appearance_translucent">투명 모드</string>
     <string name="appearance_monet_blur">모네 색상을 블러에 적용</string>
-    <string name="appearance_predictive_back">예측형 뒤로 가기</string>
     <string name="appearance_motion">모션</string>
     <string name="appearance_motion_speed">모션 속도</string>
     <string name="appearance_wallpaper">배경 화면</string>
@@ -112,8 +111,6 @@
     <string name="appearance_floating_bar_desc">하단 바가 콘텐츠 위에 떠 있는 알약 모양이 되고, 선택한 항목 뒤에서 밑판이 미끄러집니다.</string>
     <string name="appearance_translucent_desc">유리가 바탕색을 덮지 않고 블러와 테두리만 남습니다. 글자에는 반대색 번짐을 둘러 읽기 쉽게 합니다.</string>
     <string name="appearance_monet_blur_desc">시스템 동적 색상의 주색 / 보조색 / 제3색으로 배경과 블러 층을 물들입니다. 동적 색상을 켜고 Android 12 이상이어야 하며, 아니면 이 스위치는 효과가 없습니다.</string>
-    <string name="appearance_predictive_on">뒤로 가기 동작 중에는 현재 페이지가 손가락을 따라 흐려져, 놓기 전에 종료될 것임을 알 수 있습니다.</string>
-    <string name="appearance_predictive_unsupported">Android 13 이상이 필요합니다. 이 기기에는 예측형 뒤로 가기 동작이 없어 이 항목은 효과가 없습니다.</string>
     <string name="appearance_serial_desc">반나절에 한 번쯤 시스템이 적당한 시점을 골라 확인하고, 변화가 있을 때만 알립니다. 같은 묶음의 업데이트는 한 번만 알립니다. 구독 목록과 기기의 읽은 시간만 사용하며 무엇을 보는지는 업로드하지 않습니다. 기본값은 꺼짐입니다.</string>
     <string name="appearance_dynamic_color_desc">시스템 배경 화면에서 색을 가져옵니다(Android 12 이상). Material 스타일은 전체가 시스템을 따르고, 다른 유리는 강조색만 가져와 층위는 자체 배색을 유지합니다.</string>
     <string name="appearance_wallpaper_auto_off">자동 변경: 끔</string>

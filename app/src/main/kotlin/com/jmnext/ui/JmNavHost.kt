@@ -11,8 +11,6 @@ import com.jmnext.ui.screens.random.RandomListScreen
 import com.jmnext.ui.screens.notifications.NotificationsScreen
 import android.net.Uri
 import android.os.Build
-import androidx.activity.BackEventCompat
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
@@ -474,43 +472,6 @@ fun JmNavHost(
         }
     }
 
-    // 预测性返回：手势进行中给当前页一点跟手反馈，松手前就能看出「要退出了」。
-    //
-    // 反馈**只有透明度，没有缩放**（1.4.3）：页面缩小到中心会让整页内容一起"缩"，而退出时
-    // 该动的东西只有封面（见 DetailScreen 的共享元素）—— 内容直接消失、封面沿自己的矩形
-    // 飞回去。所以跟手阶段也只做淡，不缩。
-    //
-    // 用 Animatable 而不是普通状态：手势过程中 snapTo 精确跟手（不加插值、不滞后），
-    // 手势取消时再 animateTo 回 1.0 —— 否则松手会"啪"地跳回不透明（反馈里的"取消后跳一下"）。
-    val backFeedback = remember { Animatable(0f) }
-    // 手势从哪一侧边缘开始：内容跟着往那一侧让一点（像被手指推着），
-    // 否则"只淡不缩"在应用内返回时几乎看不出变化。只做位移、不做缩放。
-    var backDir by remember { mutableStateOf(1f) }
-    val canGoBack = nav.previousBackStackEntry != null
-
-    // **我们自己这层"跟手淡出"要不要画** —— Android 13（API 33）起都画。
-    //
-    // 之前把 Android 15+ 关掉了，理由是"系统会在窗口层面推动整个应用"。
-    // 那只说对了**跨 Activity** 的那一半（返回桌面 / 切应用，本应用 targetSdk = 36，
-    // 清单里 enableOnBackInvokedCallback="true"）：那一层确实由系统做，应用也关不掉。
-    // 但**应用内**的返回（详情 → 列表、阅读 → 详情）根本没有窗口切换，系统需要应用自己
-    // 注册 OnBackAnimationCallback 才会跟手 —— 我们把 handler 禁用了，于是那条返回手势
-    // 全程毫无反馈，松手才"啪"地跳回去，看起来就不像人手在操作。
-    //
-    // androidx 的 PredictiveBackHandler 在 API 34+ 走的正是 OnBackAnimationCallback。
-    // 现在 33+ 一律开启：应用内由我们这层跟手，跨 Activity 时 canGoBack=false（handler
-    // enabled=false）自动让给系统，两层不会叠。
-    val ownBackFeedback =
-        uiOptions.predictiveBack &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-
-    // 这一项从"开"变成"关"（用户拨开关、或系统版本不吃这一套）时把跟手值归零。
-    // 手势进行到一半把开关关掉的话，收尾那段 animateTo 会随着 handler 一起被取消，
-    // backFeedback 会停在中间值上 —— 不归零就是一个永远 < 1 的 alpha 残影。
-    LaunchedEffect(ownBackFeedback) {
-        if (!ownBackFeedback) backFeedback.snapTo(0f)
-    }
-
     // 底栏实际占多大高度：**量**而不是写常数 —— 贴底/悬浮两套高度不同，
     // 悬浮那套还要加上让开系统手势条的 padding。
     // 底栏随滚动收起 / 回弹（HyperOS OS4 的沉浸底栏）：向下滚藏起来，向上滚回来。
@@ -596,16 +557,7 @@ fun JmNavHost(
                 )
                 .glassSource(hazeState)
                 // 越界回弹（整页被拉动 + spring 弹回）；lite 下 state 为 null，直接跳过
-                .then(if (rubberBandState == null) Modifier else Modifier.rubberBand(rubberBandState))
-                .graphicsLayer {
-                    // 跟手后退：**只淡，不缩**，而且**只在系统没有这一层的版本上**才画
-                    // （见 ownBackFeedback）。关掉时 alpha 恒为 1 —— 连读都不读
-                    // backFeedback，不可能留下任何残影。
-                    val p = if (ownBackFeedback) backFeedback.value else 0f
-                    alpha = 1f - 0.35f * p
-                    // 跟手位移：最多让出屏宽的 6%，方向取决于从哪边开始划
-                    translationX = backDir * 0.06f * size.width * p
-                },
+                .then(if (rubberBandState == null) Modifier else Modifier.rubberBand(rubberBandState)),
         ) {
             NavHost(
                 navController = nav,
@@ -942,43 +894,6 @@ fun JmNavHost(
         }
     }
 
-        // 预测性返回的注册位置很关键：`OnBackPressedDispatcher` 按**后加入优先**派发
-        // （androidx 自己的文档也是这么写的：callbacks are invoked in the reverse order
-        // in which they are added），而 NavHost 在组合时也注册了自己的返回回调。
-        // 所以这一句必须写在 NavHost **之后** —— 写在前面会被 NavHost 盖掉，
-        // 手势永远轮不到这里（这是最容易踩的一个坑）。
-        //
-        // 这里**无条件调用**、用 `enabled` 表达开关，而不是包在 `if` 里 ——
-        // androidx 的 PredictiveBackHandler 文档明确要求这样：
-        // 「It is important to call this composable unconditionally. Use the enabled
-        //   parameter to control whether the handler is active.」
-        // 包在 `if` 里会让组合的槽位随开关增删，处理器在派发链里的位置跟着变，
-        // 官方说这会带来「recomposition 之后被调用的是另一个处理器」这类不可预期的行为；
-        // 而无条件调用时，处理器始终在链上、只是 isBackEnabled=false 被跳过，
-        // 返回手势一定落到 NavHost 那一个上。
-        PredictiveBackHandler(enabled = ownBackFeedback && canGoBack) { progress ->
-            try {
-                progress.collect { backEvent ->
-                    backFeedback.snapTo(backEvent.progress)
-                    backDir = if (backEvent.swipeEdge == androidx.activity.BackEventCompat.EDGE_LEFT) 1f else -1f
-                }
-                // 手势走完 → 真正出栈
-                nav.popBackStack()
-            } finally {
-                // 归零走一段动画，而不是直接赋值：
-                //  · 手势取消时，否则页面会"啪"地弹回不透明（反馈里的"取消后跳一下"）；
-                //  · 手势完成时，这段同时也是"退出后新页面亮起来"的那一段，曲线连续。
-                //
-                // 动画必须挂在 rememberCoroutineScope 上 —— 取消时当前这个协程已经
-                // 被取消了，在它里面 animateTo 会立刻抛异常，什么都不会发生。
-                scope.launch {
-                    backFeedback.animateTo(
-                        targetValue = 0f,
-                        animationSpec = tween(motion.base, easing = motion.exit),
-                    )
-                }
-            }
-        }
     }
 }
 

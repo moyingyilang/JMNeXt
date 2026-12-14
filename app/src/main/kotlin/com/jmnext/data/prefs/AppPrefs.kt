@@ -64,11 +64,6 @@ class AppPrefs(private val sp: KeyValueStore) {
         get() = sp.getBoolean(KEY_ULTRA_TRANSLUCENT, false)
         set(value) = sp.putBoolean(KEY_ULTRA_TRANSLUCENT, value)
 
-    /** 预测性返回手势（Android 13+）。 */
-    var predictiveBack: Boolean
-        get() = sp.getBoolean(KEY_PREDICTIVE_BACK, false)
-        set(value) = sp.putBoolean(KEY_PREDICTIVE_BACK, value)
-
     /**
      * 连载更新提醒（1.5.3）：**可选、默认关**。
      *
@@ -126,7 +121,6 @@ class AppPrefs(private val sp: KeyValueStore) {
             floatingBottomBar = floatingBottomBar,
             monetBlur = monetBlur,
             ultraTranslucent = ultraTranslucent,
-            predictiveBack = predictiveBack,
             motionStyle = motionStyle,
             glassQuality = glassQuality,
             loadingAnim = loadingAnim,
@@ -136,7 +130,6 @@ class AppPrefs(private val sp: KeyValueStore) {
             floatingBottomBar = value.floatingBottomBar
             monetBlur = value.monetBlur
             ultraTranslucent = value.ultraTranslucent
-            predictiveBack = value.predictiveBack
             motionStyle = value.motionStyle
             glassQuality = value.glassQuality
             loadingAnim = value.loadingAnim
@@ -256,7 +249,6 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_FLOATING_BAR = "floating_bottom_bar"
         const val KEY_MONET_BLUR = "monet_blur"
         const val KEY_ULTRA_TRANSLUCENT = "ultra_translucent"
-        const val KEY_PREDICTIVE_BACK = "predictive_back"
         const val KEY_MOTION_STYLE = "motion_style"
         const val KEY_GLASS_QUALITY = "glass_quality"
         const val KEY_FAVORITE_TAGS = "favorite_tags_v1"

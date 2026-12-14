@@ -640,26 +640,6 @@ private fun AppearanceCard(
             onCheckedChange = { onUiOptionsChange(uiOptions.copy(monetBlur = it)) },
         )
 
-        // 预测性返回：Android 13（API 33）起这一项都生效。
-        //
-        // 之前把 Android 15+ 置灰了，但那只是**跨 Activity** 的返回由系统在窗口层推动；
-        // **应用内**返回（详情 → 列表）仍需应用自己注册回调才跟手，禁掉后那条手势
-        // 全程没有反馈（见 JmNavHost 里 ownBackFeedback 的注释）。
-        // 所以 35+ 不再置灰；只有 Android 12 及更早没有 BackEvent，才置灰并写明原因。
-        val predictiveBackUsable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        OptionSwitch(
-            title = stringResource(R.string.appearance_predictive_back),
-            desc = if (predictiveBackUsable) {
-                // 跟手阶段只做淡、不做缩放（缩放会把整页内容连同封面一起缩）
-                stringResource(R.string.appearance_predictive_on)
-            } else {
-                stringResource(R.string.appearance_predictive_unsupported)
-            },
-            checked = uiOptions.predictiveBack,
-            enabled = predictiveBackUsable,
-            onCheckedChange = { onUiOptionsChange(uiOptions.copy(predictiveBack = it)) },
-        )
-
         if (!LiteFeatures.ENABLED) {
         // lite 下动效性格被强制为默认（见 Theme.kt），选择器留着只会让人以为可以调
         Text(

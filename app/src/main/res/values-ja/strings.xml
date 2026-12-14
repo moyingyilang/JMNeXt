@@ -100,7 +100,6 @@
     <string name="appearance_floating_bar">フローティングタブバー</string>
     <string name="appearance_translucent">透過モード</string>
     <string name="appearance_monet_blur">Monet カラーをぼかしに適用</string>
-    <string name="appearance_predictive_back">予測型戻る</string>
     <string name="appearance_motion">モーション</string>
     <string name="appearance_motion_speed">モーション速度</string>
     <string name="appearance_wallpaper">壁紙</string>
@@ -112,8 +111,6 @@
     <string name="appearance_floating_bar_desc">タブバーがコンテンツの上に浮かぶピルになり、選択中の項目の背後で下地がスライドします。</string>
     <string name="appearance_translucent_desc">ガラスが下地を覆わなくなり、ぼかしと縁取りだけが残ります。文字には反対色の柔らかい縁取りを付けて読みやすくします。</string>
     <string name="appearance_monet_blur_desc">システムのダイナミックカラーの主色 / 副色 / 第三色で背景とぼかし層を着色します。ダイナミックカラーを有効にし、Android 12 以上が必要です。それ以外ではこのスイッチは効きません。</string>
-    <string name="appearance_predictive_on">戻るジェスチャー中は現在のページが指に追従してフェードし、離す前に終了すると分かります。</string>
-    <string name="appearance_predictive_unsupported">Android 13 以上が必要です。この端末には予測型戻るジェスチャーがないため、この項目は効きません。</string>
     <string name="appearance_serial_desc">半日ほどごとにシステムが適切なタイミングで確認し、変化があったときだけ通知します。同じ更新のまとまりは一度だけ通知します。フォロー中の作品と端末内の閲覧時刻だけを使い、何を読んだかは送信しません。既定はオフです。</string>
     <string name="appearance_dynamic_color_desc">システムの壁紙から配色を取得します（Android 12 以上）。Material スタイルは全体がシステムに従い、他のガラスはアクセント色だけを取り込み、階層は独自配色のままです。</string>
     <string name="appearance_wallpaper_auto_off">自動変更：オフ</string>

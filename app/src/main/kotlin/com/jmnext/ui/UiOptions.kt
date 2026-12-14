@@ -27,8 +27,6 @@ data class UiOptions(
      * 否则浅色壁纸上的浅色文字会直接看不见（见 [com.jmnext.ui.theme.JmTheme]）。
      */
     val ultraTranslucent: Boolean = false,
-    /** 预测性返回手势（Android 13+）：返回时页面跟手退后。 */
-    val predictiveBack: Boolean = false,
     /** 动效性格（标准 / Plasma）。 */
     val motionStyle: MotionStyle = MotionStyle.Default,
     /**

@@ -9,6 +9,11 @@
     <!-- 读系统壁纸：WallpaperManager.getWallpaperFile 需要；API 33 起无对应权限 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
+    <!-- 预测性返回**整个关掉**：enableOnBackInvokedCallback="false"。
+         保持 true 的话，Android 15+（targetSdk 36）会由系统在返回手势里把整个应用窗口缩小/推开，
+         那一层应用关不掉——用户反复指出的"缩小的动画"就是它。
+         关掉之后返回走旧的 onBackPressed 通路，页面转场由 NavHost 自己的滑移负责
+         （见 JmNavHost 的 enterFor / exitFor），没有窗口缩放。 -->
     <application
         android:name="com.jmnext.JmApp"
         android:allowBackup="true"
@@ -17,7 +22,7 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.JMNeXt"
-        android:enableOnBackInvokedCallback="true">
+        android:enableOnBackInvokedCallback="false">
 
         <!-- 2.3.3：桌面图标可选。
              启动入口从 MainActivity 挪到四个 activity-alias 上，各自带一个图标；
