@@ -957,17 +957,13 @@ private fun DetailHeader(
     parallaxPx: Float = 0f,
 ) {
     val c = JmTheme.colors
-    // HyperOS 式 hero（2.4.0）：封面自身做背景并高斯模糊 + 渐变遮罩，前景再放封面与标题。
+    // HyperOS 式 hero（2.4.0）：封面自身做背景并高斯模糊，前景再放封面与标题。
     // 模糊只作用在这一块 hero 上，滚动时它会随列表滚出，不会给整页持续付费。
-    // 视差只挂在**背后那张模糊封面**上，不挂整块 hero。
-    //
-    // 为什么：渐变蒙板是按 hero 的边界画的（顶部 10% 白 → 底部 92% 底色），
-    // 它的最低侧就是 hero 的下边界、也就是下面标签区的上边界。
-    // 整块 hero 一起位移的话，蒙板底边会跟着跑偏 —— 看起来像"白雾压到了封面中部"，
-    // 而不是"和标签的背部蒙板接上"。前景（封面缩略图、漫画名）也不该有自己的位移：
-    // 它们跟着列表向上走即可。
+    // 视差只挂在**背后那张模糊封面**上，不挂整块 hero —— 前景（封面缩略图、漫画名）
+    // 跟着列表向上走即可，不缩放、不位移。
     //
     // 背景放 1.15 倍：位移让它的上边缘往下走时，不会在 hero 顶部露出空白。
+    // （2.6.1.2 起没有渐变蒙板，原因见下面那一大段注释。）
     Box(Modifier.fillMaxWidth()) {
         AsyncImage(
             model = coverUrl,
@@ -983,28 +979,18 @@ private fun DetailHeader(
                 .blur(28.dp)
                 .alpha(0.45f),
         )
-        // 渐变蒙板：**均匀一层**，不在底部再堆出一条亮带。
+        // **没有渐变蒙板了**（删掉了）。
         //
-        // 之前是 0.10 → 0.92 的斜坡，于是封面下沿堆出一条又亮又硬的横带：
-        // 那条带子底下没有任何需要遮的东西（文字在上半部分），视觉上就像多画了一个
-        // 独立元素。现在整块只铺同一档亮度（0.55），最后 20% 淡回透明，
-        // 让它自己交还给下面的背景，而不是在中间切一条线。
-        val veilHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) {
-            (Spacing.xl + 120.dp * (4f / 3f)).toPx()
-        }
-        Box(
-            Modifier.matchParentSize().drawBehind {
-                drawRect(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to c.backdrop.first().copy(alpha = 0.55f),
-                        0.80f to c.backdrop.first().copy(alpha = 0.55f),
-                        1f to androidx.compose.ui.graphics.Color.Transparent,
-                        startY = 0f,
-                        endY = veilHeightPx,
-                    ),
-                )
-            },
-        )
+        // 它是为了解决"文字压在封面上读不清"而加的补丁，但它的颜色只能取页面底色（backdrop）：
+        // 浅色是 #F2F3F5 → 底部堆出一条白色色带；深色是 #000000 → 底部堆成一条黑带。
+        // 同一个斜坡在两种主题下是两种毛病，只能来回改参数——这就是之前反复翻车的根源。
+        //
+        // 而 hero 背后那张封面本来就带 `alpha 0.45`：它已经让 55% 的页面底色透上来，
+        // 也就是说文字背后的实际亮度天然跟着主题走（浅色发亮、深色发暗）。
+        // 蒙板只是在这之上又盖了一层同色，纯属多余。
+        //
+        // 去掉之后：浅色没有白带、深色没有黑带，也没有需要按主题分支的逻辑。
+        // 标题/作者用的是 c.text（浅色深字、深色浅字），压在 45% 透明度的模糊封面上对比度足够。
         Row(
             modifier = Modifier.fillMaxWidth().padding(
                 start = Spacing.lg,
