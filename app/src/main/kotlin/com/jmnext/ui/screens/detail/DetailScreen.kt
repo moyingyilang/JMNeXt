@@ -983,15 +983,24 @@ private fun DetailHeader(
                 .blur(28.dp)
                 .alpha(0.45f),
         )
+        // 渐变蒙板要**画进列表项之间的间距里**，底边才能和下一项（标签卡）的上边界贴上。
+        //
+        // 之前它用的是 matchParentSize + background：只能铺满 hero 自身的高度，
+        // 而 hero 和标签卡之间还隔着 LazyColumn 的 spacedBy(Spacing.lg) 16dp——
+        // 于是蒙板的最低侧停在半空，和标签卡背部蒙板的最高侧之间留出一条缝，
+        // 两条蒙板看起来各走各的。这里改成 drawBehind，endY 直接加上这一段间距。
+        val heroGapPx = with(androidx.compose.ui.platform.LocalDensity.current) { Spacing.lg.toPx() }
         Box(
-            Modifier.matchParentSize().background(
-                androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(
-                        c.backdrop.first().copy(alpha = 0.10f),
-                        c.backdrop.first().copy(alpha = 0.92f),
+            Modifier.matchParentSize().drawBehind {
+                drawRect(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to c.backdrop.first().copy(alpha = 0.10f),
+                        1f to c.backdrop.first().copy(alpha = 0.92f),
+                        startY = 0f,
+                        endY = size.height + heroGapPx,
                     ),
-                ),
-            ),
+                )
+            },
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(
