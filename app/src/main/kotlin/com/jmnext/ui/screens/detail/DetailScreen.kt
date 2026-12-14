@@ -963,11 +963,11 @@ private fun DetailHeader(
         Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                // 视差：只走 60%；放大一点点，让"封面被拉开"的感觉成立
-                translationY = parallaxPx * 0.6f
-                val s = 1f + (parallaxPx / 2000f).coerceIn(0f, 0.06f)
-                scaleX = s
-                scaleY = s
+                // 视差只做**位移**，不缩放（2.6.1.2 按反馈改）：
+                // 之前这里还会随滚动把整块 hero 放大到 1.06 —— 读者看到的是"封面和漫画名
+                // 在往上滑的同时被吹大了"，糊成一片；正常的手感应是跟着列表向上走，
+                // 只是走得比正文慢一点（0.45 的滞后），形成层次而不改变尺寸。
+                translationY = parallaxPx * 0.45f
             },
     ) {
         AsyncImage(
@@ -1129,8 +1129,9 @@ private fun DetailContent(
     var chapterPage by rememberSaveable { mutableIntStateOf(0) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    // hero 视差（2.4.0）：首项滚动时让 hero 只走 60% 的距离，并轻微放大，
-    // 形成"封面在后面、内容在前面"的层次；滚过第一屏后归零，不影响其它项。
+    // hero 视差（2.4.0）：首项滚动时让 hero 走得比正文慢一点（0.45 的滞后），
+    // 形成"封面在后面、内容在前面"的层次；**不做缩放**（缩放会把封面和标题一起吹大）。
+    // 滚过第一屏后归零，不影响其它项。
     val heroParallax by remember {
         derivedStateOf {
             if (listState.firstVisibleItemIndex == 0) {
