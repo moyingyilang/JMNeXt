@@ -983,21 +983,24 @@ private fun DetailHeader(
                 .blur(28.dp)
                 .alpha(0.45f),
         )
-        // 渐变蒙板要**画进列表项之间的间距里**，底边才能和下一项（标签卡）的上边界贴上。
+        // 渐变蒙板：**均匀一层**，不在底部再堆出一条亮带。
         //
-        // 之前它用的是 matchParentSize + background：只能铺满 hero 自身的高度，
-        // 而 hero 和标签卡之间还隔着 LazyColumn 的 spacedBy(Spacing.lg) 16dp——
-        // 于是蒙板的最低侧停在半空，和标签卡背部蒙板的最高侧之间留出一条缝，
-        // 两条蒙板看起来各走各的。这里改成 drawBehind，endY 直接加上这一段间距。
-        val heroGapPx = with(androidx.compose.ui.platform.LocalDensity.current) { Spacing.lg.toPx() }
+        // 之前是 0.10 → 0.92 的斜坡，于是封面下沿堆出一条又亮又硬的横带：
+        // 那条带子底下没有任何需要遮的东西（文字在上半部分），视觉上就像多画了一个
+        // 独立元素。现在整块只铺同一档亮度（0.55），最后 20% 淡回透明，
+        // 让它自己交还给下面的背景，而不是在中间切一条线。
+        val veilHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+            (Spacing.xl + 120.dp * (4f / 3f)).toPx()
+        }
         Box(
             Modifier.matchParentSize().drawBehind {
                 drawRect(
                     brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to c.backdrop.first().copy(alpha = 0.10f),
-                        1f to c.backdrop.first().copy(alpha = 0.92f),
+                        0f to c.backdrop.first().copy(alpha = 0.55f),
+                        0.80f to c.backdrop.first().copy(alpha = 0.55f),
+                        1f to androidx.compose.ui.graphics.Color.Transparent,
                         startY = 0f,
-                        endY = size.height + heroGapPx,
+                        endY = veilHeightPx,
                     ),
                 )
             },
