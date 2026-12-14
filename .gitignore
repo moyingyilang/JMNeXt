@@ -25,17 +25,12 @@ keystore.properties
 
 # 桌面端构建产物（2.0.0）：分发包不进源码仓库 —— 发布时作为 Release 附件，
 # 提交进仓库会让仓库每次构建都膨胀，且 GitHub 对单文件有 50MB 警告线。
-desktop/dist/
+desktop/dist*/
 desktop/build/
 shared/build/
-desktop/dist-x64/
-desktop/dist-win/
-desktop/dist-win64/
 
 # buildkit 的本机配置本地生成，不入库（模板是 env.example）
 tools/buildkit/build.env
-desktop/dist-universal/
-desktop/dist-win-universal/
 
 desktop/*.zip
 
