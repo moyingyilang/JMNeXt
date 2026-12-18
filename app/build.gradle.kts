@@ -99,6 +99,7 @@ android {
             }
         }
     }
+    val releaseSigning = signingConfigs.findByName("release")
 
     /**
      * release 构建不跑 lint。
@@ -211,7 +212,7 @@ android {
             // 用 release 密钥签名，别用 debug：debug.keystore 在 $HOME/.android 下，
             // 而 chroot 里 HOME 有时是 /root、有时是别的，导致同一个基准包每次构建
             // 签名都不一样，安装时报 INSTALL_FAILED_UPDATE_INCOMPATIBLE，只能卸了重装。
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
 
