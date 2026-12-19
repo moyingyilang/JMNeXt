@@ -16,7 +16,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1041,9 +1044,32 @@ private fun ZoomableReaderImage(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    applyScale(scale * zoom)
-                    if (scale > MIN_ZOOM) offset += pan
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    val touchSlop = viewConfiguration.touchSlop
+                    var pastTouchSlop = false
+                    var panMotion = Offset.Zero
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.any { it.isConsumed }) break
+                        val zoomChange = event.calculateZoom()
+                        val panChange = event.calculatePan()
+                        panMotion += panChange
+                        val pressed = event.changes.count { it.pressed }
+                        if (!pastTouchSlop && (pressed > 1 || panMotion.getDistance() > touchSlop)) {
+                            pastTouchSlop = true
+                        }
+                        // 单指且未放大时不能消费事件：否则 HorizontalPager 永远收不到
+                        // 横向拖动，表现就是「横向翻页无法翻页」。双指缩放或已放大后
+                        // 才接管手势，交给缩放/平移处理。
+                        if (pastTouchSlop && (pressed > 1 || scale > MIN_ZOOM)) {
+                            applyScale(scale * zoomChange)
+                            if (scale > MIN_ZOOM) offset += panChange
+                            event.changes.forEach { change ->
+                                if (change.position != change.previousPosition) change.consume()
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .pointerInput(Unit) {
