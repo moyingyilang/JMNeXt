@@ -3,6 +3,7 @@ package com.jmnext.data.download
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.jmnext.data.remote.userFacingErrorText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -208,7 +209,7 @@ class BuiltInDownloader(
             val part = File(dir(), "$safeName.part")
             runCatching {
                 client.newCall(Request.Builder().url(task.url).get().build()).execute().use { resp ->
-                    if (!resp.isSuccessful) error("HTTP ${resp.code}")
+                    if (!resp.isSuccessful) error("下载失败：HTTP ${resp.code}")
                     val body = resp.body ?: error("空响应")
                     val total = body.contentLength()
                     body.byteStream().use { input ->
@@ -249,7 +250,10 @@ class BuiltInDownloader(
                 runCatching { part.delete() }
                 _tasks.update { list ->
                     list.map {
-                        if (it.id == task.id) it.copy(state = State.Failed, error = e.message ?: "下载失败") else it
+                        if (it.id == task.id) it.copy(
+                            state = State.Failed,
+                            error = userFacingErrorText(e) ?: "下载失败",
+                        ) else it
                     }
                 }
             }

@@ -397,7 +397,10 @@ class DetailViewModel(
             val payload = result.getOrNull()
             when {
                 result.isFailure -> _state.update {
-                    it.copy(actionNoticeRes = R.string.detail_dl_failed_fmt, actionNotice = result.exceptionOrNull()?.message)
+                    it.copy(
+                        actionNoticeRes = R.string.detail_dl_failed_fmt,
+                        actionNotice = com.jmnext.data.remote.userFacingErrorText(result.exceptionOrNull()),
+                    )
                 }
 
                 payload == null || !payload.isOk -> _state.update {

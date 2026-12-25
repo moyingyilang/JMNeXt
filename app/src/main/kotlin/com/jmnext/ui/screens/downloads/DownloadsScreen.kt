@@ -129,7 +129,13 @@ private fun DownloadRow(
                         BuiltInDownloader.State.Canceled -> "已取消"
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (task.state == BuiltInDownloader.State.Failed) c.accent else c.textTertiary,
+                    color = when (task.state) {
+                        BuiltInDownloader.State.Failed -> c.error
+                        BuiltInDownloader.State.Running,
+                        BuiltInDownloader.State.Converting,
+                        BuiltInDownloader.State.Done -> c.accent
+                        else -> c.textTertiary
+                    },
                 )
             }
             when (task.state) {
