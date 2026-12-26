@@ -5,6 +5,7 @@ import com.jmnext.ui.theme.MotionStyle
 import com.jmnext.ui.components.GlassQuality
 import com.jmnext.ui.UiOptions
 import com.jmnext.data.remote.JmJson
+import com.jmnext.data.home.HomeConfig
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 
@@ -224,6 +225,13 @@ class AppPrefs(private val sp: KeyValueStore) {
         get() = sp.getString(KEY_DOWNLOAD_ENGINE, null) ?: "system"
         set(value) = sp.putString(KEY_DOWNLOAD_ENGINE, value)
 
+    /** 首页自定义栏目与内置区块开关（2.6.3）。 */
+    var homeConfig: HomeConfig
+        get() = runCatching {
+            JmJson.decodeFromString(HomeConfig.serializer(), sp.getString(KEY_HOME_CONFIG, null) ?: "{}")
+        }.getOrDefault(HomeConfig())
+        set(value) = sp.putString(KEY_HOME_CONFIG, JmJson.encodeToString(HomeConfig.serializer(), value))
+
     var homeLayout: com.jmnext.ui.HomeLayout
         get() = runCatching {
             com.jmnext.ui.HomeLayout.valueOf(sp.getString(KEY_HOME_LAYOUT, null) ?: "")
@@ -261,6 +269,7 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_UPDATE_SOURCE = "update_source"
         const val KEY_LOADING_ANIM = "loading_anim"
         const val KEY_HOME_LAYOUT = "home_layout"
+        const val KEY_HOME_CONFIG = "home_config"
         const val KEY_DOWNLOAD_ENGINE = "download_engine"
         const val KEY_TAG_HARVEST = "tag_harvest"
         const val KEY_TAG_UPLOAD_URL = "tag_upload_url"

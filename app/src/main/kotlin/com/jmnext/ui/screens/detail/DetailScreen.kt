@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -65,6 +67,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -89,6 +92,7 @@ import com.jmnext.data.trackedOrFalse
 import com.jmnext.data.prefs.ReadProgressStore
 import com.jmnext.data.remote.dto.AlbumDetail
 import com.jmnext.data.remote.dto.FavoriteFolder
+import com.jmnext.data.remote.dto.ListItem
 import com.jmnext.data.remote.dto.SeriesItem
 import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.components.CategoryChip
@@ -109,6 +113,9 @@ import com.jmnext.ui.theme.Spacing
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -116,6 +123,8 @@ data class DetailUiState(
     val loading: Boolean = true,
     val error: String? = null,
     val detail: AlbumDetail? = null,
+    /** 相关推荐：优先按当前角色/IP 搜索，失败或无结果时回退服务端 related_list。 */
+    val relatedItems: List<ListItem> = emptyList(),
     val togglingFavorite: Boolean = false,
     /** 收藏操作的结果提示，展示一次后由界面清除。 */
     val favoriteNotice: String? = null,
@@ -280,6 +289,7 @@ class DetailViewModel(
                 prev.copy(
                     loading = false,
                     detail = detail,
+                    relatedItems = if (fresh != null) fresh.relatedList else prev.relatedItems,
                     readEntry = entry,
                     error = if (detail == null) {
                         com.jmnext.data.remote.userFacingErrorText(result.exceptionOrNull())
@@ -290,6 +300,7 @@ class DetailViewModel(
             }
             // 标签采集：用户真实打开详情时标签本来就是现成的，不额外请求
             if (fresh != null) tagHarvest?.record(fresh.id, fresh.tags)
+            if (fresh != null) refreshRelated(fresh)
             // 追更状态要单独问一次（详情里没有这个字段），未登录时不必问
             if (fresh != null && repo.auth.isLoggedIn) refreshTracking()
             // 屏蔽命中：作品自带的标签与作者对上本地屏蔽名单时，页面顶部给出提示
@@ -302,6 +313,39 @@ class DetailViewModel(
                         blockedWork = r?.blocksWork(fresh.id) == true,
                     )
                 }
+            }
+        }
+    }
+
+    /**
+     * 相关推荐：按当前作品的角色（actors）和 IP/作品（works）去搜索。
+     *
+     * 官方 related_list 只是固定推荐；这里优先展示同一角色/同一 IP 的作品，
+     * 结果为空时保留服务端原列表作为兜底。最多两个角色、两个 IP，避免详情页发太多请求。
+     */
+    private fun refreshRelated(detail: AlbumDetail) {
+        val queries = buildList {
+            detail.actors.take(2).forEach { add("character" to it) }
+            detail.works.take(2).forEach { add("work" to it) }
+        }
+        if (queries.isEmpty()) return
+        viewModelScope.launch {
+            val fetched = runCatching {
+                coroutineScope {
+                    queries.map { (type, q) ->
+                        async {
+                            runCatching { repo.search(q, page = 1, type = type).page.items }
+                                .getOrDefault(emptyList())
+                        }
+                    }.awaitAll()
+                }
+            }.getOrDefault(emptyList()).flatten()
+                .filter { it.id != detail.id }
+                .distinctBy { it.id }
+                .take(12)
+            if (fetched.isEmpty()) return@launch
+            _state.update { state ->
+                if (state.detail?.id == detail.id) state.copy(relatedItems = fetched) else state
             }
         }
     }
@@ -884,6 +928,7 @@ fun DetailScreen(
         // 数据到达只是文字变了。
         DetailContent(
             detailOrNull = state.detail,
+            relatedItems = state.relatedItems,
             repo = repo,
             comicId = comicId,
             initialCoverUrl = initialCoverUrl,
@@ -1098,6 +1143,7 @@ private fun DetailHeader(
 private fun DetailContent(
     /** 数据还没到时为 null：头部照样画，下面只放状态提示。 */
     detailOrNull: AlbumDetail?,
+    relatedItems: List<ListItem>,
     repo: JmRepository,
     comicId: String,
     initialCoverUrl: String,
@@ -1132,6 +1178,7 @@ private fun DetailContent(
     var chapterPage by rememberSaveable { mutableIntStateOf(0) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -1488,8 +1535,8 @@ private fun DetailContent(
             }
         }
 
-        // 相关推荐
-        if (detail.relatedList.isNotEmpty()) {
+        // 相关推荐：优先按当前角色/IP 搜索，没有结果时回退服务端列表
+        if (relatedItems.isNotEmpty()) {
             item(key = "related-head") {
                 Text(
                     text = stringResource(R.string.detail_related),
@@ -1503,7 +1550,7 @@ private fun DetailContent(
                     contentPadding = PaddingValues(horizontal = Spacing.lg),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
-                    items(detail.relatedList, key = { it.id }) { comic ->
+                    items(relatedItems, key = { it.id }) { comic ->
                         val cover = repo.coverUrl(comic)
                         ComicCard(
                             item = comic,
@@ -1517,6 +1564,28 @@ private fun DetailContent(
                 }
             }
         }
+    }
+
+    // 详情页右缘左滑进入评论：只占很窄的边缘，避免和章节/相关推荐的横向滚动抢手势。
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterEnd)
+            .fillMaxHeight()
+            .width(28.dp)
+            .pointerInput(onOpenComments) {
+                var distance = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { distance = 0f },
+                    onHorizontalDrag = { change, dragAmount ->
+                        change.consume()
+                        distance += dragAmount
+                    },
+                    onDragEnd = {
+                        if (distance <= -48f) onOpenComments()
+                    },
+                )
+            },
+    )
     }
 }
 

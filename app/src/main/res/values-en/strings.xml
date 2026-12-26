@@ -616,4 +616,24 @@
     <string name="notice_blocked_work_fmt">Blocked work %1$s</string>
     <string name="notice_blocked_author_fmt">Blocked author %1$s</string>
     <string name="profile_update_failed">Update failed, try again later</string>
+    <string name="home_sections_title">Home sections</string>
+    <string name="home_sections_edit">Edit home sections</string>
+    <string name="home_sections_show_bento">Show top featured (Bento)</string>
+    <string name="home_sections_show_recommend">Show recommended sections</string>
+    <string name="home_sections_show_latest">Show latest uploads</string>
+    <string name="home_sections_add">Add section</string>
+    <string name="home_sections_save">Save</string>
+    <string name="home_sections_finish">Done</string>
+    <string name="home_sections_edit_action">Edit</string>
+    <string name="home_sections_delete_action">Delete</string>
+    <string name="home_sections_move_up">Move up</string>
+    <string name="home_sections_move_down">Move down</string>
+    <string name="home_sections_title_field">Section title</string>
+    <string name="home_sections_query_field">Keyword</string>
+    <string name="home_sections_type_field">Type</string>
+    <string name="home_sections_order_field">Sort</string>
+    <string name="home_sections_empty">No custom sections yet</string>
+    <string name="home_sections_loading">Loading…</string>
+    <string name="home_sections_load_failed_fmt">Failed to load: %1$s</string>
+    <string name="home_sections_cancel_edit">Cancel edit</string>
 </resources>
