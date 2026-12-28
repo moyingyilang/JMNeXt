@@ -13,7 +13,13 @@ echo "nightly 版本：$V"
 fail=0
 
 echo "== 1/3 Android full tracer =="
-if /opt/gradle-9.8.0/bin/gradle --console=plain --init-script /mnt/home/mirror-settings.init.gradle -Pnightly :app:assembleFullTracer; then
+# 镜像初始化脚本是宿主环境可选提供的（旧 chroot 里挂在 /mnt/home）；
+# 没有就正常走仓库自己的仓库配置，不要让 nightly 因为少一个可选项直接失败。
+INIT_ARGS=()
+if [ -f /mnt/home/mirror-settings.init.gradle ]; then
+  INIT_ARGS=(--init-script /mnt/home/mirror-settings.init.gradle)
+fi
+if /opt/gradle-9.8.0/bin/gradle --console=plain "${INIT_ARGS[@]}" -Pnightly :app:assembleFullTracer; then
   cp -f app/build/outputs/apk/full/tracer/*.apk "$OUT/"
 else
   echo "Android 构建失败"; fail=1
