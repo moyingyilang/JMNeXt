@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: MPL-2.0
 # 组装「Windows on ARM 免装 Java」的 ZIP。
 #
-# 需要两样东西，都不写死在命令里、用变量给出：
-#   1) 目标平台的单体 jar：由 gradle fatJar -Ptarget=windows-arm64 产出
-#      （内含 skiko-windows-arm64.dll，见 desktop/build.gradle.kts 的 fatJar 任务）；
+# 需要两样东西：
+#   1) 目标平台的单体 jar：由本脚本自己跑 gradle fatJar -Ptarget=windows-arm64 产出
+#      （内含 skiko-windows-arm64.dll，见 desktop/build.gradle.kts 的 fatJar 任务）。
+#      不再依赖上一次构建留下的 jar —— 干净环境按 40-package-desktop.sh 的顺序跑也能直接出包；
 #   2) jlink 做出来的 Windows 运行时：用 $JRE_DIR 指定，默认 /root/win-arm64-runtime。
 #      它必须含 bin/java.exe —— 这一点脚本会先检查，不像 Windows 就直接停下，
 #      免得打出一个"看着像成品、其实跑不起来"的包。
@@ -22,7 +23,9 @@ VERSION="$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' src/main/kotlin/com/jmne
 JAR="build/libs/jmnext-windows-arm64.jar"
 ZIP_NAME="JMNeXt-${VERSION}_windows.arm64.zip"
 
-[ -f "$JAR" ] || { echo "缺少单体 jar：$JAR"; echo "先执行：gradle fatJar -Ptarget=windows-arm64"; exit 1; }
+# 自己构建目标平台的胖 jar，避免依赖上一次构建留下的产物（与 package-windows-x64.sh 一致）
+"${GRADLE:-/opt/gradle-9.8.0/bin/gradle}" --console=plain fatJar -Ptarget=windows-arm64 >/dev/null
+[ -f "$JAR" ] || { echo "构建后仍找不到单体 jar：$JAR"; exit 1; }
 [ -f "$JRE_DIR/bin/java.exe" ] || { echo "运行时不像 Windows：缺 $JRE_DIR/bin/java.exe"; exit 1; }
 [ -f scripts/win-launcher.bat ] || { echo "缺少启动器 scripts/win-launcher.bat"; exit 1; }
 
