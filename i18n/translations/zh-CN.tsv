@@ -48,6 +48,9 @@ profile_block_count	%1$d 条
 profile_manage_block	管理屏蔽名单
 profile_appearance	外观
 profile_style	风格
+profile_home_layout	首页版面
+profile_home_layout_bento	Bento 精选
+profile_home_layout_classic	经典列表
 profile_theme	主题
 profile_theme_system	跟随系统
 profile_theme_light	浅色
@@ -91,11 +94,11 @@ nav_home	首页
 nav_category	分类
 nav_search	搜索
 nav_profile	我的
+nav_downloads	下载
 appearance_glass_quality	玻璃质量
 appearance_floating_bar	悬浮底栏
 appearance_translucent	通透模式
 appearance_monet_blur	莫奈取色套用在模糊上
-appearance_predictive_back	预测性返回
 appearance_motion	动效
 appearance_motion_speed	动效快慢
 appearance_wallpaper	壁纸
@@ -107,9 +110,6 @@ appearance_off	关闭
 appearance_floating_bar_desc	底栏变成浮在内容之上的胶囊，选中项带一块会滑过去的底。
 appearance_translucent_desc	玻璃不再覆盖底色，只留模糊与描边；文字自动加一圈反色柔光保证可读。
 appearance_monet_blur_desc	用系统动态取色的主色 / 次色 / 第三色给背景与模糊层上色。需要开动态取色且系统为 Android 12+，否则这个开关不生效。
-appearance_predictive_android15	Android 15 起由系统提供（返回手势中系统会推动整个窗口），本项不再生效，已停用。
-appearance_predictive_on	返回手势进行中，当前页跟手淡出，松手前就能看出要退出。
-appearance_predictive_unsupported	需要 Android 13 / 14；本机系统没有预测性返回手势，本项不生效。
 appearance_serial_desc	每半天左右让系统挑个合适时机检查一次，有变化才提醒；同一批更新只提醒一次。只用连载列表和你本地的阅读时间，不上传你在看什么。默认关闭。
 appearance_dynamic_color_desc	取系统壁纸的配色（Android 12+）。Material 风格会整份跟随系统；另外几套玻璃只取强调色，层次仍按本站配色。
 appearance_wallpaper_auto_off	自动更换：关闭
@@ -125,6 +125,14 @@ home_to_light	切换到浅色
 home_to_dark	切换到深色
 home_expand_more	展开更多分区（还有 %1$d 个）
 home_latest	最新上架
+home_tab_featured	精选
+home_tab_latest	最新
+home_tracking_empty	还没有追更的作品
+home_tracking_title	连载更新
+home_feed_serial	连载
+home_feed_tracking	追更
+home_c108_empty	C108 暂时没有结果
+list_load_more	加载更多
 home_more	更多
 home_tracking_updated	你追的 %1$d 部有更新
 glass_high	高
@@ -157,6 +165,10 @@ wall_picsum	Picsum 摄影
 wall_picsum_desc	按设备方向取图：手机竖图、平板/桌面横图（picsum.photos，无需 key）
 search_title	搜索
 search_placeholder	输入作品名、作者或标签
+search_syntax	搜索语法
+search_syntax_desc	空格分隔多个词取并集；+ 表示必须同时包含；- 表示排除。运算符前要留空格，后面紧跟词，不能有空格。
+search_syntax_example	例：全彩 人妻 → 任一即可；全彩 +人妻 → 同时包含；全彩 -人妻 → 排除人妻
+search_syntax_ok	知道了
 search_year_any	年份：不限
 search_year_fmt	年份：%1$s 年
 search_year_month_fmt	年份：%1$s 年 %2$s 月
@@ -191,6 +203,15 @@ cat_empty	这个分类下暂时没有作品
 cat_load_failed	暂时拿不到分类
 auth_login	登录
 auth_register	注册
+auth_confirm	验证邮箱
+auth_confirm_account_fmt	账号：%1$s
+auth_code_label	邮箱验证码
+auth_code_sent	验证码已寄至你的邮箱（不是点击链接）。收到后在上方输入完成激活。
+auth_confirm_ok	账号已激活，请登录
+auth_confirm_failed	验证码验证失败
+auth_resend	重新发送验证码
+auth_resend_sent	验证码已重新发送，请查收（含垃圾邮箱）
+auth_need_code	请输入邮箱验证码
 auth_forgot	忘记密码
 auth_username	用户名
 auth_password	密码
@@ -205,6 +226,11 @@ auth_keystore_note	登录后会带上服务端签发的凭证，用于收藏与�
 detail_title_placeholder	作品详情
 detail_back	返回
 detail_move_to_favorites	移入收藏夹
+detail_id_fmt	编号 %1$s
+detail_share_cd	复制链接
+detail_share_copied	链接已复制
+detail_copy_info_cd	复制标题与作者
+detail_copy_info_done	标题与作者已复制
 detail_author_fmt	作者：%1$s
 detail_updated_fmt	更新：%1$s
 detail_tags_hint	标签：点开搜索，长按屏蔽
@@ -227,6 +253,7 @@ list_total_fmt	共 %1$d 项
 list_back	返回
 list_manage_folders	管理收藏夹
 list_need_login	需要登录
+list_source_local	本地
 list_login_desc_fmt	%1$s与账号绑定，登录后在这里查看
 list_untrack	取消追更
 list_move_to_folder	移入收藏夹
@@ -283,6 +310,7 @@ reader_chapter_fmt	第 %1$d 话
 reader_title_fallback	阅读
 reader_pages_fmt	共 %1$d 页
 reader_back	返回
+reader_more	更多
 reader_to_horizontal	切换到横向翻页
 reader_to_vertical	切换到纵向滚动
 reader_toggle_mono	切换黑白 / 全彩
@@ -305,7 +333,7 @@ reader_pick_close	关闭
 block_title	屏蔽设置
 block_subtitle	本地规则，不上传
 block_back	返回
-block_help	命中即隐藏，匹配忽略大小写。\n· 关键词：作品名或作者包含它\n· 分类：分类或子分类等于它（例如屏蔽「同人」）\n· 标签：列表接口不下发标签，因此改为在后台逐条读取作品详情取标签，命中即从列表中隐藏（只在存在标签规则时才会请求）
+block_help	命中即隐藏，匹配忽略大小写。\n· 关键词：作品名或作者包含它\n· 分类：分类或子分类等于它（例如屏蔽「同人」）\n· 标签：列表接口不下发标签，因此改为在后台逐条读取作品详情取标签，命中即从列表中隐藏（只在存在标签规则时才会请求）\n· 屏蔽本子：按作品编号精确隐藏，列表本来就带编号，所以立刻生效
 block_words_title	关键词屏蔽
 block_words_hint	作品名或作者命中即隐藏 · %1$d 条
 block_categories_title	分类屏蔽
@@ -409,11 +437,13 @@ search_tag_blocked_fmt	 · 标签屏蔽 %1$d 条
 search_tag_blocked_notice_fmt	有 %1$d 条结果被标签屏蔽挡住了
 search_hit_fmt	命中：%1$s（仅本次搜索放行，不改动屏蔽规则）
 search_allow_once	允许一次
+search_allow_tag_fmt	本次放开「%1$s」
 search_year_label	年
 search_month_label	月
 search_any	不限
-profile_block_empty	还没有屏蔽任何内容。可以按作品名、作者、分类或标签屏蔽，命中即从列表中隐藏。
+profile_block_empty	还没有屏蔽任何内容。可以按作品名、作者、分类、标签或本子号屏蔽，命中即从列表中隐藏。
 profile_block_active_fmt	已生效 %1$d 条规则。列表里看不到的作品可能正是被它们隐藏的。
+profile_block_summary_fmt	屏蔽 %1$d 词 · %2$d 分类 · %3$d 标签 · %4$d 本子号（共 %5$d 条）
 profile_tracking_desc	你追的连载更新时通知我
 profile_reading	阅读
 profile_default_reader	默认浏览形态
@@ -464,8 +494,10 @@ detail_works	作品
 detail_actors	演员
 detail_by_rules	按你的屏蔽规则
 detail_blocked_author_suffix	：已屏蔽作者
+detail_block_remove	移除
+detail_blocked_author_row	作者命中关键词
 detail_blocked_tags_fmt	：含「%1$s」
-detail_comment_total_fmt	%1$d 条
+detail_comment_total_fmt	%1$s 条
 detail_no_comments	暂无
 detail_track_updated	已更新追更状态
 detail_track_failed	追更失败
@@ -502,11 +534,19 @@ login_reason_comment	发表评论需要登录
 login_reason_tags	标签收藏需要登录
 block_remove_cd_fmt	移除 %1$s
 block_kind_word	关键词
+block_works_title	屏蔽本子
+block_works_hint	按本子号精确屏蔽 · %1$d 条
+block_kind_work	本子号
+block_eg_work	例如：1496726
 block_kind_tag	标签
 block_kind_category	分类名
 block_add_title_fmt	添加%1$s
 block_eg_word	例如：NTR
 block_eg_tag	例如：纯爱
+block_work_invalid	本子号只能是数字
+detail_blocked_work_row	已屏蔽这个本子号
+detail_block_work	屏蔽这个本子
+detail_block_work_done	已屏蔽 %1$s
 block_eg_category	例如：同人
 block_len_hint_fmt	%1$d~%2$d 个字符
 block_add	添加
@@ -542,3 +582,56 @@ render_ink_hint	去色并提高对比度，适合 e-ink
 render_note_fmt	%1$s。只作用于漫画画面，不影响界面配色；墨水屏设备选「墨水屏」会更清楚。
 detail_download_started_with_title	已开始下载：%1$s
 detail_download_started_with_size	已开始下载：%1$s（%2$s）
+about_check_failed_src	没取到更新信息（已试过 %1$d 个源，都不通）
+about_update_source	更新源
+about_update_source_desc	国内直连 GitHub 常常不通；「自动」会依次尝试，失败再换别的镜像
+about_update_source_test	测试此源
+about_update_source_testing	测试中…
+about_update_source_ok	可用 · %1$s ms
+about_update_source_bad	不可用（这个源现在连不上）
+appearance_loading_anim	加载动画
+appearance_loading_anim_default	圆环
+appearance_loading_anim_three_arc	三段弧
+appearance_loading_anim_off	关闭
+appearance_loading_anim_desc	「关闭」只是不画转圈，内容照常加载
+appearance_app_icon	桌面图标
+app_icon_od	深底 · 橙
+app_icon_ol	浅底 · 橙
+app_icon_cd	深底 · 青
+app_icon_cl	浅底 · 青
+appearance_app_icon_desc	换完图标，启动器可能要等几秒或重启桌面才刷新；图标里出现两个入口时重进一次应用即可
+appearance_loading_anim_classic	经典（GIF）
+dev_verify_title	关于未来的安装限制
+dev_verify_message	从 2026/2027 年起，Google 要求在认证 Android 设备上运行的 App 由开发者向 Google 提交实名信息。\n\n本项目不参与这一要求，因此届时可能无法在带 Google 服务的认证设备上安装或运行。目前仍可正常使用；未来可选择自行安装（ADB）或不预装 Google 服务的系统。
+dev_verify_ok	知道了
+dev_verify_more	更多信息
+dev_verify_local_install	替代安装方式
+loading_slow_hint	网络较慢，还在加载…
+reader_chapter_index_fmt	第 %1$d / %2$d 话
+block_action_work	屏蔽本作
+block_action_author	屏蔽作者
+block_work_id_fmt	本子号 %1$s
+block_author_fmt	作者 %1$s
+notice_blocked_work_fmt	已屏蔽本作 %1$s
+notice_blocked_author_fmt	已屏蔽作者 %1$s
+profile_update_failed	更新失败，请稍后重试
+home_sections_title	主页栏目
+home_sections_edit	编辑主页栏目
+home_sections_show_bento	显示顶部精选（Bento）
+home_sections_show_recommend	显示推荐分区
+home_sections_show_latest	显示最新上架
+home_sections_add	添加栏目
+home_sections_save	保存
+home_sections_finish	完成
+home_sections_edit_action	编辑
+home_sections_delete_action	删除
+home_sections_move_up	上移
+home_sections_move_down	下移
+home_sections_title_field	栏目标题
+home_sections_query_field	关键词
+home_sections_type_field	类型
+home_sections_order_field	排序
+home_sections_empty	还没有自定义栏目
+home_sections_loading	加载中…
+home_sections_load_failed_fmt	加载失败：%1$s
+home_sections_cancel_edit	取消编辑

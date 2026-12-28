@@ -48,6 +48,9 @@ profile_block_count	%1$d rules
 profile_manage_block	Manage block list
 profile_appearance	Appearance
 profile_style	Style
+profile_home_layout	Home layout
+profile_home_layout_bento	Bento picks
+profile_home_layout_classic	Classic list
 profile_theme	Theme
 profile_theme_system	Follow system
 profile_theme_light	Light
@@ -91,11 +94,11 @@ nav_home	Home
 nav_category	Categories
 nav_search	Search
 nav_profile	Me
+nav_downloads	Downloads
 appearance_glass_quality	Glass quality
 appearance_floating_bar	Floating tab bar
 appearance_translucent	Translucent mode
 appearance_monet_blur	Monet colors on blur
-appearance_predictive_back	Predictive back
 appearance_motion	Motion
 appearance_motion_speed	Motion speed
 appearance_wallpaper	Wallpaper
@@ -107,9 +110,6 @@ appearance_off	Off
 appearance_floating_bar_desc	The tab bar becomes a pill floating above the content, with a sliding indicator behind the selected item.
 appearance_translucent_desc	The glass no longer covers the base color, keeping only blur and outline; text gets a halo in the opposite color so it stays legible.
 appearance_monet_blur_desc	Tints the background and blur layer with the system's dynamic primary / secondary / tertiary colors. Requires dynamic color and Android 12+; otherwise this switch has no effect.
-appearance_predictive_android15	Provided by the system since Android 15 (the system pushes the whole window during a back gesture), so this option no longer applies and is disabled.
-appearance_predictive_on	During a back gesture the current page fades with your finger, so you can tell it will exit before releasing.
-appearance_predictive_unsupported	Requires Android 13 / 14; this device has no predictive back gesture, so this option has no effect.
 appearance_serial_desc	About twice a day the system picks a suitable moment to check, and only notifies when something changed; the same batch is reported once. It only uses the subscription list and your local reading times, and never uploads what you read. Off by default.
 appearance_dynamic_color_desc	Take colors from the system wallpaper (Android 12+). The Material style follows the system entirely; the other glass styles only take the accent, keeping their own layered colors.
 appearance_wallpaper_auto_off	Auto change: off
@@ -125,6 +125,14 @@ home_to_light	Switch to light
 home_to_dark	Switch to dark
 home_expand_more	Show more sections (%1$d left)
 home_latest	Just added
+home_tab_featured	Featured
+home_tab_latest	Latest
+home_tracking_empty	No followed works yet
+home_tracking_title	Updates
+home_feed_serial	Serial
+home_feed_tracking	Following
+home_c108_empty	No C108 results yet
+list_load_more	Load more
 home_more	More
 home_tracking_updated	%1$d of your subscriptions have updates
 glass_high	High
@@ -157,6 +165,10 @@ wall_picsum	Picsum photos
 wall_picsum_desc	Orientation-aware: portrait on phones, landscape on tablets/desktop (picsum.photos, no key needed)
 search_title	Search
 search_placeholder	Title, author or tag
+search_syntax	Search syntax
+search_syntax_desc	Space separates terms and unions them; + requires the next term too; - excludes it. Put a space before an operator and none after it.
+search_syntax_example	e.g. color wife → either; color +wife → both; color -wife → exclude wife
+search_syntax_ok	Got it
 search_year_any	Year: any
 search_year_fmt	Year: %1$s
 search_year_month_fmt	Year: %1$s / %2$s
@@ -191,6 +203,15 @@ cat_empty	Nothing in this category yet
 cat_load_failed	Couldn't load categories
 auth_login	Sign in
 auth_register	Sign up
+auth_confirm	Verify email
+auth_confirm_account_fmt	Account: %1$s
+auth_code_label	Email code
+auth_code_sent	A code has been sent to your email (not a link). Enter it above to activate the account.
+auth_confirm_ok	Account activated, please sign in
+auth_confirm_failed	Code verification failed
+auth_resend	Resend code
+auth_resend_sent	Code resent, please check your inbox (and spam)
+auth_need_code	Please enter the email code
 auth_forgot	Forgot password
 auth_username	Username
 auth_password	Password
@@ -205,6 +226,11 @@ auth_keystore_note	Signing in uses a token issued by the server, for favorites a
 detail_title_placeholder	Work details
 detail_back	Back
 detail_move_to_favorites	Move to folder
+detail_id_fmt	No. %1$s
+detail_share_cd	Copy link
+detail_share_copied	Link copied
+detail_copy_info_cd	Copy title and author
+detail_copy_info_done	Title and author copied
 detail_author_fmt	Author: %1$s
 detail_updated_fmt	Updated: %1$s
 detail_tags_hint	Tags: tap to search, long-press to block
@@ -227,6 +253,7 @@ list_total_fmt	%1$d items
 list_back	Back
 list_manage_folders	Manage folders
 list_need_login	Sign-in required
+list_source_local	Local
 list_login_desc_fmt	%1$s is tied to your account; sign in to see it here
 list_untrack	Unsubscribe
 list_move_to_folder	Move to folder
@@ -283,6 +310,7 @@ reader_chapter_fmt	Chapter %1$d
 reader_title_fallback	Reader
 reader_pages_fmt	%1$d pages
 reader_back	Back
+reader_more	More
 reader_to_horizontal	Switch to page flip
 reader_to_vertical	Switch to vertical scroll
 reader_toggle_mono	Toggle mono / color
@@ -305,7 +333,7 @@ reader_pick_close	Close
 block_title	Blocking
 block_subtitle	Local rules, never uploaded
 block_back	Back
-block_help	Matches are hidden, case-insensitive.\n· Keyword: the title or author contains it\n· Category: the category or subcategory equals it (e.g. block "doujin")\n· Tag: the list API doesn't return tags, so details are read one by one in the background to get tags, and matches are hidden from lists (only requested when tag rules exist)
+block_help	Matches are hidden, case-insensitive.\n· Keyword: the title or author contains it\n· Category: the category or subcategory equals it (e.g. block "doujin")\n· Tag: the list API doesn't return tags, so details are read one by one in the background to get tags, and matches are hidden from lists (only requested when tag rules exist)\n· Work id: exact match on the work number; lists already carry it, so it applies immediately
 block_words_title	Keyword blocking
 block_words_hint	Hidden when the title or author matches · %1$d rules
 block_categories_title	Category blocking
@@ -409,11 +437,13 @@ search_tag_blocked_fmt	 · %1$d blocked by tag rules
 search_tag_blocked_notice_fmt	%1$d results are hidden by tag blocking
 search_hit_fmt	Matched: %1$s (allowed for this search only, block rules unchanged)
 search_allow_once	Allow once
+search_allow_tag_fmt	Allow \"%1$s\" once
 search_year_label	Year
 search_month_label	Month
 search_any	Any
-profile_block_empty	Nothing is blocked yet. Block by title, author, category or tag; matches are hidden from lists.
+profile_block_empty	Nothing is blocked yet. Block by title, author, category, tag or work id; matches are hidden from lists.
 profile_block_active_fmt	%1$d rules active. Works missing from lists may be hidden by them.
+profile_block_summary_fmt	%1$d words · %2$d categories · %3$d tags · %4$d works (%5$d total)
 profile_tracking_desc	Notify me when my subscriptions update
 profile_reading	Reading
 profile_default_reader	Default reading layout
@@ -464,8 +494,10 @@ detail_works	Works
 detail_actors	Actors
 detail_by_rules	By your block rules
 detail_blocked_author_suffix	: author blocked
+detail_block_remove	Remove
+detail_blocked_author_row	Author matched a keyword
 detail_blocked_tags_fmt	: contains "%1$s"
-detail_comment_total_fmt	%1$d comments
+detail_comment_total_fmt	%1$s comments
 detail_no_comments	None
 detail_track_updated	Subscription updated
 detail_track_failed	Subscription failed
@@ -502,11 +534,19 @@ login_reason_comment	Sign in to comment
 login_reason_tags	Sign in to save tags
 block_remove_cd_fmt	Remove %1$s
 block_kind_word	keyword
+block_works_title	Blocked works
+block_works_hint	Exact work-id blocking · %1$d rules
+block_kind_work	work id
+block_eg_work	e.g. 1496726
 block_kind_tag	tag
 block_kind_category	category
 block_add_title_fmt	Add %1$s
 block_eg_word	e.g. NTR
 block_eg_tag	e.g. romance
+block_work_invalid	A work id must be numeric
+detail_blocked_work_row	This work id is blocked
+detail_block_work	Block this work
+detail_block_work_done	Blocked %1$s
 block_eg_category	e.g. doujin
 block_len_hint_fmt	%1$d~%2$d characters
 block_add	Add
@@ -542,3 +582,56 @@ render_ink_hint	Desaturated with more contrast, for e-ink
 render_note_fmt	%1$s. Only affects comic pages, not the UI colors; on e-ink devices "E-ink" is clearer.
 detail_download_started_with_title	Download started: %1$s
 detail_download_started_with_size	Download started: %1$s (%2$s)
+about_check_failed_src	Couldn't fetch update info (tried %1$d source(s), none reachable)
+about_update_source	Update source
+about_update_source_desc	GitHub is often unreachable in China; \"Auto\" tries sources in order and falls back on mirrors
+about_update_source_test	Test this source
+about_update_source_testing	Testing…
+about_update_source_ok	Reachable · %1$s ms
+about_update_source_bad	Unreachable (this source is down right now)
+appearance_loading_anim	Loading animation
+appearance_loading_anim_default	Spinner
+appearance_loading_anim_three_arc	Three arcs
+appearance_loading_anim_off	Off
+appearance_loading_anim_desc	\"Off\" just hides the spinner; content still loads
+appearance_app_icon	Home screen icon
+app_icon_od	Dark · orange
+app_icon_ol	Light · orange
+app_icon_cd	Dark · cyan
+app_icon_cl	Light · cyan
+appearance_app_icon_desc	After switching, the launcher may take a few seconds (or a launcher restart) to refresh; if two entries appear, reopen the app
+appearance_loading_anim_classic	Classic (GIF)
+dev_verify_title	About future install limits
+dev_verify_message	Starting in 2026/2027, Google will require every app on certified Android devices to have the developer real identity submitted to Google.\n\nThis project will not comply, so it may become impossible to install or run on certified devices with Google services. Until then it keeps working; after that you can sideload via ADB or use a system without Google services.
+dev_verify_ok	OK
+dev_verify_more	More info
+dev_verify_local_install	Other install methods
+loading_slow_hint	Slow network — still loading…
+reader_chapter_index_fmt	Ch. %1$d of %2$d
+block_action_work	Block this work
+block_action_author	Block this author
+block_work_id_fmt	Work ID %1$s
+block_author_fmt	Author %1$s
+notice_blocked_work_fmt	Blocked work %1$s
+notice_blocked_author_fmt	Blocked author %1$s
+profile_update_failed	Update failed, try again later
+home_sections_title	Home sections
+home_sections_edit	Edit home sections
+home_sections_show_bento	Show top featured (Bento)
+home_sections_show_recommend	Show recommended sections
+home_sections_show_latest	Show latest uploads
+home_sections_add	Add section
+home_sections_save	Save
+home_sections_finish	Done
+home_sections_edit_action	Edit
+home_sections_delete_action	Delete
+home_sections_move_up	Move up
+home_sections_move_down	Move down
+home_sections_title_field	Section title
+home_sections_query_field	Keyword
+home_sections_type_field	Type
+home_sections_order_field	Sort
+home_sections_empty	No custom sections yet
+home_sections_loading	Loading…
+home_sections_load_failed_fmt	Failed to load: %1$s
+home_sections_cancel_edit	Cancel edit

@@ -48,6 +48,9 @@ profile_block_count	%1$d 件
 profile_manage_block	ブロックリストを管理
 profile_appearance	外観
 profile_style	スタイル
+profile_home_layout	ホームレイアウト
+profile_home_layout_bento	Bento セレクト
+profile_home_layout_classic	クラシックリスト
 profile_theme	テーマ
 profile_theme_system	システムに従う
 profile_theme_light	ライト
@@ -91,11 +94,11 @@ nav_home	ホーム
 nav_category	カテゴリ
 nav_search	検索
 nav_profile	マイページ
+nav_downloads	ダウンロード
 appearance_glass_quality	ガラス品質
 appearance_floating_bar	フローティングタブバー
 appearance_translucent	透過モード
 appearance_monet_blur	Monet カラーをぼかしに適用
-appearance_predictive_back	予測型戻る
 appearance_motion	モーション
 appearance_motion_speed	モーション速度
 appearance_wallpaper	壁紙
@@ -107,9 +110,6 @@ appearance_off	オフ
 appearance_floating_bar_desc	タブバーがコンテンツの上に浮かぶピルになり、選択中の項目の背後で下地がスライドします。
 appearance_translucent_desc	ガラスが下地を覆わなくなり、ぼかしと縁取りだけが残ります。文字には反対色の柔らかい縁取りを付けて読みやすくします。
 appearance_monet_blur_desc	システムのダイナミックカラーの主色 / 副色 / 第三色で背景とぼかし層を着色します。ダイナミックカラーを有効にし、Android 12 以上が必要です。それ以外ではこのスイッチは効きません。
-appearance_predictive_android15	Android 15 以降はシステムが提供するため（戻るジェスチャーでウィンドウ全体が動く）、この項目は無効になりました。
-appearance_predictive_on	戻るジェスチャー中は現在のページが指に追従してフェードし、離す前に終了すると分かります。
-appearance_predictive_unsupported	Android 13 / 14 が必要です。この端末には予測型戻るジェスチャーがないため、この項目は効きません。
 appearance_serial_desc	半日ほどごとにシステムが適切なタイミングで確認し、変化があったときだけ通知します。同じ更新のまとまりは一度だけ通知します。フォロー中の作品と端末内の閲覧時刻だけを使い、何を読んだかは送信しません。既定はオフです。
 appearance_dynamic_color_desc	システムの壁紙から配色を取得します（Android 12 以上）。Material スタイルは全体がシステムに従い、他のガラスはアクセント色だけを取り込み、階層は独自配色のままです。
 appearance_wallpaper_auto_off	自動変更：オフ
@@ -125,6 +125,14 @@ home_to_light	ライトに切り替え
 home_to_dark	ダークに切り替え
 home_expand_more	セクションをさらに表示（残り %1$d）
 home_latest	新着
+home_tab_featured	おすすめ
+home_tab_latest	最新
+home_tracking_empty	フォロー中の作品はまだありません
+home_tracking_title	更新
+home_feed_serial	連載
+home_feed_tracking	フォロー
+home_c108_empty	C108 の結果はまだありません
+list_load_more	もっと読み込む
 home_more	もっと見る
 home_tracking_updated	フォロー中の %1$d 作品に更新があります
 glass_high	高
@@ -157,6 +165,10 @@ wall_picsum	Picsum 写真
 wall_picsum_desc	端末の向きに合わせて取得：スマホは縦、タブレット/デスクトップは横（picsum.photos、キー不要）
 search_title	検索
 search_placeholder	作品名・作者・タグを入力
+search_syntax	検索構文
+search_syntax_desc	スペースで区切ると和集合、+ は両方を含む、- は除外。演算子の前にスペースを入れ、直後に語を続けてください。
+search_syntax_example	例：全彩 人妻 → どちらか；全彩 +人妻 → 両方；全彩 -人妻 → 人妻を除外
+search_syntax_ok	了解
 search_year_any	年：指定なし
 search_year_fmt	年：%1$s 年
 search_year_month_fmt	年：%1$s 年 %2$s 月
@@ -191,6 +203,15 @@ cat_empty	このカテゴリにはまだ作品がありません
 cat_load_failed	カテゴリを取得できません
 auth_login	ログイン
 auth_register	新規登録
+auth_confirm	メールアドレスの確認
+auth_confirm_account_fmt	アカウント：%1$s
+auth_code_label	メール認証コード
+auth_code_sent	認証コードをメールに送信しました（リンクではありません）。届いたコードを上に入力して認証を完了してください。
+auth_confirm_ok	アカウントを有効にしました。ログインしてください
+auth_confirm_failed	認証コードの確認に失敗しました
+auth_resend	認証コードを再送
+auth_resend_sent	認証コードを再送信しました。受信ボックス（迷惑メールを含む）を確認してください
+auth_need_code	メール認証コードを入力してください
 auth_forgot	パスワードを忘れた
 auth_username	ユーザー名
 auth_password	パスワード
@@ -205,6 +226,11 @@ auth_keystore_note	ログインするとサーバー発行のトークンを使�
 detail_title_placeholder	作品の詳細
 detail_back	戻る
 detail_move_to_favorites	フォルダへ移動
+detail_id_fmt	作品番号 %1$s
+detail_share_cd	リンクをコピー
+detail_share_copied	リンクをコピーしました
+detail_copy_info_cd	タイトルと作者をコピー
+detail_copy_info_done	タイトルと作者をコピーしました
 detail_author_fmt	作者：%1$s
 detail_updated_fmt	更新：%1$s
 detail_tags_hint	タグ：タップで検索、長押しでブロック
@@ -227,6 +253,7 @@ list_total_fmt	%1$d 件
 list_back	戻る
 list_manage_folders	フォルダを管理
 list_need_login	ログインが必要です
+list_source_local	ローカル
 list_login_desc_fmt	%1$s はアカウントに紐づきます。ログインするとここで確認できます
 list_untrack	フォロー解除
 list_move_to_folder	フォルダへ移動
@@ -283,6 +310,7 @@ reader_chapter_fmt	第 %1$d 話
 reader_title_fallback	リーダー
 reader_pages_fmt	全 %1$d ページ
 reader_back	戻る
+reader_more	その他
 reader_to_horizontal	見開きに切り替え
 reader_to_vertical	縦スクロールに切り替え
 reader_toggle_mono	モノクロ / カラーを切り替え
@@ -409,11 +437,13 @@ search_tag_blocked_fmt	 · タグブロック %1$d 件
 search_tag_blocked_notice_fmt	%1$d 件の結果がタグブロックで隠れています
 search_hit_fmt	一致：%1$s（今回の検索のみ許可、ブロック規則は変更しません）
 search_allow_once	今回だけ許可
+search_allow_tag_fmt	「%1$s」を今回だけ許可
 search_year_label	年
 search_month_label	月
 search_any	指定なし
 profile_block_empty	まだ何もブロックしていません。作品名・作者・カテゴリ・タグでブロックでき、一致した作品は一覧から隠れます。
 profile_block_active_fmt	%1$d 件の規則が有効です。一覧に出てこない作品はこれらで隠れている可能性があります。
+profile_block_summary_fmt	ブロック %1$d 語 · %2$d 分類 · %3$d タグ · %4$d 作品ID（計 %5$d 件）
 profile_tracking_desc	フォロー中の作品が更新されたら通知する
 profile_reading	リーダー
 profile_default_reader	既定の閲覧形式
@@ -464,8 +494,10 @@ detail_works	作品
 detail_actors	出演者
 detail_by_rules	ブロック規則により
 detail_blocked_author_suffix	：作者をブロック中
+detail_block_remove	解除
+detail_blocked_author_row	作者がキーワードに一致
 detail_blocked_tags_fmt	：「%1$s」を含む
-detail_comment_total_fmt	%1$d 件
+detail_comment_total_fmt	%1$s 件
 detail_no_comments	なし
 detail_track_updated	フォロー状態を更新しました
 detail_track_failed	フォローに失敗しました
@@ -502,11 +534,19 @@ login_reason_comment	コメントの投稿にはログインが必要です
 login_reason_tags	タグの保存にはログインが必要です
 block_remove_cd_fmt	%1$s を削除
 block_kind_word	キーワード
+block_works_title	作品IDのブロック
+block_works_hint	作品IDで正確にブロック · %1$d 件
+block_kind_work	作品ID
+block_eg_work	例：1496726
 block_kind_tag	タグ
 block_kind_category	カテゴリ名
 block_add_title_fmt	%1$s を追加
 block_eg_word	例：NTR
 block_eg_tag	例：純愛
+block_work_invalid	作品IDは数字のみ
+detail_blocked_work_row	この作品IDはブロック中
+detail_block_work	この作品をブロック
+detail_block_work_done	%1$s をブロックしました
 block_eg_category	例：同人
 block_len_hint_fmt	%1$d〜%2$d 文字
 block_add	追加
@@ -542,3 +582,56 @@ render_ink_hint	彩度を除きコントラストを上げる、e-ink 向け
 render_note_fmt	%1$s。漫画の画面のみに作用し、UI の配色には影響しません。電子ペーパー端末では「電子ペーパー」を選ぶとより見やすくなります。
 detail_download_started_with_title	ダウンロードを開始しました：%1$s
 detail_download_started_with_size	ダウンロードを開始しました：%1$s（%2$s）
+about_check_failed_src	更新情報を取得できませんでした（%1$d 個のソースを試しましたが全て失敗）
+about_update_source	更新ソース
+about_update_source_desc	中国では GitHub に直接つながらないことが多いです。「自動」は順番に試し、失敗するとミラーに切り替えます
+about_update_source_test	このソースをテスト
+about_update_source_testing	テスト中…
+about_update_source_ok	利用可能 · %1$s ms
+about_update_source_bad	利用不可（現在このソースに接続できません）
+appearance_loading_anim	読み込みアニメーション
+appearance_loading_anim_default	スピナー
+appearance_loading_anim_three_arc	三本の弧
+appearance_loading_anim_off	オフ
+appearance_loading_anim_desc	「オフ」はスピナーを描かないだけで、読み込み自体は続きます
+appearance_app_icon	ホーム画面のアイコン
+app_icon_od	ダーク・オレンジ
+app_icon_ol	ライト・オレンジ
+app_icon_cd	ダーク・シアン
+app_icon_cl	ライト・シアン
+appearance_app_icon_desc	切り替え後、ランチャーが反映するまで数秒かかる（またはランチャーの再起動が必要）ことがあります。アイコンが二つ出たらアプリを開き直してください
+appearance_loading_anim_classic	クラシック（GIF）
+dev_verify_title	今後のインストール制限について
+dev_verify_message	2026/2027年以降、Google は認証 Android 端末で動くアプリの開発者に対し、Google への実名情報の提出を求める予定です。\n\n本プロジェクトはこの要件に参加しないため、その時期に Google サービス入りの認証端末ではインストール・実行できなくなる可能性があります。今は通常どおり使えます。将来は ADB での手動インストールか、Google サービスを入れないシステムを使ってください。
+dev_verify_ok	了解
+dev_verify_more	詳細情報
+dev_verify_local_install	代替のインストール方法
+loading_slow_hint	通信が遅いため、まだ読み込んでいます…
+reader_chapter_index_fmt	第 %1$d / %2$d 話
+block_action_work	この作品をブロック
+block_action_author	作者をブロック
+block_work_id_fmt	作品ID %1$s
+block_author_fmt	作者 %1$s
+notice_blocked_work_fmt	作品 %1$s をブロックしました
+notice_blocked_author_fmt	作者 %1$s をブロックしました
+profile_update_failed	更新に失敗しました。しばらくしてから再試行してください
+home_sections_title	ホームのセクション
+home_sections_edit	ホームのセクションを編集
+home_sections_show_bento	トップ特集（Bento）を表示
+home_sections_show_recommend	おすすめセクションを表示
+home_sections_show_latest	新着作品を表示
+home_sections_add	セクションを追加
+home_sections_save	保存
+home_sections_finish	完了
+home_sections_edit_action	編集
+home_sections_delete_action	削除
+home_sections_move_up	上へ移動
+home_sections_move_down	下へ移動
+home_sections_title_field	セクション名
+home_sections_query_field	キーワード
+home_sections_type_field	種類
+home_sections_order_field	並び順
+home_sections_empty	カスタムセクションはまだありません
+home_sections_loading	読み込み中…
+home_sections_load_failed_fmt	読み込みに失敗しました：%1$s
+home_sections_cancel_edit	編集をキャンセル

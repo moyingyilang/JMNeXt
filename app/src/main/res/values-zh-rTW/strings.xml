@@ -19,7 +19,7 @@
     <string name="about_asset_note">一個安裝包同時支援 arm64 與 x86_64，無需區分架構。若直鏈打不開，可改用下面的發佈頁自行挑選。</string>
     <string name="about_update_notes">更新內容：%1$s</string>
     <string name="about_desc_title">說明</string>
-    <string name="about_desc">禁漫（JMComic）的第三方客戶端，Kotlin 與 Compose 寫的。沒有插槽廣告，也不記錄你在看什麼；登入憑證加密之後才寫到本地\n\n閱讀器有縱向滾動和雙頁兩種，長圖拼接不留接縫。收藏、進度、封鎖名單都在本地，也能通過 WebDAV 同步到你自己的網路硬碟。封鎖按關鍵詞、分類、標籤走，命中就從列表裡消失</string>
+    <string name="about_desc">禁漫（JMComic）的第三方客戶端，Kotlin 與 Compose 寫的。沒有插槽廣告，也不記錄你在看什麼；登入憑證加密之後才寫到本地\n\n閱讀器有縱向滾動和雙頁兩種，長圖拼接不留接縫。收藏、進度、封鎖名單都在本地，也能透過 WebDAV 同步到你自己的網路硬碟。封鎖按關鍵詞、分類、標籤走，命中就從列表裡消失</string>
     <string name="about_links">連結</string>
     <string name="about_link_home">專案首頁</string>
     <string name="about_link_releases">發佈頁（下載新版本）</string>
@@ -177,6 +177,10 @@
 
     <string name="search_title">搜尋</string>
     <string name="search_placeholder">輸入作品名、作者或標籤</string>
+    <string name="search_syntax">搜尋語法</string>
+    <string name="search_syntax_desc">空格分隔多個詞取並集；+ 表示必須同時包含；- 表示排除。運算子前要留空格，後面緊跟詞，不能有空格。</string>
+    <string name="search_syntax_example">例：全綵 人妻 → 任一即可；全綵 +人妻 → 同時包含；全綵 -人妻 → 排除人妻</string>
+    <string name="search_syntax_ok">知道了</string>
     <string name="search_year_any">年份：不限</string>
     <string name="search_year_fmt">年份：%1$s 年</string>
     <string name="search_year_month_fmt">年份：%1$s 年 %2$s 月</string>
@@ -214,6 +218,15 @@
 
     <string name="auth_login">登入</string>
     <string name="auth_register">註冊</string>
+    <string name="auth_confirm">驗證郵箱</string>
+    <string name="auth_confirm_account_fmt">賬號：%1$s</string>
+    <string name="auth_code_label">郵箱驗證碼</string>
+    <string name="auth_code_sent">驗證碼已寄至你的郵箱（不是點選連結）。收到後在上方輸入完成啟用。</string>
+    <string name="auth_confirm_ok">賬號已啟用，請登入</string>
+    <string name="auth_confirm_failed">驗證碼驗證失敗</string>
+    <string name="auth_resend">重新發送驗證碼</string>
+    <string name="auth_resend_sent">驗證碼已重新發送，請查收（含垃圾郵箱）</string>
+    <string name="auth_need_code">請輸入郵箱驗證碼</string>
     <string name="auth_forgot">忘記密碼</string>
     <string name="auth_username">使用者名稱</string>
     <string name="auth_password">密碼</string>
@@ -229,6 +242,11 @@
     <string name="detail_title_placeholder">作品詳情</string>
     <string name="detail_back">返回</string>
     <string name="detail_move_to_favorites">移入收藏夾</string>
+    <string name="detail_id_fmt">編號 %1$s</string>
+    <string name="detail_share_cd">複製連結</string>
+    <string name="detail_share_copied">連結已複製</string>
+    <string name="detail_copy_info_cd">複製標題與作者</string>
+    <string name="detail_copy_info_done">標題與作者已複製</string>
     <string name="detail_author_fmt">作者：%1$s</string>
     <string name="detail_updated_fmt">更新：%1$s</string>
     <string name="detail_tags_hint">標籤：點開搜尋，長按封鎖</string>
@@ -252,6 +270,7 @@
     <string name="list_back">返回</string>
     <string name="list_manage_folders">管理收藏夾</string>
     <string name="list_need_login">需要登入</string>
+    <string name="list_source_local">本地</string>
     <string name="list_login_desc_fmt">%1$s與賬號繫結，登入後在這裡檢視</string>
     <string name="list_untrack">取消追更</string>
     <string name="list_move_to_folder">移入收藏夾</string>
@@ -336,7 +355,7 @@
     <string name="block_title">封鎖設定</string>
     <string name="block_subtitle">本地規則，不上傳</string>
     <string name="block_back">返回</string>
-    <string name="block_help">命中即隱藏，匹配忽略大小寫。\n· 關鍵詞：作品名或作者包含它\n· 分類：分類或子分類等於它（例如封鎖「同人」）\n· 標籤：列表介面不下發標籤，因此改為在後臺逐條讀取作品詳情取標籤，命中即從列表中隱藏（只在存在標籤規則時才會請求）</string>
+    <string name="block_help">命中即隱藏，匹配忽略大小寫。\n· 關鍵詞：作品名或作者包含它\n· 分類：分類或子分類等於它（例如封鎖「同人」）\n· 標籤：列表介面不下發標籤，因此改為在後臺逐條讀取作品詳情取標籤，命中即從列表中隱藏（只在存在標籤規則時才會請求）\n· 封鎖本子：按作品編號精確隱藏，列表本來就帶編號，所以立刻生效</string>
     <string name="block_words_title">關鍵詞封鎖</string>
     <string name="block_words_hint">作品名或作者命中即隱藏 · %1$d 條</string>
     <string name="block_categories_title">分類封鎖</string>
@@ -448,13 +467,14 @@
     <string name="search_tag_blocked_notice_fmt">有 %1$d 條結果被標籤封鎖擋住了</string>
     <string name="search_hit_fmt">命中：%1$s（僅本次搜尋放行，不改動封鎖規則）</string>
     <string name="search_allow_once">允許一次</string>
+    <string name="search_allow_tag_fmt">本次放開「%1$s」</string>
     <string name="search_year_label">年</string>
     <string name="search_month_label">月</string>
     <string name="search_any">不限</string>
 
-    <string name="profile_block_empty">還沒有封鎖任何內容。可以按作品名、作者、分類或標籤封鎖，命中即從列表中隱藏。</string>
+    <string name="profile_block_empty">還沒有封鎖任何內容。可以按作品名、作者、分類、標籤或本子號封鎖，命中即從列表中隱藏。</string>
     <string name="profile_block_active_fmt">已生效 %1$d 條規則。列表裡看不到的作品可能正是被它們隱藏的。</string>
-    <string name="profile_block_summary_fmt">屏蔽 %1$d 詞 · %2$d 分類 · %3$d 標籤（共 %4$d 條）</string>
+    <string name="profile_block_summary_fmt">封鎖 %1$d 詞 · %2$d 分類 · %3$d 標籤 · %4$d 本子號（共 %5$d 條）</string>
     <string name="profile_tracking_desc">你追的連載更新時通知我</string>
     <string name="profile_reading">閱讀</string>
     <string name="profile_default_reader">預設瀏覽形態</string>
@@ -508,8 +528,10 @@
     <string name="detail_actors">演員</string>
     <string name="detail_by_rules">按你的封鎖規則</string>
     <string name="detail_blocked_author_suffix">：已封鎖作者</string>
+    <string name="detail_block_remove">移除</string>
+    <string name="detail_blocked_author_row">作者命中關鍵詞</string>
     <string name="detail_blocked_tags_fmt">：含「%1$s」</string>
-    <string name="detail_comment_total_fmt">%1$d 條</string>
+    <string name="detail_comment_total_fmt">%1$s 條</string>
     <string name="detail_no_comments">暫無</string>
 
     <string name="detail_track_updated">已更新追更狀態</string>
@@ -551,11 +573,19 @@
 
     <string name="block_remove_cd_fmt">移除 %1$s</string>
     <string name="block_kind_word">關鍵詞</string>
+    <string name="block_works_title">封鎖本子</string>
+    <string name="block_works_hint">按本子號精確封鎖 · %1$d 條</string>
+    <string name="block_kind_work">本子號</string>
+    <string name="block_eg_work">例如：1496726</string>
     <string name="block_kind_tag">標籤</string>
     <string name="block_kind_category">分類名</string>
     <string name="block_add_title_fmt">新增%1$s</string>
     <string name="block_eg_word">例如：NTR</string>
     <string name="block_eg_tag">例如：純愛</string>
+    <string name="block_work_invalid">本子號只能是數字</string>
+    <string name="detail_blocked_work_row">已封鎖這個本子號</string>
+    <string name="detail_block_work">封鎖這個本子</string>
+    <string name="detail_block_work_done">已封鎖 %1$s</string>
     <string name="block_eg_category">例如：同人</string>
     <string name="block_len_hint_fmt">%1$d~%2$d 個字元</string>
     <string name="block_add">新增</string>
@@ -595,24 +625,13 @@
 
     <string name="detail_download_started_with_title">已開始下載：%1$s</string>
     <string name="detail_download_started_with_size">已開始下載：%1$s（%2$s）</string>
-    <string name="search_syntax">搜尋語法</string>
-    <string name="search_syntax_desc">以空格分隔多個詞為聯集；+ 表示必須同時包含；- 表示排除。運算子前要留空格，後面緊接詞，不能有空格。</string>
-    <string name="search_syntax_example">例：全彩 人妻 → 任一即可；全彩 +人妻 → 同時包含；全彩 -人妻 → 排除人妻</string>
-    <string name="search_syntax_ok">知道了</string>
-    <string name="detail_id_fmt">編號 %1$s</string>
-    <string name="detail_share_cd">複製連結</string>
-    <string name="detail_share_copied">連結已複製</string>
-    <string name="detail_copy_info_cd">複製標題與作者</string>
-    <string name="detail_copy_info_done">標題與作者已複製</string>
-    <string name="detail_block_remove">移除</string>
-    <string name="detail_blocked_author_row">作者命中關鍵詞</string>
-    <string name="about_check_failed_src">沒取到更新資訊（已試過 %1$d 個來源，都不通）</string>
-    <string name="about_update_source">更新來源</string>
-    <string name="about_update_source_desc">中國大陸直連 GitHub 常常不通；「自動」會依序嘗試，失敗再換別的鏡像</string>
-    <string name="about_update_source_test">測試此來源</string>
+    <string name="about_check_failed_src">沒取到更新資訊（已試過 %1$d 個源，都不通）</string>
+    <string name="about_update_source">更新源</string>
+    <string name="about_update_source_desc">國內直連 GitHub 常常不通；「自動」會依次嘗試，失敗再換別的映象</string>
+    <string name="about_update_source_test">測試此源</string>
     <string name="about_update_source_testing">測試中…</string>
     <string name="about_update_source_ok">可用 · %1$s ms</string>
-    <string name="about_update_source_bad">不可用（這個來源目前連不上）</string>
+    <string name="about_update_source_bad">不可用（這個源現在連不上）</string>
     <string name="appearance_loading_anim">載入動畫</string>
     <string name="appearance_loading_anim_default">圓環</string>
     <string name="appearance_loading_anim_three_arc">三段弧</string>
@@ -623,6 +642,40 @@
     <string name="app_icon_ol">淺底 · 橙</string>
     <string name="app_icon_cd">深底 · 青</string>
     <string name="app_icon_cl">淺底 · 青</string>
-    <string name="appearance_app_icon_desc">換完圖示，啟動器可能要等幾秒或重啟桌面才刷新；圖示出現兩個入口時，重新開一次應用即可</string>
+    <string name="appearance_app_icon_desc">換完圖示，啟動器可能要等幾秒或重啟桌面才重新整理；圖示裡出現兩個入口時重進一次應用即可</string>
     <string name="appearance_loading_anim_classic">經典（GIF）</string>
+    <string name="dev_verify_title">關於未來的安裝限制</string>
+    <string name="dev_verify_message">從 2026/2027 年起，Google 要求在認證 Android 裝置上執行的 App 由開發者向 Google 提交實名資訊。\n\n本專案不參與這一要求，因此屆時可能無法在帶 Google 服務的認證裝置上安裝或執行。目前仍可正常使用；未來可選擇自行安裝（ADB）或不預裝 Google 服務的系統。</string>
+    <string name="dev_verify_ok">知道了</string>
+    <string name="dev_verify_more">更多資訊</string>
+    <string name="dev_verify_local_install">替代安裝方式</string>
+    <string name="loading_slow_hint">網路較慢，還在載入…</string>
+    <string name="reader_chapter_index_fmt">第 %1$d / %2$d 話</string>
+    <string name="block_action_work">封鎖本作</string>
+    <string name="block_action_author">封鎖作者</string>
+    <string name="block_work_id_fmt">本子號 %1$s</string>
+    <string name="block_author_fmt">作者 %1$s</string>
+    <string name="notice_blocked_work_fmt">已封鎖本作 %1$s</string>
+    <string name="notice_blocked_author_fmt">已封鎖作者 %1$s</string>
+    <string name="profile_update_failed">更新失敗，請稍後重試</string>
+    <string name="home_sections_title">主頁欄目</string>
+    <string name="home_sections_edit">編輯主頁欄目</string>
+    <string name="home_sections_show_bento">顯示頂部精選（Bento）</string>
+    <string name="home_sections_show_recommend">顯示推薦分割槽</string>
+    <string name="home_sections_show_latest">顯示最新上架</string>
+    <string name="home_sections_add">新增欄目</string>
+    <string name="home_sections_save">儲存</string>
+    <string name="home_sections_finish">完成</string>
+    <string name="home_sections_edit_action">編輯</string>
+    <string name="home_sections_delete_action">刪除</string>
+    <string name="home_sections_move_up">上移</string>
+    <string name="home_sections_move_down">下移</string>
+    <string name="home_sections_title_field">欄目標題</string>
+    <string name="home_sections_query_field">關鍵詞</string>
+    <string name="home_sections_type_field">型別</string>
+    <string name="home_sections_order_field">排序</string>
+    <string name="home_sections_empty">還沒有自定義欄目</string>
+    <string name="home_sections_loading">載入中…</string>
+    <string name="home_sections_load_failed_fmt">載入失敗：%1$s</string>
+    <string name="home_sections_cancel_edit">取消編輯</string>
 </resources>
