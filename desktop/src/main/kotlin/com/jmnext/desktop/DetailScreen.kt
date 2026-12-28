@@ -3,12 +3,14 @@ package com.jmnext.desktop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,10 +47,14 @@ import com.jmnext.data.remote.dto.SeriesItem
 import com.jmnext.desktop.i18n.I18n
 import com.jmnext.desktop.i18n.tl
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -83,6 +89,8 @@ fun DetailScreen(
     onRandomAgain: (() -> Unit)? = null,
 ) {
     var detail by remember(comicId) { mutableStateOf<AlbumDetail?>(null) }
+    // 相关推荐：先显示详情接口的 related_list，再用当前角色/IP 搜索补上（照 Android 2.6.3）。
+    var relatedItems by remember(comicId) { mutableStateOf<List<ListItem>>(emptyList()) }
     var status by remember(comicId) { mutableStateOf(I18n.tr("正在加载作品…")) }
     var loading by remember(comicId) { mutableStateOf(true) }
     var favorite by remember(comicId) { mutableStateOf(false) }
@@ -120,6 +128,7 @@ fun DetailScreen(
         runCatching { repository.album(comicId) }
             .onSuccess {
                 detail = it
+                relatedItems = it.relatedList
                 favorite = it.isFavorite
                 status = I18n.trf("%1\$s · %2\$d 话 · 相关 %3\$d 部", it.name.orEmpty(), it.series.size, it.relatedList.size)
                 loading = false
@@ -131,6 +140,33 @@ fun DetailScreen(
                 loading = false
                 it.printStackTrace()
             }
+    }
+
+    // 相关推荐：优先按当前作品的角色/IP 搜索，无结果时保留 related_list（与 Android 2.6.3 相同）。
+    LaunchedEffect(comicId, detail?.id) {
+        val d = detail ?: return@LaunchedEffect
+        val queries = buildList {
+            d.actors.take(2).forEach { add("character" to it) }
+            d.works.take(2).forEach { add("work" to it) }
+        }
+        if (queries.isEmpty()) return@LaunchedEffect
+        val fetched = runCatching {
+            coroutineScope {
+                queries.map { (type, q) ->
+                    async {
+                        runCatching { repository.search(q, page = 1, type = type).page.items }
+                            .getOrDefault(emptyList())
+                    }
+                }.awaitAll()
+            }
+        }.getOrDefault(emptyList()).flatten()
+            .filter { it.id != d.id }
+            .distinctBy { it.id }
+            .take(12)
+        if (fetched.isNotEmpty()) {
+            relatedItems = fetched
+            Log.line("详情", "相关推荐按角色/IP 搜得 ${fetched.size} 部")
+        }
     }
 
     // 追更初始态必须从接口取一次（详情接口不下发这个字段，Android 端也是单独请求一次）。
@@ -332,6 +368,7 @@ fun DetailScreen(
         }
 
         val d = detail ?: return@Column
+        Box(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
             // 左栏：封面与基本信息
             Column(
@@ -603,14 +640,14 @@ fun DetailScreen(
                     Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
 
-                // 相关作品（横向滚动）：接口直接给的就是 ListItem，可直接用现成卡片
-                if (d.relatedList.isNotEmpty()) {
+                // 相关作品（横向滚动）：优先展示按当前角色/IP 搜到的结果
+                if (relatedItems.isNotEmpty()) {
                     Text(tl("相关作品"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.sm))
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
-                        d.relatedList.forEach { item ->
+                        relatedItems.forEach { item ->
                             Box(Modifier.width(140.dp)) {
                                 ComicCover(repository, item) { onOpenComic(item) }
                             }
@@ -673,6 +710,29 @@ fun DetailScreen(
                     }
                 }
             }
+        }
+
+        // 详情页右缘向左拖进入评论（桌面端用鼠标在右缘按住向左拖）：与 Android 同样只占窄窄一条边缘，
+        // 避免和章节/相关推荐的横向滚动抢手势。
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .width(28.dp)
+                .pointerInput(d.id) {
+                    var distance = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { distance = 0f },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            distance += dragAmount
+                        },
+                        onDragEnd = {
+                            if (distance <= -48f) onOpenComments(d.id)
+                        },
+                    )
+                },
+        )
         }
     }
 }

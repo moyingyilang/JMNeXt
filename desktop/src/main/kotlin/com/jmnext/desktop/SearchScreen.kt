@@ -55,7 +55,7 @@ import androidx.compose.ui.graphics.Color
  *
  * 桌面端此前只有关键词输入，这些是功能对齐审计里列为"严重"的缺口。
  */
-private val SEARCH_ORDERS = listOf(
+internal val SEARCH_ORDERS = listOf(
     "" to "最新",
     "mv" to "最多点阅",
     "mp" to "最多图片",
@@ -63,7 +63,7 @@ private val SEARCH_ORDERS = listOf(
     "old" to "最旧",
 )
 
-private val SEARCH_TYPES = listOf(
+internal val SEARCH_TYPES = listOf(
     "site" to "站内搜索",
     "work" to "作品",
     "author" to "作者",

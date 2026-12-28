@@ -51,6 +51,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.jmnext.data.JmRepository
+import com.jmnext.data.home.HomeConfig
 import com.jmnext.data.auth.AuthStore
 import com.jmnext.data.auth.SecureStore
 import com.jmnext.data.prefs.BlockStore
@@ -207,6 +208,10 @@ private fun HomeScreen(
     var total by remember { mutableStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var updatedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val homeConfigStore = remember { HomeConfigStore() }
+    var homeConfig by remember { mutableStateOf<HomeConfig>(homeConfigStore.load()) }
+    var homeRefresh by remember { mutableStateOf(0) }
+    var showHomeSections by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     /** 拉第 next 页：next == 1 时重新引导，并刷新列表与状态。 */
@@ -279,11 +284,14 @@ private fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Button(enabled = !busy, onClick = { reload(1) }) {
+            Button(enabled = !busy, onClick = { reload(1); homeRefresh++ }) {
                 Text(if (busy) tl("加载中…") else tl("刷新"))
             }
             Button(enabled = !busy && items.size < total, onClick = { reload(page + 1) }) {
                 Text(tl("加载更多"))
+            }
+            TextButton(onClick = { showHomeSections = true }) {
+                Text(tl("编辑主页栏目"))
             }
             Text(I18n.trf("已加载 %1\$d / %2\$d", items.size, total), style = MaterialTheme.typography.labelSmall)
         }
@@ -295,12 +303,25 @@ private fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             modifier = Modifier.fillMaxSize(),
         ) {
-            // 推荐分区作为整行表头（跨满整行），下面才是最新列表
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                PromoteHeader(repository = repository, onOpenComic = onOpen, onOpenSection = onOpenSection)
+            // 推荐分区作为整行表头（跨满整行），下面才是自定义栏目与最新列表
+            if (homeConfig.showRecommend) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    PromoteHeader(repository = repository, onOpenComic = onOpen, onOpenSection = onOpenSection)
+                }
             }
-
-            items(items, key = { it.id }) { item -> ComicCard(item, updated = item.id in updatedIds, onOpen = { onOpen(item) }) }
+            if (homeConfig.sections.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    CustomHomeSections(
+                        config = homeConfig,
+                        repository = repository,
+                        refreshTick = homeRefresh,
+                        onOpenComic = onOpen,
+                    )
+                }
+            }
+            if (homeConfig.showLatest) {
+                items(items, key = { it.id }) { item -> ComicCard(item, updated = item.id in updatedIds, onOpen = { onOpen(item) }) }
+            }
         }
     }
 
@@ -318,6 +339,17 @@ private fun HomeScreen(
             onOpen = onOpen,
             onOpenRandomList = onOpenRandom,
             modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.xl),
+        )
+    }
+
+    if (showHomeSections) {
+        HomeSectionsDialog(
+            initial = homeConfig,
+            onChange = { next ->
+                homeConfig = next
+                homeConfigStore.save(next)
+            },
+            onDismiss = { showHomeSections = false },
         )
     }
 }
