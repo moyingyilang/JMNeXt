@@ -3,6 +3,7 @@ package com.jmnext.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -129,18 +130,33 @@ fun JmCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    GlassSurface(
-        modifier = modifier.fillMaxWidth(),
-        level = level,
-        shape = shape ?: androidx.compose.foundation.shape.RoundedCornerShape(com.jmnext.ui.theme.Radius.lg),
-        tinted = tinted,
-        onClick = onClick,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(padding),
-            verticalArrangement = verticalArrangement,
-            content = content,
-        )
+    if (JmTheme.spec.style == ThemeStyle.Nexio && shape == null) {
+        NexioCard(
+            modifier = modifier.fillMaxWidth(),
+            cornerRadius = JmTheme.spec.radius.lg,
+            insideMargin = PaddingValues(padding),
+            onClick = onClick,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = verticalArrangement,
+                content = content,
+            )
+        }
+    } else {
+        GlassSurface(
+            modifier = modifier.fillMaxWidth(),
+            level = level,
+            shape = shape ?: androidx.compose.foundation.shape.RoundedCornerShape(com.jmnext.ui.theme.Radius.lg),
+            tinted = tinted,
+            onClick = onClick,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(padding),
+                verticalArrangement = verticalArrangement,
+                content = content,
+            )
+        }
     }
 }
 
