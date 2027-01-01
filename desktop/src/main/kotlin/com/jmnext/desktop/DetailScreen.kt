@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -348,7 +347,7 @@ fun DetailScreen(
                 Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onRandomAgain) { Text(tl("换一个")) }
+                JmTextButton(onClick = onRandomAgain) { Text(tl("换一个")) }
             }
         }
         Row(
@@ -356,7 +355,7 @@ fun DetailScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            TextButton(onClick = onBack) { Text(tl("返回")) }
+            JmTextButton(onClick = onBack) { Text(tl("返回")) }
             // 状态/错误文案可选：用户常要把它贴给别人看（详情页加载失败、接口报错都走这里）
                 // 加载中与失败分开表达：失败时不该转圈（此前两者共用同一个 status）
                 if (loading) {
@@ -495,7 +494,7 @@ fun DetailScreen(
                                 }
                             },
                         ) { Text(if (tracked) tl("已追更") else tl("追更")) }
-                    TextButton(onClick = { onOpenComments(d.id) }) { Text(tl("评论")) }
+                    JmTextButton(onClick = { onOpenComments(d.id) }) { Text(tl("评论")) }
                     }
 
                     if (!repository.auth.isLoggedIn) {
@@ -522,7 +521,7 @@ fun DetailScreen(
                 // 按本子号屏蔽：与 Android 详情页同一入口语义（同一份屏蔽名单）
                 WorkBlockRow(repository, d.id)
                 webHost?.let { host ->
-                    TextButton(onClick = {
+                    JmTextButton(onClick = {
                         clipboard.setText(AnnotatedString("$host/album/${d.id}"))
                         Notices.success(I18n.tr("链接已复制"))
                     }) {
@@ -558,15 +557,15 @@ fun DetailScreen(
                                 )
                                 if (blocked) {
                                     // 与 Android 一致：命中的标签就地可以移除，且只移除这一条
-                                    TextButton(enabled = !tagBusy, onClick = { unblockTag(tag) }) {
+                                    JmTextButton(enabled = !tagBusy, onClick = { unblockTag(tag) }) {
                                         Text(tl("移除屏蔽"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 } else {
-                                    TextButton(enabled = !tagBusy, onClick = { blockTag(tag) }) {
+                                    JmTextButton(enabled = !tagBusy, onClick = { blockTag(tag) }) {
                                         Text(tl("屏蔽"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
-                                TextButton(enabled = !tagBusy, onClick = { starTag(tag) }) {
+                                JmTextButton(enabled = !tagBusy, onClick = { starTag(tag) }) {
                                     Text(
                                         if (starredTags.contains(tag)) tl("取消标星") else tl("标星"),
                                         style = MaterialTheme.typography.labelSmall,
@@ -595,7 +594,7 @@ fun DetailScreen(
                                         .padding(vertical = Spacing.xs),
                                 )
                             }
-                            TextButton(onClick = { tagQuery = null; tagItems = emptyList(); tagResultStatus = "" }) {
+                            JmTextButton(onClick = { tagQuery = null; tagItems = emptyList(); tagResultStatus = "" }) {
                                 Text(tl("关闭标签搜索结果"), style = MaterialTheme.typography.labelSmall)
                             }
                         }
@@ -760,7 +759,7 @@ private fun WorkBlockRow(repository: JmRepository, id: String) {
     val addedMsg = tl("已屏蔽本作")
     val blockedLabel = tl("已屏蔽本作 · 移除")
     val blockLabel = tl("屏蔽本作")
-    TextButton(onClick = {
+    JmTextButton(onClick = {
         if (blocked) repository.blockStore?.removeWork(id) else repository.blockStore?.addWork(id)
         Notices.success(if (blocked) removedMsg else addedMsg)
     }) {

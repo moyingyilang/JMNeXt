@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -141,14 +140,14 @@ fun RandomScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
 StatusLine(status, busy)
             JmPrimaryButton(enabled = !busy, onClick = { roll() }) { Text(if (busy) tl("取中…") else tl("换一批")) }
             // 版式切换：按钮文字写"切过去会变成什么"（照 Android 的按钮语义）
-            TextButton(
+            JmTextButton(
                 onClick = {
                     layout = if (layout == LAYOUT_GRID) LAYOUT_LIST else LAYOUT_GRID
                     prefs.putString(PREF_RANDOM_LAYOUT, layout)
                     Log.line("随机", "版式切换为：$layout")
                 },
             ) { Text(if (layout == LAYOUT_GRID) tl("切换成列表") else tl("切换成网格"), style = MaterialTheme.typography.labelSmall) }
-            TextButton(
+            JmTextButton(
                 enabled = !busy,
                 onClick = { ranked = !ranked; roll() },
             ) { Text(if (ranked) tl("· 按收藏偏好排序") else tl("按收藏偏好排序"), style = MaterialTheme.typography.labelSmall) }

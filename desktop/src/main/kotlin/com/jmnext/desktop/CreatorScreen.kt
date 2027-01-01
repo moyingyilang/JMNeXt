@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -187,7 +186,7 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Text(I18n.trf("画师：%1\$s", a.name ?: a.id), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                TextButton(onClick = {
+                JmTextButton(onClick = {
                     selectedAuthor = null
                     workInfo = null
                     load(1)
@@ -200,7 +199,7 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
                 if (related.isNotEmpty()) {
                     Text(I18n.trf("相关作品 %1\$d 部（见下方）", related.size), style = MaterialTheme.typography.labelSmall)
                 }
-                TextButton(onClick = { workInfo = null; workContent = null }) { Text(tl("关闭")) }
+                JmTextButton(onClick = { workInfo = null; workContent = null }) { Text(tl("关闭")) }
             }
         }
 
@@ -304,7 +303,7 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
                     }
                 }
                 item {
-                    TextButton(onClick = { workInfo = null; workContent = null }) { Text(tl("返回作品列表")) }
+                    JmTextButton(onClick = { workInfo = null; workContent = null }) { Text(tl("返回作品列表")) }
                 }
             }
             return@Column

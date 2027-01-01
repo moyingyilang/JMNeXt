@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -154,10 +153,10 @@ fun PageRail(
         RailAction("点赞", onToggleLike)
 
         // ── 4. 上一话（上）/ 下一话（下）──
-        TextButton(onClick = onPrev, enabled = hasPrev, contentPadding = tight, modifier = Modifier.height(26.dp)) {
+        JmTextButton(onClick = onPrev, enabled = hasPrev, contentPadding = tight, modifier = Modifier.height(26.dp)) {
             Text("<", style = MaterialTheme.typography.titleMedium)
         }
-        TextButton(onClick = onNext, enabled = hasNext, contentPadding = tight, modifier = Modifier.height(26.dp)) {
+        JmTextButton(onClick = onNext, enabled = hasNext, contentPadding = tight, modifier = Modifier.height(26.dp)) {
             Text(">", style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -166,7 +165,7 @@ fun PageRail(
 /** 侧栏里的功能按钮：传 null 表示桌面端还没实现，置灰并保持位置。 */
 @Composable
 private fun RailAction(label: String, action: (() -> Unit)?) {
-    TextButton(
+    JmTextButton(
         onClick = { action?.invoke() },
         enabled = action != null,
         contentPadding = PaddingValues(0.dp),

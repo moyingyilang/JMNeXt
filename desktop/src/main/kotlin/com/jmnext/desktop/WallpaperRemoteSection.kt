@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +42,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             WallpaperMode.entries.forEach { m ->
-                TextButton(onClick = {
+                JmTextButton(onClick = {
                     RemoteWallpaper.setMode(m)
                     // 选了在线来源就不要再叠本地图片，否则两张图会打架
                     Appearance.wallpaperPath = null
@@ -93,7 +92,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
         ) {
             Text(tl("自动轮换："), style = MaterialTheme.typography.labelMedium)
             listOf(0, 15, 30, 60).forEach { minutes ->
-                TextButton(onClick = {
+                JmTextButton(onClick = {
                     RemoteWallpaper.setInterval(minutes)
                     onChanged()
                 }) {

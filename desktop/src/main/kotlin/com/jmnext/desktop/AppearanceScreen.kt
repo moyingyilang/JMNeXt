@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -186,7 +185,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             // 在线壁纸（模式/换一张/轮换/自定义地址/署名）：见 WallpaperRemoteSection.kt
             WallpaperRemoteSection(onChanged = { refresh++ })
             // 清除壁纸缓存：电脑端此前没有入口，攒够 CACHE_MAX 后池子会一直轮转同一批地址
-            TextButton(onClick = {
+            JmTextButton(onClick = {
                 scope.launch {
                     RemoteWallpaper.clearCache()
                     refresh++
@@ -211,7 +210,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    TextButton(onClick = { Appearance.wallpaperPath = null; refresh++ }) { Text(tl("清除")) }
+                    JmTextButton(onClick = { Appearance.wallpaperPath = null; refresh++ }) { Text(tl("清除")) }
                 }
             }
             Text(

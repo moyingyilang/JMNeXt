@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,9 +68,9 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            TextButton(onClick = { mode = "login"; message = null }) { Text((if (mode == "login") "· " else "") + tl("登录")) }
-            TextButton(onClick = { mode = "register"; message = null }) { Text((if (mode == "register") "· " else "") + tl("注册")) }
-            TextButton(onClick = { mode = "forgot"; message = null }) { Text((if (mode == "forgot") "· " else "") + tl("找回密码")) }
+            JmTextButton(onClick = { mode = "login"; message = null }) { Text((if (mode == "login") "· " else "") + tl("登录")) }
+            JmTextButton(onClick = { mode = "register"; message = null }) { Text((if (mode == "register") "· " else "") + tl("注册")) }
+            JmTextButton(onClick = { mode = "forgot"; message = null }) { Text((if (mode == "forgot") "· " else "") + tl("找回密码")) }
         }
 
         if (mode != "forgot") {
@@ -111,7 +110,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(tl("性别："), style = MaterialTheme.typography.labelMedium)
                 listOf("m" to tl("男"), "f" to tl("女")).forEach { (key, label) ->
-                    TextButton(onClick = { gender = key }) { Text((if (gender == key) "· " else "") + label) }
+                    JmTextButton(onClick = { gender = key }) { Text((if (gender == key) "· " else "") + label) }
                 }
             }
         }
@@ -260,7 +259,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
             }
 
             if (repository.auth.isLoggedIn) {
-                TextButton(onClick = {
+                JmTextButton(onClick = {
                     scope.launch {
                         repository.logout()
                         Log.line("登录", "已退出")
@@ -271,7 +270,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
         }
 
         if (mode == "confirm") {
-            TextButton(
+            JmTextButton(
                 enabled = !busy,
                 onClick = {
                     if (password.isBlank()) {

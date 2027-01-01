@@ -19,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -219,7 +218,7 @@ fun SearchScreen(
             JmPrimaryButton(enabled = !busy && query.isNotBlank(), onClick = { runSearch(1) }) {
                 Text(if (busy) tl("搜索中…") else tl("搜索"))
             }
-            TextButton(onClick = { showSyntax = true }) {
+            JmTextButton(onClick = { showSyntax = true }) {
                 Text(tl("搜索语法"), style = MaterialTheme.typography.labelSmall)
             }
 StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Color.Unspecified)
@@ -232,7 +231,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
         ) {
             Text(tl("排序："), style = MaterialTheme.typography.labelMedium)
             SEARCH_ORDERS.forEach { (key, label) ->
-                TextButton(enabled = !busy, onClick = { order = key }) {
+                JmTextButton(enabled = !busy, onClick = { order = key }) {
                     Text((if (order == key) "· " else "") + tl(label))
                 }
             }
@@ -245,7 +244,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
         ) {
             Text(tl("字段："), style = MaterialTheme.typography.labelMedium)
             SEARCH_TYPES.forEach { (key, label) ->
-                TextButton(enabled = !busy, onClick = { type = key }) {
+                JmTextButton(enabled = !busy, onClick = { type = key }) {
                     Text((if (type == key) "· " else "") + tl(label))
                 }
             }
@@ -271,7 +270,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
                 singleLine = true,
                 modifier = Modifier.width(130.dp),
             )
-            TextButton(enabled = !busy, onClick = { year = ""; month = "" }) { Text(tl("不限")) }
+            JmTextButton(enabled = !busy, onClick = { year = ""; month = "" }) { Text(tl("不限")) }
         }
 
         if (history.isNotEmpty()) {
@@ -282,9 +281,9 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             ) {
                 Text(tl("搜索历史："), style = MaterialTheme.typography.labelMedium)
                 history.forEach { h ->
-                    TextButton(enabled = !busy, onClick = { query = h; runSearch(1) }) { Text(h) }
+                    JmTextButton(enabled = !busy, onClick = { query = h; runSearch(1) }) { Text(h) }
                 }
-                TextButton(enabled = !busy, onClick = { history = historyStore.clear() }) { Text(tl("清空")) }
+                JmTextButton(enabled = !busy, onClick = { history = historyStore.clear() }) { Text(tl("清空")) }
             }
         }
 
@@ -298,7 +297,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
                     Text(tl("热门标签："), style = MaterialTheme.typography.labelMedium)
                     // 顺序由服务端给，不自行排序（照 Android）
                     hotTags.take(12).forEach { tag ->
-                        TextButton(enabled = !busy, onClick = { query = tag; type = "tag"; runSearch(1) }) { Text(tag) }
+                        JmTextButton(enabled = !busy, onClick = { query = tag; type = "tag"; runSearch(1) }) { Text(tag) }
                     }
                 }
             }
@@ -310,11 +309,11 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
                 Text(tl("随机推荐："), style = MaterialTheme.typography.labelMedium)
                 recommend.take(6).forEach { item ->
                     // 用标题按钮而不是封面：ComicCover 是给网格用的，塞进行内排版会变形
-                    TextButton(enabled = !busy, onClick = { onOpenComic(item) }) {
+                    JmTextButton(enabled = !busy, onClick = { onOpenComic(item) }) {
                         Text(item.name.orEmpty().take(12))
                     }
                 }
-                TextButton(enabled = !suggestBusy, onClick = { reloadSuggest() }) { Text(tl("换一批")) }
+                JmTextButton(enabled = !suggestBusy, onClick = { reloadSuggest() }) { Text(tl("换一批")) }
             }
         }
 
@@ -335,7 +334,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(onClick = { TagBlocker.allowOnce(blockedItems.map { it.id }.toSet()) }) { Text(tl("允许一次")) }
+                JmTextButton(onClick = { TagBlocker.allowOnce(blockedItems.map { it.id }.toSet()) }) { Text(tl("允许一次")) }
             }
         }
 
@@ -360,7 +359,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
         AlertDialog(
             onDismissRequest = { showSyntax = false },
             confirmButton = {
-                TextButton(onClick = { showSyntax = false }) { Text(tl("知道了")) }
+                JmTextButton(onClick = { showSyntax = false }) { Text(tl("知道了")) }
             },
             title = { Text(tl("搜索语法")) },
             text = {

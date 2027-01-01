@@ -1,5 +1,4 @@
 package com.jmnext.desktop
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.OutlinedTextField
 
@@ -222,7 +221,7 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                                 .padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
                         )
                         // 取消标星：接口 type 取 remove（与 Android 端 updateFavoriteTags("remove", ...) 一致）
-                        TextButton(enabled = !busy, onClick = { updateStar("remove", tag) }) { Text(tl("移除")) }
+                        JmTextButton(enabled = !busy, onClick = { updateStar("remove", tag) }) { Text(tl("移除")) }
                     }
                 }
             }

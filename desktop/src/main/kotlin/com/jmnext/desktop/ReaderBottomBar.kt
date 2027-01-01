@@ -20,7 +20,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,8 +90,8 @@ fun ReaderBottomBar(
                         Modifier.fillMaxWidth().padding(top = Spacing.xxs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(onClick = onPrevChapter, enabled = hasPrevChapter) { Text(tl("上一话")) }
-                        TextButton(onClick = onPrevPage, enabled = hasPrevPage, contentPadding = tight) { Text("<") }
+                        JmTextButton(onClick = onPrevChapter, enabled = hasPrevChapter) { Text(tl("上一话")) }
+                        JmTextButton(onClick = onPrevPage, enabled = hasPrevPage, contentPadding = tight) { Text("<") }
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = "${current + 1}/$total",
@@ -100,8 +99,8 @@ fun ReaderBottomBar(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.width(4.dp))
-                        TextButton(onClick = onNextPage, enabled = hasNextPage, contentPadding = tight) { Text(">") }
-                        TextButton(onClick = onNextChapter, enabled = hasNextChapter) { Text(tl("下一话")) }
+                        JmTextButton(onClick = onNextPage, enabled = hasNextPage, contentPadding = tight) { Text(">") }
+                        JmTextButton(onClick = onNextChapter, enabled = hasNextChapter) { Text(tl("下一话")) }
 
                         Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -121,7 +120,7 @@ fun ReaderBottomBar(
 /** 底栏里的功能按钮：传 null 表示未实现，置灰并保持位置（与侧栏的处理一致）。 */
 @Composable
 private fun BarAction(label: String, action: (() -> Unit)?) {
-    TextButton(
+    JmTextButton(
         onClick = { action?.invoke() },
         enabled = action != null,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),

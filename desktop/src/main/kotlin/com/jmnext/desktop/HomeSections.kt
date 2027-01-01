@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,7 +82,7 @@ fun PromoteHeader(
                       text = section.title ?: tl("(未命名分区)"),
                       modifier = Modifier.weight(1f),
                   )
-                  TextButton(onClick = { onOpenSection(section) }) {
+                  JmTextButton(onClick = { onOpenSection(section) }) {
                       Text(tl("更多"))
                   }
               }

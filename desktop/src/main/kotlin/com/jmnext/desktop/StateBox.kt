@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,7 +65,7 @@ fun MessageState(
             )
         }
         if (onRetry != null) {
-            TextButton(onClick = onRetry, modifier = Modifier.padding(top = Spacing.sm)) {
+            JmTextButton(onClick = onRetry, modifier = Modifier.padding(top = Spacing.sm)) {
                 Text(com.jmnext.desktop.i18n.tl("重试"), color = c.primary)
             }
         }

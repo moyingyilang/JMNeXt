@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -152,7 +151,7 @@ private fun BlockSection(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(320.dp))
-                        TextButton(onClick = {
+                        JmTextButton(onClick = {
                             onRemove(v)
                             System.err.println("[屏蔽] 移除$title：$v")
                         }) { Text(tl("移除")) }

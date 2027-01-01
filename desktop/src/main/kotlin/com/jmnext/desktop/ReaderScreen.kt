@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -173,7 +172,7 @@ fun ReaderScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            TextButton(onClick = onBack) { Text(tl("返回")) }
+            JmTextButton(onClick = onBack) { Text(tl("返回")) }
             // 加载中与失败分开：失败显示可复制的错误文案（含"重试"提示），加载中才转圈
             if (loading) {
                 LoadingHint(tl("正在加载章节…"))
@@ -188,7 +187,7 @@ fun ReaderScreen(
                 )
             }
             if (payload == null) {
-                TextButton(onClick = { retryToken += 1 }) { Text(tl("重试")) }
+                JmTextButton(onClick = { retryToken += 1 }) { Text(tl("重试")) }
             }
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
             }
@@ -370,7 +369,7 @@ fun ReaderScreen(
                     }
                     if (nextId != null) {
                         Box(Modifier.padding(start = Spacing.md)) {
-                            TextButton(onClick = onBack) { Text(tl("回详情页")) }
+                            JmTextButton(onClick = onBack) { Text(tl("回详情页")) }
                         }
                     }
                 }

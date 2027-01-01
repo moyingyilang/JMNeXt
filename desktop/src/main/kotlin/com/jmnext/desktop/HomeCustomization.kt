@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.haooz.nexioui.switch.Switch as NexioSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -273,10 +272,10 @@ fun HomeSectionsDialog(
                             style = MaterialTheme.typography.labelSmall,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                            TextButton(onClick = { startEdit(section) }) {
+                            JmTextButton(onClick = { startEdit(section) }) {
                                 Text(tl("编辑"))
                             }
-                            TextButton(
+                            JmTextButton(
                                 enabled = index > 0,
                                 onClick = {
                                     val sections = config.sections.toMutableList()
@@ -288,7 +287,7 @@ fun HomeSectionsDialog(
                             ) {
                                 Text(tl("上移"))
                             }
-                            TextButton(
+                            JmTextButton(
                                 enabled = index < config.sections.lastIndex,
                                 onClick = {
                                     val sections = config.sections.toMutableList()
@@ -300,7 +299,7 @@ fun HomeSectionsDialog(
                             ) {
                                 Text(tl("下移"))
                             }
-                            TextButton(
+                            JmTextButton(
                                 onClick = {
                                     update(config.copy(sections = config.sections.filterNot { it.id == section.id }))
                                     if (editingId == section.id) resetForm()
@@ -347,14 +346,14 @@ fun HomeSectionsDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(
+                    JmTextButton(
                         enabled = title.isNotBlank() && (isTracking || query.isNotBlank()),
                         onClick = { save() },
                     ) {
                         Text(tl(if (editingId == null) "添加栏目" else "保存"))
                     }
                     if (editingId != null) {
-                        TextButton(onClick = { resetForm() }) {
+                        JmTextButton(onClick = { resetForm() }) {
                             Text(tl("取消编辑"))
                         }
                     }
@@ -362,7 +361,7 @@ fun HomeSectionsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            JmTextButton(onClick = onDismiss) {
                 Text(tl("完成"))
             }
         },

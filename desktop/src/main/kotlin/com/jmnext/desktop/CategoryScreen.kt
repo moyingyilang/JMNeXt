@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -263,14 +262,14 @@ fun CategoryScreen(
                     "mv_m" to tl("月排行"),
                     "mp_w" to tl("周排行"),
                 ).forEach { (key, label) ->
-                    TextButton(onClick = { sort = key; filter(current, currentName, 1) }) {
+                    JmTextButton(onClick = { sort = key; filter(current, currentName, 1) }) {
                         Text(if (sort == key) "· $label" else label, style = MaterialTheme.typography.labelSmall)
                     }
                 }
 
                 // 标签搜索结果的翻页必须走 searchTag —— 走分类筛选会把标签结果换成分类结果
                 if (tagMode != null) {
-                    TextButton(onClick = {
+                    JmTextButton(onClick = {
                         tagMode = null
                         items = emptyList()
                         hidden = 0

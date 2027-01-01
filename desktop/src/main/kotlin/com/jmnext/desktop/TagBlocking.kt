@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +49,6 @@ fun <T> BlockedByTagBanner(blocked: List<T>, idOf: (T) -> String) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = { TagBlocker.allowOnce(blocked.map { idOf(it) }.toSet()) }) { Text("允许一次") }
+        JmTextButton(onClick = { TagBlocker.allowOnce(blocked.map { idOf(it) }.toSet()) }) { Text("允许一次") }
     }
 }

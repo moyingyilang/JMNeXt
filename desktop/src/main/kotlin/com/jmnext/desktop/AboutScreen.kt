@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +82,7 @@ fun AboutScreen(repository: JmRepository) {
                             },
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            TextButton(
+                            JmTextButton(
                                 enabled = !testing,
                                 onClick = {
                                     testing = true
@@ -141,7 +140,7 @@ fun AboutScreen(repository: JmRepository) {
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         names.forEachIndexed { i, asset ->
-                            TextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.assetUrl(tag, asset), sourceId)) }) {
+                            JmTextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.assetUrl(tag, asset), sourceId)) }) {
                                 Text(if (i == 0) tf("dest_about_download_recommended", asset) else tf("dest_about_download_alt", asset))
                             }
                         }
@@ -150,7 +149,7 @@ fun AboutScreen(repository: JmRepository) {
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.releaseUrl(tag), sourceId)) }) { Text(t("dest_about_open_release")) }
+                        JmTextButton(onClick = { uri.openUri(UpdateSources.proxied(UpdateCheck.releaseUrl(tag), sourceId)) }) { Text(t("dest_about_open_release")) }
                     }
                 }
             }
@@ -168,11 +167,11 @@ fun AboutScreen(repository: JmRepository) {
         }
 
         Section(t("about_links")) {
-            TextButton(onClick = { uri.openUri("https://github.com/${UpdateCheck.REPO}") }) { Text("项目主页") }
-            TextButton(onClick = { uri.openUri("https://github.com/${UpdateCheck.REPO}/releases") }) {
+            JmTextButton(onClick = { uri.openUri("https://github.com/${UpdateCheck.REPO}") }) { Text("项目主页") }
+            JmTextButton(onClick = { uri.openUri("https://github.com/${UpdateCheck.REPO}/releases") }) {
                 Text(t("about_link_releases"))
             }
-            TextButton(onClick = { uri.openUri("https://github.com/${UpdateCheck.REPO}/issues") }) { Text("问题反馈") }
+            JmTextButton(onClick = { uri.openUri("https://github.com/${UpdateCheck.REPO}/issues") }) { Text("问题反馈") }
         }
 
         Section(t("about_license_title")) {

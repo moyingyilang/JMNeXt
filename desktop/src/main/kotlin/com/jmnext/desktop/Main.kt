@@ -11,7 +11,6 @@ import com.jmnext.data.remote.dto.PromoteSection
 
 import kotlinx.coroutines.CancellationException
 
-import androidx.compose.material3.TextButton
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.rememberCoroutineScope
@@ -291,7 +290,7 @@ private fun HomeScreen(
             JmPrimaryButton(enabled = !busy && items.size < total, onClick = { reload(page + 1) }) {
                 Text(tl("加载更多"))
             }
-            TextButton(onClick = { showHomeSections = true }) {
+            JmTextButton(onClick = { showHomeSections = true }) {
                 Text(tl("编辑主页栏目"))
             }
             Text(I18n.trf("已加载 %1\$d / %2\$d", items.size, total), style = MaterialTheme.typography.labelSmall)
@@ -433,7 +432,7 @@ private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Un
             title = { Text(item.name.orEmpty().ifBlank { item.id }) },
             text = { Text(idLabel + " " + item.id) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
+                JmTextButton(onClick = {
                     repository.blockStore?.addWork(item.id)
                     menu = false
                     Notices.show(workBlockedMsg)
@@ -441,13 +440,13 @@ private fun ComicCard(item: ListItem, updated: Boolean = false, onOpen: () -> Un
             },
             dismissButton = {
                 if (author.isNotEmpty()) {
-                    androidx.compose.material3.TextButton(onClick = {
+                    JmTextButton(onClick = {
                         repository.blockStore?.addWord(author)
                         menu = false
                         Notices.show(authorBlockedMsg)
                     }) { Text(blockAuthorLabel) }
                 } else {
-                    androidx.compose.material3.TextButton(onClick = { menu = false }) { Text(cancelLabel) }
+                    JmTextButton(onClick = { menu = false }) { Text(cancelLabel) }
                 }
             },
         )
@@ -533,7 +532,7 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    TextButton(onClick = { serialNotice = null }) { Text(tl("知道了")) }
+                    JmTextButton(onClick = { serialNotice = null }) { Text(tl("知道了")) }
                 }
             }
               val pageRoute = (screen as? Screen.Page)?.route
@@ -548,13 +547,13 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                       tl("未登录")
                   },
                   navigation = if (screen is Screen.Page) {
-                      { TextButton(onClick = { screen = Screen.Home }) { Text(tl("返回")) } }
+                      { JmTextButton(onClick = { screen = Screen.Home }) { Text(tl("返回")) } }
                   } else {
                       null
                   },
                   onTitleClick = { screen = Screen.Home },
               ) {
-                  TextButton(onClick = {
+                  JmTextButton(onClick = {
                       if (authState.loggedIn) {
                           showLogoutConfirm = true
                       } else {
@@ -571,7 +570,7 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                     title = { Text(tl("退出登录")) },
                     text = { Text(tl("退出后需要重新登录才能使用收藏、追更等功能。")) },
                     confirmButton = {
-                        TextButton(onClick = {
+                        JmTextButton(onClick = {
                             showLogoutConfirm = false
                             scope.launch {
                                 repository.logout()
@@ -581,7 +580,7 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                         }) { Text(tl("退出")) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showLogoutConfirm = false }) { Text(tl("取消")) }
+                        JmTextButton(onClick = { showLogoutConfirm = false }) { Text(tl("取消")) }
                     },
                 )
             }

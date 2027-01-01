@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -162,10 +161,10 @@ fun FavoriteScreen(
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             // 标签：收藏 / 追更（Android 端追更就在这一页里）
-            TextButton(enabled = !busy, onClick = { if (tab != "favorite") tab = "favorite" }) {
+            JmTextButton(enabled = !busy, onClick = { if (tab != "favorite") tab = "favorite" }) {
                 Text(if (tab == "favorite") "· " + tl("收藏") else tl("收藏"), style = MaterialTheme.typography.titleMedium)
             }
-            TextButton(enabled = !busy, onClick = { if (tab != "tracking") tab = "tracking" }) {
+            JmTextButton(enabled = !busy, onClick = { if (tab != "tracking") tab = "tracking" }) {
                 Text(if (tab == "tracking") "· " + tl("追更") else tl("追更"), style = MaterialTheme.typography.titleMedium)
             }
             if (tab == "favorite") {
@@ -327,7 +326,7 @@ fun FavoriteScreen(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    TextButton(
+                    JmTextButton(
                         onClick = {
                             busy = true
                             notice = null

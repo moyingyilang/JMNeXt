@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,17 +105,17 @@ fun ChapterPickerDialog(
         },
         confirmButton = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                TextButton(enabled = safePage > 0, onClick = { page = safePage - 1 }) { Text(tl("上一页")) }
+                JmTextButton(enabled = safePage > 0, onClick = { page = safePage - 1 }) { Text(tl("上一页")) }
                 Text(
                     text = I18n.trf("第 %1\$d/%2\$d 页", safePage + 1, pageCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(enabled = safePage < pageCount - 1, onClick = { page = safePage + 1 }) { Text(tl("下一页")) }
+                JmTextButton(enabled = safePage < pageCount - 1, onClick = { page = safePage + 1 }) { Text(tl("下一页")) }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tl("关闭")) }
+            JmTextButton(onClick = onDismiss) { Text(tl("关闭")) }
         },
     )
 }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -94,7 +93,7 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            TextButton(onClick = onBack) { Text(tl("返回")) }
+            JmTextButton(onClick = onBack) { Text(tl("返回")) }
             Text(tl("评论"), style = MaterialTheme.typography.titleMedium)
             StatusLine(status, busy)
         }
@@ -108,7 +107,7 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    TextButton(onClick = { replyTo = null }) { Text(tl("取消回复")) }
+                    JmTextButton(onClick = { replyTo = null }) { Text(tl("取消回复")) }
                 }
             }
             Row(
@@ -243,10 +242,10 @@ private fun CommentRow(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            TextButton(onClick = { onReply(comment) }) { Text(tl("回复"), style = MaterialTheme.typography.labelSmall) }
+            JmTextButton(onClick = { onReply(comment) }) { Text(tl("回复"), style = MaterialTheme.typography.labelSmall) }
             // 只对自己的评论显示删除：uid 与当前账号比对，避免误删他人
             if (myUid != null && comment.uid == myUid) {
-                TextButton(onClick = { onDelete(comment) }) { Text(tl("删除"), style = MaterialTheme.typography.labelSmall) }
+                JmTextButton(onClick = { onDelete(comment) }) { Text(tl("删除"), style = MaterialTheme.typography.labelSmall) }
             }
         }
 

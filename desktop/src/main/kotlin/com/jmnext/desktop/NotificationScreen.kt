@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -132,7 +131,7 @@ fun NotificationScreen(repository: JmRepository) {
         ) {
             Text(tl("通知"), style = MaterialTheme.typography.titleLarge)
             tabs.forEach { (label, value) ->
-                TextButton(enabled = !busy, onClick = { if (tab != value) tab = value }) {
+                JmTextButton(enabled = !busy, onClick = { if (tab != value) tab = value }) {
                     Text(
                         if (tab == value) "· $label" else label,
                         style = MaterialTheme.typography.labelSmall,
@@ -219,7 +218,7 @@ StatusLine(status, busy)
                     // 标记已读：Android 端也是单条标记（markNotificationRead(id, true)）。
                     // 只对未读显示按钮；读完重新拉第一页与未读数，让服务端状态如实反映。
                     if (!item.isRead) {
-                        TextButton(
+                        JmTextButton(
                             enabled = !busy,
                             onClick = { item.idText?.let { markRead(it) } },
                         ) { Text(tl("标记已读")) }
