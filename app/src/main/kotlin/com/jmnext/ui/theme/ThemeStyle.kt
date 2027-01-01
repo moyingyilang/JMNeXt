@@ -276,9 +276,9 @@ object Styles {
             pressFeedback = PressFeedback.Sink,
         ),
         type = TypeScale(
-            // 对齐 miuix-kmp / NexioUI 的 TextStyles：32 / 24 / 20 / 17 / 14 / 11
-            display = 32.sp, title = 24.sp, subtitle = 20.sp,
-            body = 17.sp, label = 14.sp, caption = 11.sp,
+            // 2.7.0 反馈：NexioUI 默认 32/24/20/17 在这台设备上偏大，回落到项目原字阶。
+            display = FontSize.display, title = FontSize.title, subtitle = FontSize.subtitle,
+            body = FontSize.body, label = FontSize.label, caption = FontSize.caption,
             titleWeight = FontWeight.Bold, subtitleWeight = FontWeight.SemiBold,
             bodyWeight = FontWeight.Medium, lineHeightFactor = 1.45f,
         ),

@@ -58,6 +58,7 @@ import com.haooz.softglass.glass.applySoftGlass
 import com.haooz.nexioui.material.NexioMaterial
 import com.haooz.nexioui.material.NexioMaterialLevel
 import com.haooz.softglass.platform.isRenderEffectSupported
+import com.haooz.softglass.shape.ContinuousRoundedRectangle
 import com.haooz.nexioui.theme.NexioTheme
 
 /**
@@ -125,19 +126,18 @@ fun GlassSurface(
     val nexioEffectsOn = nexioGlass && NexioMaterial.glassEffectsEnabled()
     val nexioBlurDp = NexioMaterial.glassBlurDp()
     val effectiveCorner = cornerRadius ?: JmTheme.spec.radius.lg
-    val nexioGlassStyle = remember(nexioGlass, nexioDark, nexioLevel) {
-        if (nexioGlass) {
-            NexioMaterial.chromeGlassStyle(isDark = nexioDark, fill = ThemeFill, tone = BrightTone)
-        } else {
-            null
-        }
+    val nexioGlassStyle = if (nexioGlass) {
+        NexioMaterial.chromeGlassStyle(isDark = nexioDark, fill = ThemeFill, tone = BrightTone)
+    } else {
+        null
     }
-    val nexioEffects: GlassEffectScope.() -> Unit = remember(nexioEffectsOn, nexioBlurDp, nexioGlassStyle) {
+    val nexioEffects: GlassEffectScope.() -> Unit = remember(nexioEffectsOn, nexioBlurDp, nexioGlassStyle, effectiveCorner) {
         {
             if (nexioEffectsOn && nexioGlassStyle != null) {
                 blur(nexioBlurDp.dp.toPx(), TileMode.Mirror)
                 runtimeShaderEffect(
-                    key = "jmnext-nexio-surface",
+                    // 档位进 key：避免仍复用上一个材质的 GPU 程序/缓存。
+                    key = "jmnext-nexio-surface-${nexioLevel.name}",
                     shaderString = SOFT_GLASS_LIVE_SHADER,
                     uniformShaderName = "content",
                 ) {
@@ -205,6 +205,14 @@ fun GlassSurface(
         GlassLevel.Flyout -> Elevation.flyout
     }
 
+    // Nexio 的裁剪与 SoftGlass shader 必须共用同一份 G2 几何；
+    // 之前裁剪用 SquircleShape（超椭圆），shader 用 G2，半径即使相同轮廓也不一致。
+    val resolvedShape = if (spec.style == ThemeStyle.Nexio) {
+        remember(effectiveCorner) { ContinuousRoundedRectangle(effectiveCorner) }
+    } else {
+        shape
+    }
+
     // MIUI 橙→蓝薄层，CSS 的 120deg 用对角线性渐变近似
     val tintBrush = Brush.linearGradient(
         colors = listOf(c.tintWarm, c.tintCool),
@@ -221,8 +229,8 @@ fun GlassSurface(
                 scaleX = scale
                 scaleY = scale
             }
-            .shadow(elevation, shape, clip = false)
-            .clip(shape)
+            .shadow(elevation, resolvedShape, clip = false)
+            .clip(resolvedShape)
             // 有 haze 状态、且用户没把玻璃质量关掉时，用**真玻璃**：实时采样背后内容做模糊
             // （backdrop blur）。关掉时退回原来的半透明填充 —— 低端机上这一档能省掉
             // 每帧的采样与模糊。见 UiOptions.glassQuality。
@@ -237,14 +245,14 @@ fun GlassSurface(
                     // 录的是背景而不是页面内容，避免玻璃表面采到自己。
                     nexioGlass -> Modifier.drawBackdrop(
                         backdrop = nexioBackdrop!!,
-                        shape = { shape },
+                        shape = { resolvedShape },
                         effects = nexioEffects,
                         shadow = null,
                     ).background(fill.copy(alpha = if (ultra) 0.12f else 0.20f))
                     !com.jmnext.LiteFeatures.ENABLED && !solidCraft &&
                         GlassHost.state != null && options.glassQuality.usesBackdrop -> Modifier.glassSurface(
                         state = GlassHost.state!!,
-                        shape = shape,
+                        shape = resolvedShape,
                         blurRadius = options.glassQuality.blurRadius!!,
                         tint = c.surface2.copy(alpha = if (ultra) 0.22f else 0.40f),
                         noise = options.glassQuality.noise,
@@ -290,7 +298,7 @@ fun GlassSurface(
             )
             .then(
                 if (surface.hairline > 0.dp) {
-                    Modifier.border(surface.hairline, c.stroke, shape)
+                    Modifier.border(surface.hairline, c.stroke, resolvedShape)
                 } else {
                     Modifier
                 },

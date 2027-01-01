@@ -110,7 +110,6 @@ import com.jmnext.ui.components.ExpandableOptionRow
 import com.jmnext.ui.components.jmSwitchColors
 import com.jmnext.ui.components.LocalSettingsRowInsideMargin
 import com.haooz.nexioui.basiccomponent.BasicComponentDefaults
-import com.jmnext.ui.components.GlassQuality
 import com.jmnext.ui.components.CategoryChip
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.GlassSurface
@@ -593,18 +592,7 @@ private fun AppearanceCard(
             )
         }
 
-        // ---- 1.4.0 的五个可选项：默认全关，升级不动任何人的界面 ----
-
-        // 玻璃质量（2.2.2）：真实 backdrop blur 每帧采样背后像素，比半透明填充贵，
-        // 所以给三档。默认「中」。这一项放在最前面 —— 它决定下面几项观感的“底子”。
-        // lite 没有玻璃（材质退化为实心），这一项摆出来只会误导
-        if (!LiteFeatures.ENABLED) ExpandableOptionRow(
-            title = stringResource(R.string.appearance_glass_quality),
-            options = GlassQuality.entries.map { it to stringResource(it.labelRes) },
-            selected = uiOptions.glassQuality,
-            onSelect = { onUiOptionsChange(uiOptions.copy(glassQuality = it)) },
-            summary = stringResource(uiOptions.glassQuality.labelRes) + " · " + stringResource(uiOptions.glassQuality.descRes).substringBefore(" ——"),
-        )
+        // ---- 1.4.0 的可选项：默认全关，升级不动任何人的界面 ----
 
         OptionSwitch(
             title = stringResource(R.string.appearance_floating_bar),
