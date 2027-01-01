@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 通知列表（1.5.3）。
@@ -108,7 +108,7 @@ fun NotificationsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TABS.forEach { (labelRes, value) ->
-                TextButton(onClick = { tab = value; page = 1 }) {
+                JmTextButton(onClick = { tab = value; page = 1 }) {
                     Text(
                           text = stringResource(labelRes),
                         style = MaterialTheme.typography.labelLarge,
@@ -149,7 +149,7 @@ fun NotificationsScreen(
                     item(key = "more") {
                         // 显式的"加载更多"而不是触底自动加载：通知不是无限流，
                         // 自动加载在快速滑动时容易连翻好几页，用户也说不清现在看到哪了
-                        TextButton(
+                        JmTextButton(
                             onClick = { page += 1 },
                             modifier = Modifier.fillMaxWidth(),
                         ) {

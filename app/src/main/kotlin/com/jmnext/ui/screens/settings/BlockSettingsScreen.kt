@@ -25,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +43,7 @@ import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /** 名单条目的长度约束：太短会误伤（一个字屏蔽掉半个站），太长基本用不上。 */
 private const val MIN_LENGTH = 2
@@ -301,12 +301,12 @@ private fun AddBlockDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) {
+            JmTextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) {
                 Text(stringResource(R.string.block_add), color = c.accent)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.block_cancel), color = c.textSecondary) }
+            JmTextButton(onClick = onDismiss) { Text(stringResource(R.string.block_cancel), color = c.textSecondary) }
         },
     )
 }

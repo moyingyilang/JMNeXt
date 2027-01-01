@@ -51,7 +51,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
@@ -118,6 +117,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 data class DetailUiState(
     val loading: Boolean = true,
@@ -1317,7 +1317,7 @@ private fun DetailContent(
                                     color = c.textSecondary,
                                     modifier = Modifier.weight(1f),
                                 )
-                                TextButton(onClick = { onUnblockTag(tag) }) {
+                                JmTextButton(onClick = { onUnblockTag(tag) }) {
                                     Text(stringResource(R.string.detail_block_remove), color = c.accent)
                                 }
                             }
@@ -1333,7 +1333,7 @@ private fun DetailContent(
                                     color = c.textSecondary,
                                     modifier = Modifier.weight(1f),
                                 )
-                                TextButton(onClick = onUnblockWork) {
+                                JmTextButton(onClick = onUnblockWork) {
                                     Text(stringResource(R.string.detail_block_remove), color = c.accent)
                                 }
                             }
@@ -1349,7 +1349,7 @@ private fun DetailContent(
                                     color = c.textSecondary,
                                     modifier = Modifier.weight(1f),
                                 )
-                                TextButton(onClick = onUnblockAuthor) {
+                                JmTextButton(onClick = onUnblockAuthor) {
                                     Text(stringResource(R.string.detail_block_remove), color = c.accent)
                                 }
                             }
@@ -1675,7 +1675,7 @@ private fun ChapterPager(
                         modifier = Modifier.size(20.dp),
                     )
                 }
-                TextButton(onClick = { onPageChange(0) }) {
+                JmTextButton(onClick = { onPageChange(0) }) {
                     Text("${safePage + 1} / $pageCount", color = c.textSecondary)
                 }
                 JmIconButton(

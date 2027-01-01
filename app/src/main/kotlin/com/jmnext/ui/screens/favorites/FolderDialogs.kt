@@ -14,7 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.jmnext.data.remote.dto.FavoriteFolder
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 收藏夹相关的对话框状态。
@@ -69,7 +69,7 @@ fun FolderNameDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            JmTextButton(
                 onClick = { onConfirm(name.trim()) },
                 enabled = name.isNotBlank(),
             ) {
@@ -77,7 +77,7 @@ fun FolderNameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.folder_cancel), color = c.textSecondary) }
+            JmTextButton(onClick = onDismiss) { Text(stringResource(R.string.folder_cancel), color = c.textSecondary) }
         },
     )
 }
@@ -97,10 +97,10 @@ fun FolderDeleteDialog(
             Text(stringResource(R.string.folder_delete_confirm, folder.name ?: folder.folderId))
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.folder_delete), color = c.error) }
+            JmTextButton(onClick = onConfirm) { Text(stringResource(R.string.folder_delete), color = c.error) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.folder_cancel), color = c.textSecondary) }
+            JmTextButton(onClick = onDismiss) { Text(stringResource(R.string.folder_cancel), color = c.textSecondary) }
         },
     )
 }
@@ -141,7 +141,7 @@ fun FolderPickerDialog(
                                 .padding(vertical = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            TextButton(onClick = { onPick(folder) }) {
+                            JmTextButton(onClick = { onPick(folder) }) {
                                 Text(
                                     text = folder.name ?: folder.folderId,
                                     style = MaterialTheme.typography.bodyLarge,
@@ -154,7 +154,7 @@ fun FolderPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onSkip ?: onDismiss) {
+            JmTextButton(onClick = onSkip ?: onDismiss) {
                 Text(if (onSkip != null) skipLabel ?: stringResource(R.string.folder_skip_only_fav) else stringResource(R.string.folder_close), color = c.textSecondary)
             }
         },
@@ -201,10 +201,10 @@ fun ManageFoldersDialog(
                             color = c.text,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { onRename(folder) }) {
+                        JmTextButton(onClick = { onRename(folder) }) {
                             Text(stringResource(R.string.folder_rename_short), color = c.accent)
                         }
-                        TextButton(onClick = { onDelete(folder) }) {
+                        JmTextButton(onClick = { onDelete(folder) }) {
                             Text(stringResource(R.string.folder_delete), color = c.error)
                         }
                     }
@@ -212,10 +212,10 @@ fun ManageFoldersDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onCreate) { Text(stringResource(R.string.folder_new), color = c.accent) }
+            JmTextButton(onClick = onCreate) { Text(stringResource(R.string.folder_new), color = c.accent) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.folder_close), color = c.textSecondary) }
+            JmTextButton(onClick = onDismiss) { Text(stringResource(R.string.folder_close), color = c.textSecondary) }
         },
     )
 }

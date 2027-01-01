@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +25,7 @@ import com.jmnext.R
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.jmShape
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 开发者认证提示（2026/2027 起 Google 的实名要求）。
@@ -81,7 +81,7 @@ fun DevVerificationWarningDialog(onDismiss: () -> Unit) {
                 ) {
                     // 次要出路放左侧，主按钮靠右：读起来是「一个决定 + 两条后路」，而不是
                     // 三颗平级按钮；小屏（384dp）也不会挤成两行。
-                    TextButton(
+                    JmTextButton(
                         onClick = {
                             open("https://keepandroidopen.org")
                             onDismiss()
@@ -99,7 +99,7 @@ fun DevVerificationWarningDialog(onDismiss: () -> Unit) {
                             maxLines = 1,
                         )
                     }
-                    TextButton(
+                    JmTextButton(
                         onClick = {
                             open("https://keepandroidopen.org")
                             onDismiss()
@@ -111,7 +111,7 @@ fun DevVerificationWarningDialog(onDismiss: () -> Unit) {
                             color = scheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(onClick = onDismiss) {
+                    JmTextButton(onClick = onDismiss) {
                         Text(
                             text = stringResource(R.string.dev_verify_ok),
                             fontWeight = FontWeight.SemiBold,

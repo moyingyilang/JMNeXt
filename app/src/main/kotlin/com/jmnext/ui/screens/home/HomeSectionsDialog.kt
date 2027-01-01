@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +29,7 @@ import com.jmnext.ui.components.ExpandableOptionRow
 import com.jmnext.ui.screens.search.SearchFilters
 import com.jmnext.ui.theme.Spacing
 import java.util.UUID
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 首页栏目编辑（2.6.3）。
@@ -151,10 +151,10 @@ fun HomeSectionsDialog(
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
-                        TextButton(onClick = { startEdit(section) }) {
+                        JmTextButton(onClick = { startEdit(section) }) {
                             Text(stringResource(R.string.home_sections_edit_action))
                         }
-                        TextButton(
+                        JmTextButton(
                             enabled = index > 0,
                             onClick = {
                                 val sections = config.sections.toMutableList()
@@ -166,7 +166,7 @@ fun HomeSectionsDialog(
                         ) {
                             Text(stringResource(R.string.home_sections_move_up))
                         }
-                        TextButton(
+                        JmTextButton(
                             enabled = index < config.sections.lastIndex,
                             onClick = {
                                 val sections = config.sections.toMutableList()
@@ -178,7 +178,7 @@ fun HomeSectionsDialog(
                         ) {
                             Text(stringResource(R.string.home_sections_move_down))
                         }
-                        TextButton(
+                        JmTextButton(
                             onClick = {
                                 update(config.copy(sections = config.sections.filterNot { it.id == section.id }))
                                 if (editingId == section.id) resetForm()
@@ -224,7 +224,7 @@ fun HomeSectionsDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(
+                    JmTextButton(
                         enabled = title.isNotBlank() && (isTracking || query.isNotBlank()),
                         onClick = { save() },
                     ) {
@@ -235,7 +235,7 @@ fun HomeSectionsDialog(
                         )
                     }
                     if (editingId != null) {
-                        TextButton(onClick = { resetForm() }) {
+                        JmTextButton(onClick = { resetForm() }) {
                             Text(stringResource(R.string.home_sections_cancel_edit))
                         }
                     }
@@ -243,7 +243,7 @@ fun HomeSectionsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            JmTextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.home_sections_finish))
             }
         },

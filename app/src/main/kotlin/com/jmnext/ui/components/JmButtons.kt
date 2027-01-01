@@ -1,15 +1,19 @@
 package com.jmnext.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import com.haooz.nexioui.button.Button as NexioButton
+import com.haooz.nexioui.button.ButtonColors as NexioButtonColors
 import com.haooz.nexioui.button.ButtonDefaults as NexioButtonDefaults
 import com.haooz.nexioui.button.FlatIconButton as NexioFlatIconButton
 import com.haooz.nexioui.button.FlatTextButton as NexioFlatTextButton
 import com.jmnext.ui.theme.JmTheme
+import com.haooz.nexioui.theme.NexioTheme
 
 /**
  * 主操作按钮。
@@ -70,6 +74,30 @@ fun JmIconButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
+        content = content,
+    )
+}
+
+/** 内容槽版文本按钮：直接替换 Material3 TextButton，保留任意 RowScope 内容。 */
+@Composable
+fun JmTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    content: @Composable RowScope.() -> Unit,
+) {
+    NexioButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = NexioButtonColors(
+            color = Color.Transparent,
+            disabledColor = Color.Transparent,
+            contentColor = NexioTheme.colorScheme.primary,
+            disabledContentColor = NexioTheme.colorScheme.disabledOnSurface,
+        ),
+        insideMargin = contentPadding,
         content = content,
     )
 }

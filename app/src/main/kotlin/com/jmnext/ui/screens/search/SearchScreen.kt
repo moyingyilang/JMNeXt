@@ -42,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +89,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 data class SearchUiState(
     val query: String = "",
@@ -475,7 +475,7 @@ fun SearchScreen(
             AlertDialog(
                 onDismissRequest = { showSyntax = false },
                 confirmButton = {
-                    TextButton(onClick = { showSyntax = false }) {
+                    JmTextButton(onClick = { showSyntax = false }) {
                         Text(stringResource(R.string.search_syntax_ok))
                     }
                 },
@@ -728,7 +728,7 @@ private fun TagBlockedNotice(
                     }
                 }
             }
-            TextButton(onClick = onAllowOnce) {
+            JmTextButton(onClick = onAllowOnce) {
                 Text(stringResource(R.string.search_allow_once), color = c.accent)
             }
         }
@@ -775,7 +775,7 @@ private fun SuggestionPanel(
                         color = c.text,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onClearHistory) {
+                    JmTextButton(onClick = onClearHistory) {
                         Text(stringResource(R.string.search_clear), color = c.textSecondary)
                     }
                 }
@@ -806,8 +806,8 @@ private fun SuggestionPanel(
                         modifier = Modifier.weight(1f),
                     )
                     // 「随便来一本」是这一行真正想要的用法：不用挑，直接看
-                    TextButton(onClick = onRandomOne) { Text(stringResource(R.string.search_random_one)) }
-                    TextButton(onClick = onShuffle) { Text(stringResource(R.string.search_shuffle)) }
+                    JmTextButton(onClick = onRandomOne) { Text(stringResource(R.string.search_random_one)) }
+                    JmTextButton(onClick = onShuffle) { Text(stringResource(R.string.search_shuffle)) }
                 }
                 // 标签屏蔽（1.5.1）：命中集合是异步补上来的（没有标签规则时恒为空）
                 val tagBlocker = LocalTagBlocker.current

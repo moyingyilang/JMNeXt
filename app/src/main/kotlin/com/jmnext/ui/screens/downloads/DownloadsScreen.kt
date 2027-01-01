@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,6 +40,7 @@ import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 下载页（2.4.0）。底栏一级入口。
@@ -72,7 +72,7 @@ fun DownloadsScreen(
             },
             actions = {
                 if (tasks.any { it.state == BuiltInDownloader.State.Done || it.state == BuiltInDownloader.State.Failed }) {
-                    TextButton(onClick = { downloader.clearFinished() }) {
+                    JmTextButton(onClick = { downloader.clearFinished() }) {
                         Text("清理已完成", color = c.accent, style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -141,10 +141,10 @@ private fun DownloadRow(
             when (task.state) {
                 BuiltInDownloader.State.Queued,
                 BuiltInDownloader.State.Running,
-                -> TextButton(onClick = { downloader.cancel(task.id) }) { Text("取消") }
+                -> JmTextButton(onClick = { downloader.cancel(task.id) }) { Text("取消") }
                 BuiltInDownloader.State.Failed,
                 BuiltInDownloader.State.Canceled,
-                -> TextButton(onClick = { downloader.retry(task.id) }) { Text("重试") }
+                -> JmTextButton(onClick = { downloader.retry(task.id) }) { Text("重试") }
                 BuiltInDownloader.State.Done -> {
                     // 在文件夹中打开
                     JmIconButton(onClick = {

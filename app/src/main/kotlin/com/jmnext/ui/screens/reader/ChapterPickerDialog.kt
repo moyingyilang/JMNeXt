@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +33,7 @@ import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 章节选择器。
@@ -138,7 +138,7 @@ fun ChapterPickerDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.reader_pick_close), color = c.textSecondary) }
+            JmTextButton(onClick = onDismiss) { Text(stringResource(R.string.reader_pick_close), color = c.textSecondary) }
         },
     )
 }

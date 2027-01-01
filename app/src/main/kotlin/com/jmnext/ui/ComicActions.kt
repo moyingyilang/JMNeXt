@@ -2,11 +2,11 @@ package com.jmnext.ui
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.jmnext.R
 import com.jmnext.data.remote.dto.ListItem
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 列表卡片长按后的动作入口。
@@ -75,17 +75,17 @@ fun ComicActionDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onBlockWork) {
+            JmTextButton(onClick = onBlockWork) {
                 Text(androidx.compose.ui.res.stringResource(R.string.block_action_work))
             }
         },
         dismissButton = {
             androidx.compose.foundation.layout.Row {
-                TextButton(onClick = onDismiss) {
+                JmTextButton(onClick = onDismiss) {
                     Text(androidx.compose.ui.res.stringResource(R.string.block_cancel))
                 }
                 if (author.isNotEmpty()) {
-                    TextButton(onClick = onBlockAuthor) {
+                    JmTextButton(onClick = onBlockAuthor) {
                         Text(androidx.compose.ui.res.stringResource(R.string.block_action_author))
                     }
                 }

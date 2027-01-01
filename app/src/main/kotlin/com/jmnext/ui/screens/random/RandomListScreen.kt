@@ -34,7 +34,6 @@ import com.jmnext.icons.filled.GridView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +69,7 @@ import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /** 随机页的两种版式（1.5.6）。 */
 private const val LAYOUT_GRID = "grid"
@@ -223,7 +223,7 @@ fun RandomListScreen(
                         Icon(Icons.Filled.GridView, contentDescription = stringResource(R.string.random_view_grid), tint = c.accent)
                     }
                 }
-                TextButton(onClick = { round += 1 }) { Text(stringResource(R.string.random_shuffle)) }
+                JmTextButton(onClick = { round += 1 }) { Text(stringResource(R.string.random_shuffle)) }
             },
         )
         when {

@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +37,7 @@ import com.jmnext.data.sync.SyncReport
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmPrimaryButton
 import com.jmnext.ui.components.JmProgressIndicator
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * WebDAV 同步页。
@@ -70,7 +70,7 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.dav_back)) }
+            JmTextButton(onClick = onBack) { Text(stringResource(R.string.dav_back)) }
             Text(stringResource(R.string.dav_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
         }
 
@@ -106,7 +106,7 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
             visualTransformation = if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
             trailingIcon = {
-                TextButton(onClick = { showPass = !showPass }) { Text(if (showPass) stringResource(R.string.dav_hide) else stringResource(R.string.dav_show)) }
+                JmTextButton(onClick = { showPass = !showPass }) { Text(if (showPass) stringResource(R.string.dav_hide) else stringResource(R.string.dav_show)) }
             },
             modifier = Modifier.fillMaxWidth(),
         )

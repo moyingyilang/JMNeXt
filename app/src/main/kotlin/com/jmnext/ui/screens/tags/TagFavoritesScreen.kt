@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 data class TagFavoritesUiState(
     val loading: Boolean = true,
@@ -281,7 +282,7 @@ fun TagPickerDialog(
             }
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(
+            JmTextButton(
                 onClick = { onConfirm(selected.toList()) },
                 enabled = selected.isNotEmpty(),
             ) {
@@ -289,7 +290,7 @@ fun TagPickerDialog(
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
+            JmTextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.block_cancel), color = c.textSecondary)
             }
         },

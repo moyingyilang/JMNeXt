@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +63,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /** 评论长度上限。服务端也有上限，本地先拦住，省一次必然失败的往返。 */
 private const val MAX_COMMENT_LENGTH = 500
@@ -291,7 +291,7 @@ fun CommentsScreen(
                 maxLines = 3,
                 enabled = !state.sending,
             )
-            TextButton(
+            JmTextButton(
                 onClick = { vm.send(onNeedLogin) },
                 enabled = !state.sending && state.draft.isNotBlank(),
             ) {

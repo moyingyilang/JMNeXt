@@ -72,7 +72,6 @@ import com.haooz.nexioui.arrowpreference.ArrowPreference
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
@@ -127,6 +126,7 @@ import com.jmnext.ui.theme.ThemeStyle
 import com.jmnext.ui.theme.paletteFor
 import com.jmnext.ui.components.JmPrimaryButton
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 
 /**
@@ -249,7 +249,7 @@ private fun AccountCard(
                 color = c.textTertiary,
                 modifier = Modifier.padding(top = Spacing.xxs),
             )
-            TextButton(onClick = onLogin) {
+            JmTextButton(onClick = onLogin) {
                 Text(stringResource(R.string.profile_login_register), color = c.accent)
             }
         } else {
@@ -316,7 +316,7 @@ private fun AccountCard(
                     tint = c.textTertiary,
                     modifier = Modifier.size(16.dp),
                 )
-                TextButton(onClick = onLogout) {
+                JmTextButton(onClick = onLogout) {
                     Text(stringResource(R.string.profile_logout), color = c.textSecondary)
                 }
             }
@@ -921,7 +921,7 @@ private fun WallpaperCard() {
                 placeholder = { Text("https://…/image.jpg", color = c.textTertiary) },
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
             )
-            TextButton(onClick = { scope.launch { store?.next(force = true) } }) {
+            JmTextButton(onClick = { scope.launch { store?.next(force = true) } }) {
                 Text(stringResource(R.string.profile_apply_url), color = c.accent)
             }
         }
@@ -931,7 +931,7 @@ private fun WallpaperCard() {
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(
+                JmTextButton(
                     onClick = { scope.launch { store?.next(force = true) } },
                     enabled = wall.loading != true,
                 ) {
@@ -970,7 +970,7 @@ private fun WallpaperCard() {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = { scope.launch { store?.clearCache() } }) {
+                JmTextButton(onClick = { scope.launch { store?.clearCache() } }) {
                     Text(stringResource(R.string.appearance_wallpaper_clear_cache), color = c.accent)
                 }
                 Text(
@@ -1225,7 +1225,7 @@ private fun ServerCard() {
             )
         }
 
-        TextButton(onClick = { reloadKey++ }) {
+        JmTextButton(onClick = { reloadKey++ }) {
             Text(stringResource(R.string.server_reread), color = c.accent)
         }
     }
@@ -1443,7 +1443,7 @@ private fun WebDavCard(onOpen: () -> Unit) {
             color = c.textTertiary,
             modifier = Modifier.padding(top = Spacing.sm),
         )
-        TextButton(onClick = onOpen, modifier = Modifier.padding(top = Spacing.xs)) {
+        JmTextButton(onClick = onOpen, modifier = Modifier.padding(top = Spacing.xs)) {
             Text(if (cfg.isUsable) stringResource(R.string.webdav_sync) else stringResource(R.string.webdav_configure), color = c.accent)
         }
     }
@@ -1482,7 +1482,7 @@ private fun CrashLogCard() {
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            TextButton(
+            JmTextButton(
                 enabled = last != null,
                 onClick = {
                     val text = last?.let { runCatching { it.readText() }.getOrNull() }.orEmpty()
@@ -1493,7 +1493,7 @@ private fun CrashLogCard() {
                 },
             ) { Text(stringResource(R.string.profile_crash_copy)) }
 
-            TextButton(
+            JmTextButton(
                 enabled = last != null,
                 onClick = {
                     last?.delete()
@@ -1638,7 +1638,7 @@ private fun TagHarvestCard() {
             modifier = Modifier.padding(vertical = Spacing.xs),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            TextButton(
+            JmTextButton(
                 enabled = !libBusy,
                 onClick = {
                     scope.launch {
@@ -1655,7 +1655,7 @@ private fun TagHarvestCard() {
             ) { Text(if (libBusy) "更新中…" else "立即更新词库") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            TextButton(
+            JmTextButton(
                 enabled = !busy && count > 0,
                 onClick = {
                     busy = true
@@ -1681,7 +1681,7 @@ private fun TagHarvestCard() {
                     }
                 },
             ) { Text("导出并分享") }
-            TextButton(
+            JmTextButton(
                 enabled = !busy && count > 0,
                 onClick = {
                     busy = true
@@ -1697,7 +1697,7 @@ private fun TagHarvestCard() {
                     }
                 },
             ) { Text("上传") }
-            TextButton(
+            JmTextButton(
                 enabled = !busy && count > 0,
                 onClick = {
                     harvest.clear()

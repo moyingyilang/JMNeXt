@@ -29,7 +29,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +63,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Request
 import com.jmnext.ui.components.JmPrimaryButton
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextButton
 
 /**
  * 「关于」页（1.8.0）。
@@ -244,7 +244,7 @@ fun AboutScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = c.textTertiary,
                 )
-                TextButton(
+                JmTextButton(
                     enabled = !testing,
                     onClick = {
                         testing = true
@@ -296,7 +296,7 @@ fun AboutScreen(
                     // nightly 的版本号不是 tag：它挂在固定的 rolling tag `nightly` 下
                     val downloadTag = if (isNightly) UpdateCheck.NIGHTLY_TAG else tag
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        TextButton(onClick = {
+                        JmTextButton(onClick = {
                             uri.openUri(
                                 UpdateSources.proxied(UpdateCheck.assetUrl(downloadTag, asset), sourceId),
                             )
