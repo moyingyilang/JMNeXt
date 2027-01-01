@@ -29,6 +29,8 @@ import com.jmnext.ui.LocalWallpaperStore
 import com.jmnext.ui.components.AmbientBackdrop
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.ThemeStyle
+import com.haooz.nexioui.material.NexioMaterial
+import com.haooz.nexioui.material.NexioMaterialLevel
 import com.jmnext.ui.DevVerificationWarning
 import com.jmnext.BuildConfig
 import com.jmnext.ui.DevVerificationWarningDialog
@@ -48,6 +50,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val prefs = AppPrefs(SharedPrefsKeyValueStore(this, "jm_prefs"))
+        // lite 没有 Nexio / 玻璃风格，强制关闭软玻璃材质；full 恢复用户上次选择。
+        NexioMaterial.level = if (com.jmnext.LiteFeatures.ENABLED) {
+            NexioMaterialLevel.None
+        } else {
+            prefs.nexioGlassLevel
+        }
         val app = application as JmApp
         val repository = app.repository
         val wallpaperStore = app.wallpaperStore

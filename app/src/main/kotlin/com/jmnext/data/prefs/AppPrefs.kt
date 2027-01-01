@@ -1,6 +1,7 @@
 package com.jmnext.data.prefs
 
 import com.jmnext.ui.theme.ThemeStyle
+import com.haooz.nexioui.material.NexioMaterialLevel
 import com.jmnext.ui.theme.MotionStyle
 import com.jmnext.ui.components.GlassQuality
 import com.jmnext.ui.UiOptions
@@ -110,6 +111,18 @@ class AppPrefs(private val sp: KeyValueStore) {
             GlassQuality.valueOf(sp.getString(KEY_GLASS_QUALITY, null) ?: GlassQuality.Medium.name)
         }.getOrDefault(GlassQuality.Medium)
         set(value) = sp.putString(KEY_GLASS_QUALITY, value.name)
+
+    /**
+     * NexioUI 玻璃材质档：柔光 / 液态 / 清透磨砂 / 无玻璃。
+     *
+     * 与旧的「玻璃质量」正交：那个控制本应用 haze 的采样档，这个控制 NexioUI SoftGlass 的
+     * 材质预设（折射、方向光、模糊）。存 name，避免枚举顺序变化串档。
+     */
+    var nexioGlassLevel: NexioMaterialLevel
+        get() = runCatching {
+            NexioMaterialLevel.valueOf(sp.getString(KEY_NEXIO_GLASS, null) ?: NexioMaterialLevel.Soft.name)
+        }.getOrDefault(NexioMaterialLevel.Soft)
+        set(value) = sp.putString(KEY_NEXIO_GLASS, value.name)
 
     /**
      * 五个可选项作为一个整体读写。
@@ -259,6 +272,7 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_ULTRA_TRANSLUCENT = "ultra_translucent"
         const val KEY_MOTION_STYLE = "motion_style"
         const val KEY_GLASS_QUALITY = "glass_quality"
+        const val KEY_NEXIO_GLASS = "nexio_glass_level"
         const val KEY_FAVORITE_TAGS = "favorite_tags_v1"
         const val KEY_RANDOM_LAYOUT = "random_layout"
         const val KEY_SERIAL_NOTIFY = "serial_notify"

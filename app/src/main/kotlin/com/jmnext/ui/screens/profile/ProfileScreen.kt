@@ -68,6 +68,8 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.haooz.nexioui.switch.Switch as NexioSwitch
 import com.haooz.nexioui.switchpreference.SwitchPreference
 import com.haooz.nexioui.arrowpreference.ArrowPreference
+import com.haooz.nexioui.material.NexioMaterial
+import com.haooz.nexioui.material.NexioMaterialLevel
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
@@ -357,6 +359,8 @@ private fun RowScope.EntryButton(
                     text = if (badge > 99) "99+" else badge.toString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = c.textOnAccent,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier
                         .clip(RoundedCornerShape(Radius.pill))
                         .background(c.accent)
@@ -642,10 +646,27 @@ private fun AppearanceCard(
             onSelect = { onUiOptionsChange(uiOptions.copy(motionStyle = it)) },
             modifier = Modifier.padding(top = Spacing.sm),
         )
+        ExpandableOptionRow(
+            title = stringResource(R.string.nexio_glass_level),
+            options = NexioMaterialLevel.entries.map { it to stringResource(it.labelRes()) },
+            selected = NexioMaterial.level,
+            onSelect = {
+                NexioMaterial.level = it
+                notifyPrefs.nexioGlassLevel = it
+            },
+            modifier = Modifier.padding(top = Spacing.lg),
+        )
         }
     }
 }
 
+
+private fun NexioMaterialLevel.labelRes(): Int = when (this) {
+    NexioMaterialLevel.Soft -> R.string.nexio_glass_soft
+    NexioMaterialLevel.Liquid -> R.string.nexio_glass_liquid
+    NexioMaterialLevel.Frosted -> R.string.nexio_glass_frosted
+    NexioMaterialLevel.None -> R.string.nexio_glass_none
+}
 
 /** 一行「标题 + 说明 + 开关」。可选项都走它，省得每加一个开关就抄一遍 Row。 */
 @Composable

@@ -20,6 +20,8 @@ import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.SurfaceCraft
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.theme.ThemeStyle
+import com.jmnext.ui.theme.Radius
+import com.jmnext.ui.theme.jmShape
 import com.haooz.nexioui.card.Card as NexioCard
 
 /**
@@ -146,7 +148,7 @@ fun JmCard(
         GlassSurface(
             modifier = modifier.fillMaxWidth(),
             level = level,
-            shape = shape ?: androidx.compose.foundation.shape.RoundedCornerShape(com.jmnext.ui.theme.Radius.lg),
+            shape = shape ?: jmShape(Radius.lg),
             tinted = tinted,
             onClick = onClick,
         ) {

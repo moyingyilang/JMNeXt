@@ -524,6 +524,11 @@
     <string name="dav_created">Удалённого файла не было — создан</string>
     <string name="style_glass_tag">Стекло окна Windows 11: скругления 8dp + тонкая обводка + зерно Acrylic</string>
     <string name="style_flat_tag">Плоско + размытие по Гауссу: без обводки, зерна и бликов, только размытая подложка</string>
+    <string name="nexio_glass_level">Материал стекла</string>
+    <string name="nexio_glass_soft">Мягкое стекло</string>
+    <string name="nexio_glass_liquid">Жидкое стекло</string>
+    <string name="nexio_glass_frosted">Матовое</string>
+    <string name="nexio_glass_none">Без стекла</string>
     <string name="style_nexio_tag">NexioUI: крупные скруглённые сплошные карточки, пружинное нажатие; WindowGlass и Miuix объединены</string>
     <string name="style_miuix_tag">HyperOS: крупные скруглённые сплошные карточки, без обводки, пружинное нажатие</string>
     <string name="style_material_tag">Material You 3: слои по ролям цветов M3; с динамическим цветом следует обоям</string>
