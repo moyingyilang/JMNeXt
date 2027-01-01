@@ -6,7 +6,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.Image
 import com.jmnext.data.prefs.SharedPrefsKeyValueStore
-import androidx.compose.material3.SwitchDefaults
 import com.jmnext.LiteFeatures
 import com.jmnext.icons.automirrored.filled.Logout
 import androidx.compose.foundation.clickable
@@ -70,7 +69,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
+import com.haooz.nexioui.switch.Switch as NexioSwitch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
@@ -513,7 +512,7 @@ private fun AppearanceCard(
                     color = c.textTertiary,
                 )
             }
-            Switch(checked = dynamicColor, onCheckedChange = onDynamicColorChange)
+            NexioSwitch(checked = dynamicColor, onCheckedChange = onDynamicColorChange)
         }
         // ---- 1.5.3 连载更新提醒：**可选、默认关** ----
         //
@@ -707,18 +706,11 @@ private fun OptionSwitch(
             )
             Text(desc, style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
         }
-        Switch(
+        // 2.7.0：开关换成 NexioUI 的跟手拖拽开关；关态轨道由库自身绘制，不再依赖 M3 配色。
+        NexioSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            // **关态必须看得见**（1.8.0 用户反馈）：Material3 默认的关态轨道色在自定义调色板
-            // （尤其是 lite 的实心风格）下和卡片底色太接近，用户看不出"这个开关现在是关的"，
-            // 只能看到一个小小的滑钮。加一条描边，把"轨道在哪、有多长"画出来。
-            colors = SwitchDefaults.colors(
-                uncheckedTrackColor = c.surface2,
-                uncheckedBorderColor = c.textTertiary,
-                uncheckedThumbColor = c.textSecondary,
-            ),
         )
     }
 }
