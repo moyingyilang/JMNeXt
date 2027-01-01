@@ -5,6 +5,9 @@ import com.jmnext.ui.components.glassSource
 import com.jmnext.ui.components.rubberBand
 import com.jmnext.ui.components.rememberGlassState
 import com.jmnext.ui.components.GlassHost
+import com.jmnext.ui.components.LocalNexioBackdrop
+import com.haooz.softglass.backdrop.backdrops.rememberLayerBackdrop
+import com.haooz.softglass.backdrop.backdrops.layerBackdrop
 
 import com.jmnext.ui.screens.about.AboutScreen
 import com.jmnext.ui.screens.random.RandomListScreen
@@ -432,6 +435,9 @@ fun JmNavHost(
     val entry by nav.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route
     val showBottomBar = MainTab.entries.any { it.pattern == currentRoute }
+    val ambientBackdrop = LocalNexioBackdrop.current
+    val navBackdrop = rememberLayerBackdrop(recordScale = 0.5f)
+    val recordNavForBar = themeStyle == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED && showBottomBar
     val motion = JmTheme.motion
     // 系统"减少动画"开启时，转场与 Tab 滑动统一退化为 120ms 淡入（见 ui/theme/ReduceMotion.kt）
     val reduceMotion = rememberReduceMotion()
@@ -509,22 +515,26 @@ fun JmNavHost(
         contentColor = JmTheme.colors.text,
         bottomBar = {
             if (showBottomBar) {
-                Box(
-                    Modifier
-                        .onSizeChanged { barInsetPx = it.height }
-                        .graphicsLayer {
-                            translationY = size.height * barShift
-                            alpha = 1f - 0.35f * barShift
-                        },
+                CompositionLocalProvider(
+                    LocalNexioBackdrop provides if (recordNavForBar) navBackdrop else ambientBackdrop,
                 ) {
-                    if (uiOptions.floatingBottomBar) {
-                        FloatingBottomBar(
-                            items = barItems,
-                            selectedIndex = selectedTabIndex,
-                            onSelect = { index -> switchTab(MainTab.entries[index]) },
-                        )
-                    } else {
-                        DockedBottomBar(currentRoute = currentRoute, onSelect = switchTab)
+                    Box(
+                        Modifier
+                            .onSizeChanged { barInsetPx = it.height }
+                            .graphicsLayer {
+                                translationY = size.height * barShift
+                                alpha = 1f - 0.35f * barShift
+                            },
+                    ) {
+                        if (uiOptions.floatingBottomBar) {
+                            FloatingBottomBar(
+                                items = barItems,
+                                selectedIndex = selectedTabIndex,
+                                onSelect = { index -> switchTab(MainTab.entries[index]) },
+                            )
+                        } else {
+                            DockedBottomBar(currentRoute = currentRoute, onSelect = switchTab)
+                        }
                     }
                 }
             }
@@ -567,7 +577,9 @@ fun JmNavHost(
                     // 有底栏时**不给它留白**：内容从底栏后面穿过去，这才是「悬浮」。
                     // 页面自己按 LocalBottomBarInset 在列表底部留出可滚出的空间。
                     // 没有底栏的页面（详情/阅读等）仍按原来的方式让开系统手势条。
-                    .padding(bottom = if (showBottomBar) 0.dp else insets.calculateBottomPadding()),
+                    .padding(bottom = if (showBottomBar) 0.dp else insets.calculateBottomPadding())
+                    // 底栏在 Scaffold 的兄弟槽里；录一层导航内容给它采样，玻璃能透出下面的页面。
+                    .then(if (recordNavForBar) Modifier.layerBackdrop(navBackdrop) else Modifier),
                 // 页面级转场分两类：
                 //
                 //  1. **Tab 之间**（当前是主 Tab、目标也是主 Tab）：内容按底栏里的先后

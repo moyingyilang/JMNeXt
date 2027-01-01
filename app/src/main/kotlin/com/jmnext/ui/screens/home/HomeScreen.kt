@@ -48,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -84,6 +85,9 @@ import com.jmnext.ui.components.ErrorBox
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.components.topBarTitleStyle
 import com.jmnext.ui.components.GlassSurface
+import com.jmnext.ui.components.LocalNexioBackdrop
+import com.haooz.softglass.backdrop.backdrops.rememberLayerBackdrop
+import com.haooz.softglass.backdrop.backdrops.layerBackdrop
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.LoadMoreFooter
 import com.jmnext.ui.components.LoadingBox
@@ -311,9 +315,13 @@ private fun HomeContent(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+    // 首页的紧凑玻璃顶栏压在滚动内容上，采样这一层而不是壁纸：玻璃里能透出下面滚过的漫画。
+    val homeContentBackdrop = rememberLayerBackdrop(recordScale = 0.5f)
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(
+            if (collapse > 0f) Modifier.layerBackdrop(homeContentBackdrop) else Modifier,
+        ),
         // 底栏是悬浮的：内容从它后面穿过去，这里留出能把它滚出去的空间
         contentPadding = PaddingValues(bottom = Spacing.xxl + LocalBottomBarInset.current),
         // 分区之间要拉开：原来 16dp，横向卡片行挨得太近，看不出「这是另一块」
@@ -513,14 +521,16 @@ private fun HomeContent(
 
     }
 
-    HomeCompactBar(
-        progress = collapse,
-        dark = dark,
-        onOpenWeek = onOpenWeek,
-        onRefresh = onRefresh,
-        onToggleTheme = onToggleTheme,
-        onEditHome = onEditHome,
-    )
+    CompositionLocalProvider(LocalNexioBackdrop provides homeContentBackdrop) {
+        HomeCompactBar(
+            progress = collapse,
+            dark = dark,
+            onOpenWeek = onOpenWeek,
+            onRefresh = onRefresh,
+            onToggleTheme = onToggleTheme,
+            onEditHome = onEditHome,
+        )
+    }
     }
 }
 

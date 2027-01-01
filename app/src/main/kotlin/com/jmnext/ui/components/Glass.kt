@@ -248,7 +248,7 @@ fun GlassSurface(
                         shape = { resolvedShape },
                         effects = nexioEffects,
                         shadow = null,
-                    ).background(fill.copy(alpha = if (ultra) 0.12f else 0.20f))
+                    ).background(fill.copy(alpha = if (ultra) 0.04f else 0.08f))
                     !com.jmnext.LiteFeatures.ENABLED && !solidCraft &&
                         GlassHost.state != null && options.glassQuality.usesBackdrop -> Modifier.glassSurface(
                         state = GlassHost.state!!,

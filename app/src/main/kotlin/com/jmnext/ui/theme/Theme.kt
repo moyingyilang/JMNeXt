@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Easing
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -376,6 +377,9 @@ fun JmTheme(
         LocalJmPalette provides palette,
         LocalJmSpec provides spec,
         LocalUiOptions provides effectiveOptions,
+        // 某些组件（尤其 NexioUI 的默认 Text）没有显式色，只读 LocalContentColor。
+        // 明确跟主题走：浅色黑字、深色白字，不继承 Activity/系统残留的默认值。
+        LocalContentColor provides palette.text,
     ) {
         MaterialTheme(
             // 通透模式下所有文字都加一圈反色柔光，否则文字压在壁纸上会糊
