@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -18,46 +19,68 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.Typeface
+import com.haooz.nexioui.theme.NexioColorScheme
+import com.haooz.nexioui.theme.NexioDarkColorScheme
+import com.haooz.nexioui.theme.NexioLightColorScheme
+import com.haooz.nexioui.theme.NexioTextStyles
+import com.haooz.nexioui.theme.NexioTheme
 
 /**
- * 桌面端主题：直接采用 moyingyilang.github.io 的设计令牌（2.0.0）。
+ * 桌面端主题。
  *
- * 这些值不是"照着感觉调的"，而是从博客的 src/styles/global.css 里逐个抄来的：
- * 强调色、三级文字灰、描边、表面色、圆角尺度、动效时长。这样做的好处是
- * **桌面端与博客观感一致**，而且以后博客改色，这里改同名的几个常量即可。
- *
- * 深色不是浅色的反相，而是博客里另给的一套值（强调色从 #0f6cbd 变为 #60cdff，
- * 因为深底上蓝要更亮才看得清；文字改半透明白）。
+ * 2.7.0 起跟随 Android 切到 NexioUI：WindowGlass / Miuix 合并为 Nexio，
+ * 语义色与字阶通过 [NexioTheme] 交给 NexioUI 控件，MaterialTheme 只负责桌面原有的
+ * 面板、圆角与文字层级。
  */
-private object Tokens {
-    // 浅色
-    val accentLight = Color(0xFF0F6CBD)
-    val accentLightHover = Color(0xFF115EA3)
-    val accentLightSoft = Color(0x1A0F6CBD)
-    val textLight = Color(0xFF16181D)
-    val textSecondaryLight = Color(0xFF4A4F5A)
-    val textTertiaryLight = Color(0xFF767C88)
-    val surfaceLight = Color(0xFFF6F7FA)
-    val surfaceSunkenLight = Color(0x090F172A)
-    val surfaceHoverLight = Color(0x0D0F172A)
-    val strokeLight = Color(0x170F172A)
 
-    // 深色
-    val accentDark = Color(0xFF60CDFF)
-    val accentDarkHover = Color(0xFF7FD8FF)
-    val accentDarkSoft = Color(0x2460CDFF)
-    val textDark = Color(0xFFF3F4F7)
-    val textSecondaryDark = Color(0xB8FFFFFF)
-    val textTertiaryDark = Color(0x80FFFFFF)
-    val surfaceDark = Color(0xFF16181E)
-    val surfaceSunkenDark = Color(0x3D000000)
-    val surfaceHoverDark = Color(0x14FFFFFF)
-    val strokeDark = Color(0x1AFFFFFF)
+/** 把 NexioUI 色板投影成 MaterialTheme 的 M3 色板；桌面仍透出壁纸，所以背景保持透明。 */
+private fun NexioColorScheme.toM3Scheme(dark: Boolean, surfaceAlpha: Float): ColorScheme {
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        background = Color.Transparent,
+        onBackground = onBackground,
+        surface = surface.copy(alpha = surfaceAlpha),
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = onSurfaceVariant,
+        outline = outline,
+        outlineVariant = dividerLine,
+        error = error,
+        onError = Color.White,
+        surfaceContainerLow = surfaceContainer,
+        surfaceContainer = surfaceContainer,
+        surfaceContainerHigh = surfaceContainerHigh,
+        surfaceContainerHighest = surfaceContainerHighest,
+    )
+}
 
-    // 圆角：博客的 --r-sm/md/lg 分别 8/12/18
-    val rSm = 8.dp
-    val rMd = 12.dp
-    val rLg = 18.dp
+/** 与 Android 一样把桌面端的 TypeScale 投影给 NexioUI 控件，并统一使用系统 CJK 字体。 */
+private fun nexioTextStyles(spec: JmSpec, cjk: FontFamily?): NexioTextStyles {
+    val base = NexioTextStyles()
+    val t = spec.type
+    fun androidx.compose.ui.text.TextStyle.named(fontSize: androidx.compose.ui.unit.TextUnit, weight: FontWeight) =
+        copy(fontSize = fontSize, fontWeight = weight, fontFamily = cjk)
+
+    return base.copy(
+        main = base.main.named(t.body, t.bodyWeight),
+        paragraph = base.paragraph.named(t.body, t.bodyWeight),
+        body1 = base.body1.named(t.body, t.bodyWeight),
+        body2 = base.body2.named(t.label, t.bodyWeight),
+        button = base.button.named(t.body, t.subtitleWeight),
+        footnote1 = base.footnote1.named(t.label, t.bodyWeight),
+        footnote2 = base.footnote2.named(t.caption, t.bodyWeight),
+        headline1 = base.headline1.named(t.subtitle, t.subtitleWeight),
+        headline2 = base.headline2.named(t.body, t.subtitleWeight),
+        subtitle = base.subtitle.named(t.label, t.subtitleWeight),
+        title1 = base.title1.named(t.display, t.titleWeight),
+        title2 = base.title2.named(t.title, t.titleWeight),
+        title3 = base.title3.named(t.subtitle, t.subtitleWeight),
+        title4 = base.title4.named(t.body, t.subtitleWeight),
+    )
 }
 
 @Composable
@@ -72,39 +95,8 @@ fun BlogTheme(
     val useDark = if (Appearance.userChoseDark) Appearance.dark else systemDark
     val jmSpec = JmSpecs.of(Appearance.style)
 
-    val scheme = if (useDark) {
-        darkColorScheme(
-            primary = Tokens.accentDark,
-            onPrimary = Color(0xFF04263A),
-            primaryContainer = Tokens.accentDarkSoft,
-            onPrimaryContainer = Tokens.accentDark,
-            background = Color.Transparent,   // 透出壁纸
-            onBackground = Tokens.textDark,
-            surface = Tokens.surfaceDark.copy(alpha = Appearance.effectiveAlpha),
-            onSurface = Tokens.textDark,
-            surfaceVariant = Tokens.surfaceSunkenDark,
-            onSurfaceVariant = Tokens.textSecondaryDark,
-            outline = Tokens.strokeDark,
-            outlineVariant = Tokens.strokeDark,
-        )
-    } else {
-        lightColorScheme(
-            primary = Tokens.accentLight,
-            onPrimary = Color.White,
-            primaryContainer = Tokens.accentLightSoft,
-            onPrimaryContainer = Tokens.accentLight,
-            background = Color.Transparent,   // 透出壁纸
-            onBackground = Tokens.textLight,
-            // 半透明表面：所有用 colorScheme.surface 的面板因此一次性变成玻璃，
-            // 不必逐处改背景。透明度由 Appearance.style 决定。
-            surface = Tokens.surfaceLight.copy(alpha = Appearance.effectiveAlpha),
-            onSurface = Tokens.textLight,
-            surfaceVariant = Tokens.surfaceSunkenLight,
-            onSurfaceVariant = Tokens.textSecondaryLight,
-            outline = Tokens.strokeLight,
-            outlineVariant = Tokens.strokeLight,
-        )
-    }
+    val nexioScheme = if (useDark) NexioDarkColorScheme else NexioLightColorScheme
+    val scheme = nexioScheme.toM3Scheme(useDark, Appearance.effectiveAlpha)
 
     // 字号也照博客：正文 1rem(16sp) 上下、辅助文字 0.85/0.78rem
     // 汉字要靠一个**确定含中日韩字形**的字体族，不能只依赖 FontFamily.Default：
@@ -155,25 +147,32 @@ fun BlogTheme(
             ),
             typography = typography,
         ) {
-            // 壁纸铺在最底层，上面所有面板是半透明的，于是形成玻璃观感
-            Box(Modifier.fillMaxSize()) {
-                WallpaperLayer()
-                // 内容整体落在一块玻璃面板上：Android 每一页都是面板，
-                // 桌面端之前把文字直接铺在壁纸上，配浅色壁纸时读不清。
-                // 留 10dp 边让壁纸从四周透出来，玻璃感才成立。
-                androidx.compose.foundation.layout.Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(Spacing.md),
-                ) {
-                    JmSurface(
-                        modifier = Modifier.fillMaxSize(),
-                        level = 1,
-                        // æå£çº¸æ¨¡ç³çç»çé£æ ¼è¦æ´éä¸ç¹ï¼è®©å£çº¸é¢è²åä¸ï¼å®å¿é£æ ¼æ¥è¿ä¸éæ
-                        fillAlpha = if (Appearance.style.blurWallpaper) 0.82f else 0.95f,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(jmSpec.radius.xl),
+            // NexioUI 控件与 MaterialTheme 共用同一份语义色与字阶。
+            NexioTheme(
+                isDark = useDark,
+                colorScheme = nexioScheme,
+                textStyles = nexioTextStyles(jmSpec, cjk),
+            ) {
+                // 壁纸铺在最底层，上面所有面板是半透明的，于是形成玻璃观感
+                Box(Modifier.fillMaxSize()) {
+                    WallpaperLayer()
+                    // 内容整体落在一块玻璃面板上：Android 每一页都是面板，
+                    // 桌面端之前把文字直接铺在壁纸上，配浅色壁纸时读不清。
+                    // 留 10dp 边让壁纸从四周透出来，玻璃感才成立。
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(Spacing.md),
                     ) {
-                        content()
+                        JmSurface(
+                            modifier = Modifier.fillMaxSize(),
+                            level = 1,
+                            // 有壁纸模糊的玻璃风格要更透一点，让壁纸颜色参与；实心风格接近不透明
+                            fillAlpha = if (Appearance.style.blurWallpaper) 0.82f else 0.95f,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(jmSpec.radius.xl),
+                        ) {
+                            content()
+                        }
                     }
                 }
             }

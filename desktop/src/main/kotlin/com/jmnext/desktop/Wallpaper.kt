@@ -29,7 +29,7 @@ import java.io.File
 /**
  * 界面风格与壁纸（桌面端，1.9.x 主题移植第一步）。
  *
- * Android 端有五套风格（WindowGlass / Translucent / FlatBlur / Miuix / Material），
+ * 2.7.0 起与 Android 对齐：WindowGlass / Miuix 合并为 Nexio，另保留 FlatBlur 与 Material。
  * 换的不只是配色 —— 圆角、表面透明度、描边、是否模糊一起换。
  *
  * **桌面端的限制先说清**：Android/Windows 那种"实时背景模糊"（Mica/Acrylic 取窗口后面的
@@ -41,10 +41,8 @@ import java.io.File
  * 尚未逐个 token 对齐 —— 那一步等这版观感定了再做）。
  */
 enum class GlassStyle(val label: String, val surfaceAlpha: Float, val corner: Int, val blurWallpaper: Boolean) {
-    WindowGlass("毛玻璃", surfaceAlpha = 0.72f, corner = 12, blurWallpaper = true),
-    Translucent("半透明", surfaceAlpha = 0.55f, corner = 18, blurWallpaper = true),
+    Nexio("Nexio", surfaceAlpha = 0.90f, corner = 16, blurWallpaper = false),
     FlatBlur("扁平模糊", surfaceAlpha = 0.85f, corner = 8, blurWallpaper = true),
-    Miuix("MIUI", surfaceAlpha = 0.90f, corner = 22, blurWallpaper = false),
     Material("Material", surfaceAlpha = 1.00f, corner = 12, blurWallpaper = false),
 }
 
@@ -70,7 +68,7 @@ object Appearance {
     private val prefs = PreferencesKeyValueStore("jm_appearance")
 
     private var _style by mutableStateOf(
-        GlassStyle.entries.firstOrNull { it.name == prefs.getString("style", null) } ?: GlassStyle.WindowGlass,
+        GlassStyle.entries.firstOrNull { it.name == prefs.getString("style", null) } ?: GlassStyle.Nexio,
     )
 
     var style: GlassStyle

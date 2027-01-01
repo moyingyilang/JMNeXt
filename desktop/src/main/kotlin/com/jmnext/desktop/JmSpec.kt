@@ -46,7 +46,7 @@ data class TypeScale(
 /**
  * 动效时长，数值与 Android 每种风格的 `MotionSpec` 对齐。
  *
- * Android 的动效**随风格变化**：Miuix 慢而弹、Material 快而直。
+ * Android 的动效**随风格变化**：Nexio 慢而弹、Material 快而直。
  * 桌面端原先是一组全局常量，切风格时手感不变，属于遗漏。
  */
 data class MotionSpec(
@@ -80,10 +80,30 @@ data class JmSpec(
 object JmSpecs {
 
     /**
-     * Windows 11 气质 + HyperOS 几何（2.3.4.x，与 Android 的 windowGlass 同步）：
-     * 圆角 8/10/12/16/20、按压改弹簧。旧的 2/4/6/8/12 在手机上显得方硬，桌面同样跟着改。
+     * Nexio：与 Android 2.7.0 的 Nexio 对齐。WindowGlass 的几何 + Miuix 的实心表面，
+     * 圆角 8/10/12/16/20，按压使用弹簧。
      */
-    val windowGlass = JmSpec(
+    val nexio = JmSpec(
+        wallpaperScrim = 0.46f,
+        radius = RadiusScale(xs = 8.dp, sm = 10.dp, md = 12.dp, lg = 16.dp, xl = 20.dp),
+        surface = SurfaceSpec(
+            fillAlphaScale = 1f,
+            accentTint = 0f,
+            hairline = 1.dp,
+            innerHighlight = false,
+            backdropSaturate = 1f,
+            noise = 0f,
+            shadows = listOf(0.dp, 0.dp, 0.dp),
+            pressScale = 0.97f,
+        ),
+        type = miuixType(),
+        motion = MotionSpec(fast = 150, base = 240, slow = 360, springy = true),
+    )
+
+    /**
+     * FlatBlur 的玻璃底：圆角、字阶、动效保持旧 WindowGlass 的值，只用于派生 FlatBlur。
+     */
+    private val glassBase = JmSpec(
         wallpaperScrim = 0.34f,
         radius = RadiusScale(xs = 8.dp, sm = 10.dp, md = 12.dp, lg = 16.dp, xl = 20.dp),
         surface = SurfaceSpec(
@@ -100,45 +120,18 @@ object JmSpecs {
         motion = MotionSpec(fast = 120, base = 200, slow = 320, springy = true),
     )
 
-    /** 半透明：与 WindowGlass 同一套几何，差别在填充更透、铺一点强调色。 */
-    val translucent = windowGlass.copy(
-        surface = windowGlass.surface.copy(
-            fillAlphaScale = 0.78f,
-            accentTint = 0.12f,
-            hairline = 1.dp,
-        ),
-    )
-
     /** 扁平模糊：平面化，圆角更大，不画高光。 */
     /**
      * FlatBlur = 纯磨砂的 WindowGlass（与 Android 同一定义，2.4.0）。
      * 几何、字阶、动效、遮罩全部沿用；只把材质换成"无颗粒、无高光、低饱和"的模糊。
      */
-    val flatBlur = windowGlass.copy(
-        surface = windowGlass.surface.copy(
+    val flatBlur = glassBase.copy(
+        surface = glassBase.surface.copy(
             noise = 0f,
             innerHighlight = false,
             backdropSaturate = 1f,
             hairline = 0.dp,
         ),
-    )
-
-    /** MIUI / HyperOS：大圆角、实心卡片、1dp 描边分层、按下有弹性。 */
-    val miuix = JmSpec(
-        wallpaperScrim = 0.12f,
-        radius = RadiusScale(xs = 4.dp, sm = 8.dp, md = 12.dp, lg = 16.dp, xl = 24.dp),
-        surface = SurfaceSpec(
-            fillAlphaScale = 1f,
-            accentTint = 0f,
-            hairline = 1.dp,
-            innerHighlight = false,
-            backdropSaturate = 1f,
-            noise = 0f,
-            shadows = listOf(0.dp, 0.dp, 0.dp),
-            pressScale = 0.97f,
-        ),
-        type = miuixType(),
-        motion = MotionSpec(fast = 150, base = 240, slow = 360, springy = true),
     )
 
     /** Material 3：M3 的 typescale 与 elevation。 */
@@ -170,7 +163,7 @@ object JmSpecs {
         motion = MotionSpec(fast = 100, base = 200, slow = 300, springy = false),
     )
 
-    /** HyperOS / Miuix：对齐 miuix-kmp 的 TextStyles（32 / 24 / 20 / 17 / 14 / 11，行高 1.45）。 */
+    /** Nexio：对齐 miuix-kmp / NexioUI 的 TextStyles（32 / 24 / 20 / 17 / 14 / 11，行高 1.45）。 */
     private fun miuixType() = TypeScale(
         display = 32.sp,
         title = 24.sp,
@@ -212,15 +205,13 @@ object JmSpecs {
     )
 
     fun of(style: GlassStyle): JmSpec = when (style) {
-        GlassStyle.WindowGlass -> windowGlass
-        GlassStyle.Translucent -> translucent
+        GlassStyle.Nexio -> nexio
         GlassStyle.FlatBlur -> flatBlur
-        GlassStyle.Miuix -> miuix
         GlassStyle.Material -> material
     }
 }
 
-val LocalJmSpec = staticCompositionLocalOf { JmSpecs.windowGlass }
+val LocalJmSpec = staticCompositionLocalOf { JmSpecs.nexio }
 
 /** 圆角令牌，用法同 Android：`Radius.lg`。 */
 object Radius {

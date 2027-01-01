@@ -25,7 +25,7 @@ JMComic 的第三方客户端，Kotlin + Compose 写的。Android 是主项目�
 - 存：收藏夹、追更、历史。进度以本地为主，也能通过 WebDAV 同步到你自己的网盘
 - 说：评论、点赞、通知（未读角标、标记已读）
 - 挡：关键词 / 标签 / 分类三类屏蔽，命中就从列表里消失
-- 换皮：五套风格（WindowGlass / Translucent / FlatBlur / Miuix / Material），背景可以是渐变、本地图或在线壁纸
+- 换皮：三套风格（Nexio / FlatBlur / Material），背景可以是渐变、本地图或在线壁纸
 
 桌面端形态上有点不一样：左侧常驻导航、顶栏常驻账号状态、方向键和 PageUp/PageDown 翻页。
 
