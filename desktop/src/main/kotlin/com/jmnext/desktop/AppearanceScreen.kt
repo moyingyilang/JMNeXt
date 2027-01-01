@@ -122,7 +122,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
         // 可调项：观感很主观，与其我猜，不如给你滑杆
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(I18n.trf("壁纸模糊：%1\$ddp", Appearance.wallpaperBlur), style = MaterialTheme.typography.titleMedium)
-            androidx.compose.material3.Slider(
+            com.haooz.nexioui.slider.Slider(
                 value = Appearance.wallpaperBlur.toFloat(),
                 onValueChange = { Appearance.wallpaperBlur = it.toInt(); refresh++ },
                 valueRange = 0f..256f,
@@ -130,7 +130,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             )
             Text(I18n.trf("面板浓度：%1\$d%%（在所选风格基础上再调）", (Appearance.effectiveAlpha * 100).toInt()),
                 style = MaterialTheme.typography.titleMedium)
-            androidx.compose.material3.Slider(
+            com.haooz.nexioui.slider.Slider(
                 value = Appearance.alphaScale,
                 onValueChange = { Appearance.alphaScale = it; refresh++ },
                 valueRange = 0f..1f,
@@ -138,7 +138,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             )
             Text(I18n.trf("壁纸压暗：%1\$d%%（0..100，到 100 壁纸等于纯黑）", Appearance.dim),
                 style = MaterialTheme.typography.titleMedium)
-            androidx.compose.material3.Slider(
+            com.haooz.nexioui.slider.Slider(
                 value = Appearance.dim.toFloat(),
                 onValueChange = { Appearance.dim = it.toInt() },
                 valueRange = 0f..100f,

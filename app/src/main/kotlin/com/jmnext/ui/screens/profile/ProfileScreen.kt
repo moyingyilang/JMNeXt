@@ -64,7 +64,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.Slider
+import com.haooz.nexioui.slider.Slider as NexioSlider
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.haooz.nexioui.switch.Switch as NexioSwitch
 import com.haooz.nexioui.switchpreference.SwitchPreference
@@ -989,7 +989,7 @@ private fun WallpaperCard() {
                 color = c.textSecondary,
                 modifier = Modifier.padding(top = Spacing.md),
             )
-            Slider(
+            NexioSlider(
                 value = wall.blur.toFloat(),
                 onValueChange = { store?.setBlur(it.toInt()) },
                 valueRange = 0f..24f,
@@ -1000,7 +1000,7 @@ private fun WallpaperCard() {
                 style = MaterialTheme.typography.labelSmall,
                 color = c.textSecondary,
             )
-            Slider(
+            NexioSlider(
                 value = wall.dim,
                 onValueChange = { store?.setDim(it) },
                 valueRange = 0f..0.6f,

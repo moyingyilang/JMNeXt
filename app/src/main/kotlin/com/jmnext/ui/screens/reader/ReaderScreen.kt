@@ -56,7 +56,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Slider
+import com.haooz.nexioui.slider.Slider as NexioSlider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -739,7 +739,7 @@ private fun PageSeekRow(
                 modifier = Modifier.size(20.dp),
             )
         }
-        Slider(
+        NexioSlider(
             value = currentPage.coerceIn(0, max).toFloat(),
             onValueChange = { onJump(it.roundToInt().coerceIn(0, max)) },
             valueRange = 0f..max.toFloat().coerceAtLeast(1f),
