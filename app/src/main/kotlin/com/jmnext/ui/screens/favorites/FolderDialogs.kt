@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +25,7 @@ import com.jmnext.data.remote.dto.FavoriteFolder
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmTextField
 
 /**
  * 收藏夹相关的对话框状态。
@@ -60,10 +60,10 @@ fun FolderNameDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(
+            JmTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text(stringResource(R.string.folder_name)) },
+                label = stringResource(R.string.folder_name),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )

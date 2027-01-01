@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.components.JmIconButton
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmTextField
 
 /** 名单条目的长度约束：太短会误伤（一个字屏蔽掉半个站），太长基本用不上。 */
 private const val MIN_LENGTH = 2
@@ -276,20 +276,15 @@ private fun AddBlockDialog(
         title = { Text(stringResource(R.string.block_add_title_fmt, label)) },
         text = {
             Column {
-                OutlinedTextField(
+                JmTextField(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
-                    placeholder = {
-                        Text(
-                            text = when (kind) {
-                                BlockKind.Word -> stringResource(R.string.block_eg_word)
-                                BlockKind.Tag -> stringResource(R.string.block_eg_tag)
-                                BlockKind.Category -> stringResource(R.string.block_eg_category)
-                                BlockKind.Work -> stringResource(R.string.block_eg_work)
-                            },
-                            color = c.textTertiary,
-                        )
+                    placeholder = when (kind) {
+                        BlockKind.Word -> stringResource(R.string.block_eg_word)
+                        BlockKind.Tag -> stringResource(R.string.block_eg_tag)
+                        BlockKind.Category -> stringResource(R.string.block_eg_category)
+                        BlockKind.Work -> stringResource(R.string.block_eg_work)
                     },
                 )
                 Text(

@@ -24,7 +24,6 @@ import com.jmnext.icons.filled.DeleteOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +63,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmTextField
 
 /** 评论长度上限。服务端也有上限，本地先拦住，省一次必然失败的往返。 */
 private const val MAX_COMMENT_LENGTH = 500
@@ -278,16 +278,11 @@ fun CommentsScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
+            JmTextField(
                 value = state.draft,
                 onValueChange = { vm.onDraftChange(it) },
                 modifier = Modifier.weight(1f),
-                placeholder = {
-                    Text(
-                        text = if (state.selfUid != null) stringResource(R.string.cmt_compose_logged) else stringResource(R.string.cmt_compose_login),
-                        color = c.textTertiary,
-                    )
-                },
+                placeholder = if (state.selfUid != null) stringResource(R.string.cmt_compose_logged) else stringResource(R.string.cmt_compose_login),
                 maxLines = 3,
                 enabled = !state.sending,
             )

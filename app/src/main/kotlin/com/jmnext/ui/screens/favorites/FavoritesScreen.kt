@@ -35,7 +35,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +76,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmIconButton
+import com.jmnext.ui.components.JmTextField
 
 /**
  * 账号相关列表的两种形态。
@@ -563,10 +563,10 @@ fun AccountListScreen(
         )
 
         if (state.items.isNotEmpty()) {
-            OutlinedTextField(
+            JmTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                placeholder = stringResource(R.string.search_placeholder),
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()

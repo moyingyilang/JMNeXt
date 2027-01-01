@@ -16,7 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import com.haooz.nexioui.switch.Switch as NexioSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmPrimaryButton
 import com.jmnext.ui.components.JmProgressIndicator
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmTextField
 
 /**
  * WebDAV 同步页。
@@ -111,17 +112,17 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
 
-        OutlinedTextField(
+        JmTextField(
             value = cfg.path,
             onValueChange = { save(cfg.copy(path = it.trim().ifBlank { "/JMNeXt/sync.json" })) },
-            label = { Text(stringResource(R.string.dav_path)) },
+            label = stringResource(R.string.dav_path),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.dav_auto_sync), modifier = Modifier.padding(end = 12.dp))
-            Switch(checked = cfg.enabled, onCheckedChange = { save(cfg.copy(enabled = it)) })
+            NexioSwitch(checked = cfg.enabled, onCheckedChange = { save(cfg.copy(enabled = it)) })
         }
 
         Text(

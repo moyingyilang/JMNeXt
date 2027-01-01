@@ -61,7 +61,6 @@ import androidx.compose.material.icons.filled.Refresh
 import com.jmnext.icons.filled.Logout
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import com.haooz.nexioui.slider.Slider as NexioSlider
@@ -127,6 +126,7 @@ import com.jmnext.ui.theme.paletteFor
 import com.jmnext.ui.components.JmPrimaryButton
 import com.jmnext.ui.components.JmIconButton
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmTextField
 
 
 /**
@@ -911,14 +911,14 @@ private fun WallpaperCard() {
 
         if (wall.mode == WallpaperMode.Custom) {
             var draft by remember { mutableStateOf(wall.customUrl) }
-            OutlinedTextField(
+            JmTextField(
                 value = draft,
                 onValueChange = {
                     draft = it
                     store?.setCustomUrl(it)
                 },
                 singleLine = true,
-                placeholder = { Text("https://…/image.jpg", color = c.textTertiary) },
+                placeholder = "https://…/image.jpg",
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
             )
             JmTextButton(onClick = { scope.launch { store?.next(force = true) } }) {

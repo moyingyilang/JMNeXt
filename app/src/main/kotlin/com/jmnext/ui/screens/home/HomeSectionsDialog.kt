@@ -10,8 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import com.haooz.nexioui.switch.Switch as NexioSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import com.jmnext.ui.screens.search.SearchFilters
 import com.jmnext.ui.theme.Spacing
 import java.util.UUID
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmTextField
 
 /**
  * 首页栏目编辑（2.6.3）。
@@ -189,18 +189,18 @@ fun HomeSectionsDialog(
                     }
                 }
                 Spacer(Modifier.height(Spacing.md))
-                OutlinedTextField(
+                JmTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(stringResource(R.string.home_sections_title_field)) },
+                    label = stringResource(R.string.home_sections_title_field),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 if (!isTracking) {
-                    OutlinedTextField(
+                    JmTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text(stringResource(R.string.home_sections_query_field)) },
+                        label = stringResource(R.string.home_sections_query_field),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
@@ -261,6 +261,6 @@ private fun ToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        NexioSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
