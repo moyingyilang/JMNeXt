@@ -108,57 +108,65 @@ val NexioLight = LightPalette.copy(
     accentSoft = Color(0x1F3482FF),
     accentGlow = Color(0x4D3482FF),
 
-    surfaceMica = Color(0xFFF2F3F5),
+    // 角色色对齐 NexioUI：背景 #F4F4F4、卡片白、最高层 #E8E8E8。
+    surfaceMica = Color(0xFFF4F4F4),
     surface1 = Color(0xFFFFFFFF),
     surface2 = Color(0xFFFFFFFF),
-    surface3 = Color(0xFFFFFFFF),
+    surface3 = Color(0xFFE8E8E8),
     surfaceSunken = Color(0x0F000000),
     surfaceHover = Color(0x0A000000),
     surfaceActive = Color(0x14000000),
 
-    stroke = Color(0x00000000),
-    strokeStrong = Color(0x14000000),
+    stroke = Color(0xFFD9D9D9),
+    strokeStrong = Color(0xFFB0B0B0),
     strokeInner = Color(0x00000000),
 
-    text = Color(0xFF0D0D0D),
+    text = Color(0xFF000000),
     textSecondary = Color(0xFF666666),
     // 可读性（2.4.0）：#999 在白底上对比度约 2.8:1，低于 WCAG AA 的 4.5:1，
     // 提示文字在浅色壁纸/玻璃上基本读不清。降到 #6E6E6E 后约 4.9:1。
     textTertiary = Color(0xFF6E6E6E),
 
+    error = Color(0xFFE94634),
+    errorFg = Color.White,
+
     tintWarm = Color(0x00000000),
     tintCool = Color(0x00000000),
-    backdrop = listOf(Color(0xFFF2F3F5), Color(0xFFF2F3F5), Color(0xFFF2F3F5)),
+    backdrop = listOf(Color(0xFFF4F4F4), Color(0xFFF4F4F4), Color(0xFFF4F4F4)),
 )
 
 val NexioDark = DarkPalette.copy(
-    accent = Color(0xFF4C93FF),
-    accentHover = Color(0xFF6BA6FF),
-    accentActive = Color(0xFF8AB9FF),
-    accentFg = Color(0xFF06203F),
-    accentSoft = Color(0x294C93FF),
-    accentGlow = Color(0x5C4C93FF),
+    accent = Color(0xFF277AF7),
+    accentHover = Color(0xFF338FE4),
+    accentActive = Color(0xFF4788FF),
+    accentFg = Color.White,
+    accentSoft = Color(0xFF2B3B54),
+    accentGlow = Color(0x5C277AF7),
 
-    surfaceMica = Color(0xFF000000),
-    surface1 = Color(0xFF1C1C1E),
-    surface2 = Color(0xFF242426),
-    surface3 = Color(0xFF2C2C2E),
+    // 角色色对齐 NexioUI：背景 #242424、卡片黑、高层 #242424/#2D2D2D。
+    surfaceMica = Color(0xFF242424),
+    surface1 = Color(0xFF000000),
+    surface2 = Color(0xFF242424),
+    surface3 = Color(0xFF2D2D2D),
     surfaceSunken = Color(0x59000000),
     surfaceHover = Color(0x14FFFFFF),
     surfaceActive = Color(0x21FFFFFF),
 
-    stroke = Color(0x00000000),
-    strokeStrong = Color(0x1FFFFFFF),
+    stroke = Color(0xFF404040),
+    strokeStrong = Color(0xFF5A5A5A),
     strokeInner = Color(0x00000000),
 
-    text = Color(0xFFFFFFFF),
+    text = Color(0xFFF2F2F2),
     textSecondary = Color(0xFFB3B3B3),
     // 同上：#808080 在深色底约 3.4:1，提到 #9E9E9E 约 5.2:1
     textTertiary = Color(0xFF9E9E9E),
 
+    error = Color(0xFFF12522),
+    errorFg = Color.White,
+
     tintWarm = Color(0x00000000),
     tintCool = Color(0x00000000),
-    backdrop = listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000)),
+    backdrop = listOf(Color(0xFF242424), Color(0xFF242424), Color(0xFF242424)),
 )
 
 /**
