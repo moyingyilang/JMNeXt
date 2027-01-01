@@ -36,8 +36,8 @@ class AppPrefs(private val sp: KeyValueStore) {
     /**
      * 界面风格。
      *
-     * 默认 [ThemeStyle.Default]（2.3.4 起是 Miuix / HyperOS 取向）。
-     * 五套风格见 [ThemeStyle]：它们换的不只是配色，还有圆角、表面工艺、字重与动效。
+     * 默认 [ThemeStyle.Default]（2.7.0 起是 Nexio，WindowGlass/Miuix 已合并）。
+     * 三套风格见 [ThemeStyle]：它们换的不只是配色，还有圆角、表面工艺、字重与动效。
      */
     var themeStyle: ThemeStyle
         get() = ThemeStyle.fromName(sp.getString(KEY_STYLE, null))

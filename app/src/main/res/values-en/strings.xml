@@ -524,6 +524,7 @@
     <string name="dav_created">Remote file didn\'t exist, created it</string>
     <string name="style_glass_tag">Windows 11 window glass: 8dp corners + hairline stroke + Acrylic grain</string>
     <string name="style_flat_tag">Flat + Gaussian blur: no stroke, no grain, no highlight, just a blurred base</string>
+    <string name="style_nexio_tag">NexioUI: large-radius solid cards, springy press; WindowGlass and Miuix merged</string>
     <string name="style_miuix_tag">HyperOS: large-radius solid cards, no stroke, springy press</string>
     <string name="style_material_tag">Material You 3: layered by M3 color roles, follows the system wallpaper with dynamic color on</string>
     <string name="login_reason_track">Sign in to subscribe</string>

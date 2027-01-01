@@ -92,7 +92,7 @@ val FlatBlurDark = DarkPalette.copy(
 )
 
 /**
- * Miuix（HyperOS / MIUI）。
+ * Nexio（2.7.0 合并设计，调色板沿用 HyperOS / MIUI 的实心体系）。
  *
  * 特点是**实心**：卡片是不透明的白（深色是不透明的深灰），层级靠卡片与背景的色差，
  * 而不是透明度或描边。强调色是 HyperOS 的蓝。
@@ -100,7 +100,7 @@ val FlatBlurDark = DarkPalette.copy(
  * 背景刻意偏灰一点（不是纯白）：HyperOS 的列表页是「浅灰底 + 纯白卡片」，
  * 卡片才立得起来；两者都用白的话，实心卡片会糊成一片。
  */
-val MiuixLight = LightPalette.copy(
+val NexioLight = LightPalette.copy(
     accent = Color(0xFF3482FF),
     accentHover = Color(0xFF2168E0),
     accentActive = Color(0xFF0F4FBD),
@@ -131,7 +131,7 @@ val MiuixLight = LightPalette.copy(
     backdrop = listOf(Color(0xFFF2F3F5), Color(0xFFF2F3F5), Color(0xFFF2F3F5)),
 )
 
-val MiuixDark = DarkPalette.copy(
+val NexioDark = DarkPalette.copy(
     accent = Color(0xFF4C93FF),
     accentHover = Color(0xFF6BA6FF),
     accentActive = Color(0xFF8AB9FF),
@@ -227,8 +227,7 @@ fun baselineM3Palette(dark: Boolean): JmPalette =
 
 /** 按风格取配色。Material 例外：它的配色由 M3 的颜色角色决定（见 [toJmPalette]）。 */
 fun paletteFor(style: ThemeStyle, dark: Boolean): JmPalette = when (style) {
-    ThemeStyle.WindowGlass -> if (dark) DarkPalette else LightPalette
+    ThemeStyle.Nexio -> if (dark) NexioDark else NexioLight
     ThemeStyle.FlatBlur -> if (dark) FlatBlurDark else FlatBlurLight
-    ThemeStyle.Miuix -> if (dark) MiuixDark else MiuixLight
     ThemeStyle.Material -> baselineM3Palette(dark)
 }

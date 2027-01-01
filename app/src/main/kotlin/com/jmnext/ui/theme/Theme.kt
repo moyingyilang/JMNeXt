@@ -29,6 +29,11 @@ import androidx.compose.ui.text.font.FontWeight
 import com.jmnext.ui.LocalUiOptions
 import com.jmnext.ui.UiOptions
 import androidx.core.view.WindowCompat
+import com.haooz.nexioui.theme.NexioColorScheme
+import com.haooz.nexioui.theme.NexioDarkColorScheme
+import com.haooz.nexioui.theme.NexioLightColorScheme
+import com.haooz.nexioui.theme.NexioTextStyles
+import com.haooz.nexioui.theme.NexioTheme
 
 /**
  * 当前生效的配色。用 [JmTheme.colors] 读取；拿不到时直接抛异常而不是静默回退，
@@ -220,6 +225,81 @@ private fun JmPalette.withDynamicAccent(dynamic: ColorScheme, dark: Boolean): Jm
 )
 
 /**
+ * 把 JMNeXt 的配色令牌投影到 NexioUI 的语义色板。
+ *
+ * 这样 Material 风格/FlatBlur 仍能保留自己的色板，而 Nexio 风格下的 NexioUI 控件
+ * 会直接吃同一套语义色，不会出现「外面是这套色，控件里是默认蓝」的割裂。
+ */
+private fun JmPalette.toNexioColorScheme(dark: Boolean): NexioColorScheme {
+    val base = if (dark) NexioDarkColorScheme else NexioLightColorScheme
+    return base.copy(
+        primary = accent,
+        onPrimary = accentFg,
+        primaryContainer = accentSoft,
+        onPrimaryContainer = accentActive,
+        background = surfaceMica,
+        onBackground = text,
+        surface = surface1,
+        onSurface = text,
+        surfaceVariant = surface2,
+        onSurfaceVariant = textSecondary,
+        onSurfaceVariantSummary = textSecondary.copy(alpha = 0.70f),
+        onSurfaceVariantActions = textTertiary.copy(alpha = 0.66f),
+        outline = strokeStrong,
+        dividerLine = stroke,
+        secondary = surface2,
+        onSecondary = text,
+        onSecondaryVariant = textSecondary,
+        disabledSecondaryVariant = textTertiary,
+        secondaryContainer = surface2,
+        onSecondaryContainer = textSecondary,
+        tertiaryContainer = accentSoft,
+        onTertiaryContainer = accent,
+        secondaryVariant = surface2,
+        onSurfaceSecondary = textSecondary,
+        surfaceContainer = surface2,
+        onSurfaceContainer = text,
+        onSurfaceContainerHigh = textSecondary,
+        onSurfaceContainerHighest = text,
+        surfaceContainerHigh = surface3,
+        surfaceContainerHighest = surface3,
+        error = error,
+        disabledPrimarySlider = accent.copy(alpha = 0.24f),
+        disabledPrimaryButton = accent.copy(alpha = 0.38f),
+        disabledOnPrimaryButton = accentFg.copy(alpha = 0.45f),
+        disabledSecondary = surface2,
+        disabledOnPrimary = accentFg.copy(alpha = 0.45f),
+        disabledOnSurface = textTertiary,
+        disabledOnSecondaryVariant = textTertiary,
+        sliderBackground = accent.copy(alpha = 0.12f),
+        sliderKeyPoint = accent.copy(alpha = 0.35f),
+        sliderKeyPointForeground = accent,
+    )
+}
+
+/** 把 JMNeXt 的字阶投影到 NexioUI 控件；只改字号/字重，颜色仍由控件自己决定。 */
+private fun nexioTextStyles(spec: JmSpec): NexioTextStyles {
+    val base = NexioTextStyles()
+    val t = spec.type
+    return base.copy(
+        main = base.main.copy(fontSize = t.body, fontWeight = t.bodyWeight),
+        paragraph = base.paragraph.copy(fontSize = t.body, fontWeight = t.bodyWeight),
+        body1 = base.body1.copy(fontSize = t.body, fontWeight = t.bodyWeight),
+        body2 = base.body2.copy(fontSize = t.label, fontWeight = t.bodyWeight),
+        button = base.button.copy(fontSize = t.body, fontWeight = t.subtitleWeight),
+        footnote1 = base.footnote1.copy(fontSize = t.label, fontWeight = t.bodyWeight),
+        footnote2 = base.footnote2.copy(fontSize = t.caption, fontWeight = t.bodyWeight),
+        headline1 = base.headline1.copy(fontSize = t.subtitle, fontWeight = t.subtitleWeight),
+        headline2 = base.headline2.copy(fontSize = t.body, fontWeight = t.subtitleWeight),
+        subtitle = base.subtitle.copy(fontSize = t.label, fontWeight = t.subtitleWeight),
+        title1 = base.title1.copy(fontSize = t.display, fontWeight = t.titleWeight),
+        title2 = base.title2.copy(fontSize = t.title, fontWeight = t.titleWeight),
+        title3 = base.title3.copy(fontSize = t.subtitle, fontWeight = t.subtitleWeight),
+        title4 = base.title4.copy(fontSize = t.body, fontWeight = t.subtitleWeight),
+    )
+}
+
+/**
  * 应用主题入口。
  *
  * @param darkTheme 是否深色。默认跟随系统 —— 与博客首次访问的行为一致。
@@ -236,13 +316,13 @@ fun JmTheme(
 ) {
     // ---- lite 变体的退化（1.8.0）----
     //
-    // 用户的要求：lite **只保留 Miuix / Material 两种纯色风格**，并**去掉所有壁纸与模糊**；
-    // 另外全关可选项（悬浮底栏、莫奈上色、通透模式、预测性返回、动效性格）。
+    // lite **只保留 Nexio / Material 两种纯色风格**，并**去掉所有壁纸与模糊**；
+    // 同时全关可选项（悬浮底栏、莫奈上色、通透模式、预测性返回、动效性格）。
     //
     // 在这里一次性退化，而不是在几十个调用点写 if：下游的 spec / colorScheme / typography /
     // LocalUiOptions 全部由这两个入参推导，改这一层全应用跟着变 ——
     // 散落的 if 迟早漏一个，而漏掉的那处会表现为"lite 上还是卡"。
-    val effectiveStyle = if (LiteFeatures.ENABLED) ThemeStyle.Miuix else style
+    val effectiveStyle = if (LiteFeatures.ENABLED) ThemeStyle.Nexio else style
     val effectiveOptions = if (LiteFeatures.ENABLED) UiOptions() else options
 
     val context = LocalContext.current
@@ -304,8 +384,17 @@ fun JmTheme(
                 spec.type,
                 shadow = if (effectiveOptions.ultraTranslucent) readabilityShadow(darkTheme) else null,
             ),
-            content = content,
-        )
+        ) {
+            // NexioUI 控件吃同一套颜色/字阶；这也把按压反馈和滚动弹簧统一切到 NexioUI。
+            NexioTheme(
+                isDark = darkTheme,
+                colorScheme = palette.toNexioColorScheme(darkTheme),
+                textStyles = nexioTextStyles(spec),
+                isDynamicColor = useDynamic,
+            ) {
+                content()
+            }
+        }
     }
 }
 

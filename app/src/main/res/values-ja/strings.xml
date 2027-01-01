@@ -524,6 +524,7 @@
     <string name="dav_created">リモートファイルが存在しないため新規作成しました</string>
     <string name="style_glass_tag">Windows 11 のウィンドウガラス：8dp 角丸 + ヘアライン枠 + Acrylic 粒子</string>
     <string name="style_flat_tag">フラット + ガウスぼかし：枠なし、粒子なし、ハイライトなし、ぼかした下地のみ</string>
+    <string name="style_nexio_tag">NexioUI：大きな角丸のソリッドカード、弾む押し心地（WindowGlass と Miuix を統合）</string>
     <string name="style_miuix_tag">HyperOS：大きな角丸のソリッドカード、枠なし、弾む押し心地</string>
     <string name="style_material_tag">Material You 3：M3 の色役割で階層化、ダイナミックカラーを有効にすると壁紙に追従</string>
     <string name="login_reason_track">フォローにはログインが必要です</string>

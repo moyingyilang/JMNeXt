@@ -22,9 +22,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 五套风格的令牌。
+ * 三套风格的令牌（Nexio / FlatBlur / Material）。
  *
- * 这些断言看起来「只是查表」，但它们钉住的是一件事：**五套风格必须真的不一样**。
+ * 这些断言看起来「只是查表」，但它们钉住的是一件事：**三套风格必须真的不一样**。
  * 风格系统最容易出的问题不是崩溃，而是「做了五个选项，看起来却差不多」——
  * 圆角抄成同一组、表面工艺都写成 Acrylic、字重没换，用户选了半天没感觉。
  * 所以这里逐项要求彼此不同，而不是只测「有五个枚举值」。
@@ -54,14 +54,13 @@ class ThemeStyleTest {
 
     @Test
     fun `default style keeps the original identity`() {
-        // 默认仍是 WindowGlass：Miuix 是可选项。2.3.4 做的是把 WindowGlass 的几何
-        // 按 HyperOS 原则重做（圆角放大、按压改弹簧），而不是换掉默认风格。
-        assertEquals(ThemeStyle.WindowGlass, ThemeStyle.Default)
+        // 2.7.0：WindowGlass 与 Miuix 合并为 Nexio，并成为默认。
+        assertEquals(ThemeStyle.Nexio, ThemeStyle.Default)
     }
 
     @Test
     fun `fromName tolerates junk`() {
-        assertEquals(ThemeStyle.Miuix, ThemeStyle.fromName("Miuix"))
+        assertEquals(ThemeStyle.Nexio, ThemeStyle.fromName("Miuix"))
         assertEquals(ThemeStyle.Default, ThemeStyle.fromName(null))
         assertEquals(ThemeStyle.Default, ThemeStyle.fromName("Materail"))
         assertEquals(ThemeStyle.FlatBlur, ThemeStyle.fromName("FlatBlur"))
@@ -71,9 +70,8 @@ class ThemeStyleTest {
     fun `each style draws surfaces its own way`() {
         val crafts = ThemeStyle.entries.map { Styles.of(it).surface.craft }
         assertEquals(crafts.size, crafts.toSet().size)
-        assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Miuix).surface.craft)
+        assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Nexio).surface.craft)
         assertEquals(SurfaceCraft.Tonal, Styles.of(ThemeStyle.Material).surface.craft)
-        assertEquals(SurfaceCraft.Acrylic, Styles.of(ThemeStyle.WindowGlass).surface.craft)
         assertEquals(SurfaceCraft.Blur, Styles.of(ThemeStyle.FlatBlur).surface.craft)
     }
 
@@ -95,13 +93,13 @@ class ThemeStyleTest {
         assertEquals(1.65f, on.saturate, 0.001f)
 
         // 风格侧只允许提供「补偿倍数」，不允许提供模糊半径
-        listOf(ThemeStyle.WindowGlass, ThemeStyle.FlatBlur).forEach { style ->
+        listOf(ThemeStyle.FlatBlur).forEach { style ->
             assertTrue(
                 "$style 的饱和度补偿应当 > 1（模糊后发灰需要补）",
                 Styles.of(style).surface.backdropSaturate > 1f,
             )
         }
-        listOf(ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
+        listOf(ThemeStyle.Nexio, ThemeStyle.Material).forEach { style ->
             assertEquals(
                 "$style 是实心体系，不该改壁纸饱和度",
                 1f,
@@ -128,10 +126,10 @@ class ThemeStyleTest {
     fun `solid styles do not use glass or borders`() {
         // Miuix / Material 是实心体系：既没有描边，也没有模糊与颗粒。
         // 留下任何一项都会让它看起来像「换了颜色的玻璃」，那就白做了
-        listOf(ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
+        listOf(ThemeStyle.Nexio, ThemeStyle.Material).forEach { style ->
             val s = Styles.of(style).surface
             // Miuix 靠 1px 描边分层（HyperOS 的做法），Material 的 filled card 才是无描边
-            assertEquals("$style 的描边", if (style == ThemeStyle.Miuix) 1f else 0f, s.hairline.value, 0.001f)
+            assertEquals("$style 的描边", if (style == ThemeStyle.Nexio) 1f else 0f, s.hairline.value, 0.001f)
             assertEquals("$style 不该有颗粒层", 0f, s.noise, 0.001f)
             assertFalse("$style 不该有上缘高光", s.innerHighlight)
         }
@@ -146,21 +144,21 @@ class ThemeStyleTest {
         }
         // 2.3.4：WindowGlass 的几何按 HyperOS 重做（原 8dp 太方，显得"硬"）。
         // 现在两套的大圆角都落在 16dp 这个量级，差异体现在 xs/sm 与材质上。
-        assertEquals(16f, Styles.of(ThemeStyle.WindowGlass).radius.lg.value, 0.001f)
-        assertTrue(Styles.of(ThemeStyle.WindowGlass).radius.xl.value in 18f..24f)
+        assertEquals(16f, Styles.of(ThemeStyle.Nexio).radius.lg.value, 0.001f)
+        assertTrue(Styles.of(ThemeStyle.Nexio).radius.xl.value in 18f..24f)
         // 小米自家规范：小组件圆角 1080p 下 38px = 12.67dp、2k 下 50px = 14.48dp；
         // Miuix 组件库的卡片取 16dp，落在这个区间里
-        assertEquals(16f, Styles.of(ThemeStyle.Miuix).radius.lg.value, 0.001f)
-        assertTrue(Styles.of(ThemeStyle.Miuix).radius.lg.value in 12.5f..16f)
+        assertEquals(16f, Styles.of(ThemeStyle.Nexio).radius.lg.value, 0.001f)
+        assertTrue(Styles.of(ThemeStyle.Nexio).radius.lg.value in 12.5f..16f)
     }
 
     @Test
     fun `press feedback only where the style calls for it`() {
         assertEquals(1f, Styles.of(ThemeStyle.Material).surface.pressScale, 0.001f)
-        assertTrue(Styles.of(ThemeStyle.Miuix).surface.pressScale < 1f)
-        assertTrue(Styles.of(ThemeStyle.Miuix).motion.springy)
+        assertTrue(Styles.of(ThemeStyle.Nexio).surface.pressScale < 1f)
+        assertTrue(Styles.of(ThemeStyle.Nexio).motion.springy)
         // WindowGlass 也开弹簧：HyperOS 的按压是带阻尼的回弹，纯 tween 显得迟钝
-        assertTrue(Styles.of(ThemeStyle.WindowGlass).motion.springy)
+        assertTrue(Styles.of(ThemeStyle.Nexio).motion.springy)
     }
 
     @Test
@@ -169,13 +167,12 @@ class ThemeStyleTest {
             listOf(true, false).forEach { dark ->
                 val p = paletteFor(style, dark)
                 // 实心风格的表面必须是不透明的，否则「实心」只是名义上的
-                if (style == ThemeStyle.Miuix || style == ThemeStyle.Material) {
+                if (style == ThemeStyle.Nexio || style == ThemeStyle.Material) {
                     assertEquals("$style 的表面必须不透明", 1f, p.surface3.alpha, 0.001f)
                     assertEquals("$style 的底色必须不透明", 1f, p.backdrop.first().alpha, 0.001f)
                 }
-                // 玻璃风格得留出透光的余地
-                // 真实透明由 haze 的背景模糊提供；palette 的 alpha 只表示填充底色（WindowGlass 现在 0xE6）
-                if (style == ThemeStyle.WindowGlass) {
+                // 玻璃风格得留出透光的余地（Nexio 是实心，FlatBlur 才是剩下的玻璃）
+                if (style == ThemeStyle.FlatBlur) {
                     assertTrue("$style 的填充应当留出透光余地", p.surface1.alpha <= 0.92f)
             }
         }
@@ -219,12 +216,11 @@ class ThemeStyleTest {
     }
 
     @Test
-    fun `only miuix uses continuous corners`() {
-        // HyperOS 的圆角是「平滑圆角」（连续曲率），不是四分之一圆弧；
-        // 另外三套保持圆弧 —— 给 Windows / Material 套上平滑圆角反而不像了
-        assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Miuix).surface.craft)
+    fun `only Nexio uses continuous corners`() {
+        // Nexio 的圆角是「平滑圆角」（连续曲率），不是四分之一圆弧；
+        // 其余两套保持圆弧。
+        assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Nexio).surface.craft)
         listOf(
-            ThemeStyle.WindowGlass,
             ThemeStyle.FlatBlur, ThemeStyle.Material,
         ).forEach {
             assertNotEquals(SurfaceCraft.Card, Styles.of(it).surface.craft)
@@ -246,7 +242,7 @@ class ThemeStyleTest {
 
     @Test
     fun `plasma motion softens timing but keeps the style's spring`() {
-        val standard = Styles.of(ThemeStyle.WindowGlass).motion
+        val standard = Styles.of(ThemeStyle.Nexio).motion
         val plasma = standard.asPlasma()
 
         // 时长更长：Kirigami 的 long/veryLong（200/400ms）对上原来的 120/200/320
@@ -260,8 +256,8 @@ class ThemeStyleTest {
         // Plasma 只改曲线与时长，springy 原样带过来
         assertEquals(standard.springy, plasma.springy)
         assertEquals(
-            Styles.of(ThemeStyle.Miuix).motion.springy,
-            Styles.of(ThemeStyle.Miuix).motion.asPlasma().springy,
+            Styles.of(ThemeStyle.Nexio).motion.springy,
+            Styles.of(ThemeStyle.Nexio).motion.asPlasma().springy,
         )
     }
 
@@ -294,12 +290,12 @@ class ThemeStyleTest {
             assertEquals(
                 "固定色板不该假装有莫奈取色",
                 0,
-                paletteFor(ThemeStyle.WindowGlass, dark).monetTints.size,
+                paletteFor(ThemeStyle.Nexio, dark).monetTints.size,
             )
             assertEquals(
                 "固定色板不该假装有莫奈取色",
                 0,
-                paletteFor(ThemeStyle.Miuix, dark).monetTints.size,
+                paletteFor(ThemeStyle.Nexio, dark).monetTints.size,
             )
         }
     }
@@ -318,7 +314,7 @@ class ThemeStyleTest {
 
     @Test
     fun `hyperos motion is slower and longer-tailed than standard`() {
-        val standard = Styles.of(ThemeStyle.WindowGlass).motion
+        val standard = Styles.of(ThemeStyle.Nexio).motion
         val hyper = standard.asHyperOS()
         // 层次变化要看得清，时长必须比标准更长
         assertTrue("HyperOS 的转场应当更长", hyper.base > standard.base)

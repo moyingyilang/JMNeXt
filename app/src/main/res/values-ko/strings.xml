@@ -524,6 +524,7 @@
     <string name="dav_created">원격 파일이 없어 새로 만들었습니다</string>
     <string name="style_glass_tag">Windows 11 창 유리: 8dp 모서리 + 가는 테두리 + Acrylic 입자</string>
     <string name="style_flat_tag">평면 + 가우시안 블러: 테두리·입자·하이라이트 없이 흐린 바탕만</string>
+    <string name="style_nexio_tag">NexioUI: 큰 모서리의 단색 카드, 탄성 있는 누름(WindowGlass와 Miuix 통합)</string>
     <string name="style_miuix_tag">HyperOS: 큰 모서리의 단색 카드, 테두리 없음, 탄성 있는 누름</string>
     <string name="style_material_tag">Material You 3: M3 색 역할로 층을 나누고, 동적 색상을 켜면 배경 화면을 따릅니다</string>
     <string name="login_reason_track">구독하려면 로그인하세요</string>
