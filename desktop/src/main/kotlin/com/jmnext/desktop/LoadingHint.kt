@@ -3,7 +3,6 @@ package com.jmnext.desktop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +36,7 @@ fun LoadingHint(
     ) {
         when (Appearance.loadingAnim) {
             LoadingAnim.Classic -> GifLoading(modifier = Modifier.size(16.dp))
-            LoadingAnim.Spinner -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            LoadingAnim.Spinner -> JmProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, size = 16.dp)
             LoadingAnim.ThreeArc -> ThreeArcLoading(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp),
