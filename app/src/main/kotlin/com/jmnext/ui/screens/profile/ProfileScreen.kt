@@ -16,7 +16,6 @@ import com.jmnext.data.Daily
 import com.jmnext.JmApp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.material3.Button
 import com.jmnext.data.AppIcon
 import com.jmnext.data.AppIcons
 import com.jmnext.ui.Notices
@@ -127,6 +126,7 @@ import com.jmnext.ui.UiOptions
 import com.jmnext.ui.theme.MotionStyle
 import com.jmnext.ui.theme.ThemeStyle
 import com.jmnext.ui.theme.paletteFor
+import com.jmnext.ui.components.JmPrimaryButton
 
 
 /**
@@ -1392,11 +1392,11 @@ private fun DailyCard(onLogin: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     modifier = Modifier.padding(top = Spacing.sm),
                 ) {
-                    Button(
+                    JmPrimaryButton(
                         // 已经签完就禁用；没有 daily_id 时也禁用（服务端没给可打卡的活动）
                         enabled = !complete && !signedToday && !d.dailyId.isNullOrBlank(),
                         onClick = {
-                            val id = d.dailyId ?: return@Button
+                            val id = d.dailyId ?: return@JmPrimaryButton
                             scope.launch {
                                 dailyNotice = runCatching { repo.dailyCheck(uid, id) }
                                     .fold(

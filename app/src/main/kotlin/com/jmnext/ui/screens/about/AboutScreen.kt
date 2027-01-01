@@ -28,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,6 +63,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Request
+import com.jmnext.ui.components.JmPrimaryButton
 
 /**
  * 「关于」页（1.8.0）。
@@ -191,7 +191,7 @@ fun AboutScreen(
 
             InfoCard(stringResource(R.string.about_check_update)) {
                   // 不给说明文字，点了才发请求
-                Button(
+                JmPrimaryButton(
                     enabled = !checking,
                     onClick = {
                         checking = true
@@ -329,7 +329,7 @@ fun AboutScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = c.textSecondary,
                     )
-                    Button(
+                    JmPrimaryButton(
                         enabled = !dumping,
                         onClick = {
                             dumping = true
