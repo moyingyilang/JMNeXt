@@ -134,6 +134,24 @@ object JmSpecs {
         ),
     )
 
+    /** Miuix：与 Android 的 Miuix 对齐，保留独立的 HyperOS 大圆角实心卡片。 */
+    val miuix = JmSpec(
+        wallpaperScrim = 0.12f,
+        radius = RadiusScale(xs = 4.dp, sm = 8.dp, md = 12.dp, lg = 16.dp, xl = 24.dp),
+        surface = SurfaceSpec(
+            fillAlphaScale = 1f,
+            accentTint = 0f,
+            hairline = 1.dp,
+            innerHighlight = false,
+            backdropSaturate = 1f,
+            noise = 0f,
+            shadows = listOf(0.dp, 0.dp, 0.dp),
+            pressScale = 0.97f,
+        ),
+        type = miuixType(),
+        motion = MotionSpec(fast = 150, base = 240, slow = 360, springy = true),
+    )
+
     /** Material 3：M3 的 typescale 与 elevation。 */
     val material = JmSpec(
         wallpaperScrim = 0f,
@@ -206,6 +224,7 @@ object JmSpecs {
 
     fun of(style: GlassStyle): JmSpec = when (style) {
         GlassStyle.Nexio -> nexio
+        GlassStyle.Miuix -> miuix
         GlassStyle.FlatBlur -> flatBlur
         GlassStyle.Material -> material
     }

@@ -29,7 +29,7 @@ import java.io.File
 /**
  * 界面风格与壁纸（桌面端，1.9.x 主题移植第一步）。
  *
- * 2.7.0 起与 Android 对齐：WindowGlass / Miuix 合并为 Nexio，另保留 FlatBlur 与 Material。
+ * 2.7.0 起与 Android 对齐：WindowGlass 并入 Nexio，Miuix 保留，另有 FlatBlur 与 Material。
  * 换的不只是配色 —— 圆角、表面透明度、描边、是否模糊一起换。
  *
  * **桌面端的限制先说清**：Android/Windows 那种"实时背景模糊"（Mica/Acrylic 取窗口后面的
@@ -42,6 +42,7 @@ import java.io.File
  */
 enum class GlassStyle(val label: String, val surfaceAlpha: Float, val corner: Int, val blurWallpaper: Boolean) {
     Nexio("Nexio", surfaceAlpha = 0.90f, corner = 16, blurWallpaper = false),
+    Miuix("MIUI", surfaceAlpha = 0.90f, corner = 22, blurWallpaper = false),
     FlatBlur("扁平模糊", surfaceAlpha = 0.85f, corner = 8, blurWallpaper = true),
     Material("Material", surfaceAlpha = 1.00f, corner = 12, blurWallpaper = false),
 }

@@ -28,7 +28,7 @@ import com.haooz.nexioui.theme.NexioTheme
 /**
  * 桌面端主题。
  *
- * 2.7.0 起跟随 Android 切到 NexioUI：WindowGlass / Miuix 合并为 Nexio，
+ * 2.7.0 起跟随 Android 切到 NexioUI：WindowGlass 并入 Nexio，Miuix 保留，
  * 语义色与字阶通过 [NexioTheme] 交给 NexioUI 控件，MaterialTheme 只负责桌面原有的
  * 面板、圆角与文字层级。
  */

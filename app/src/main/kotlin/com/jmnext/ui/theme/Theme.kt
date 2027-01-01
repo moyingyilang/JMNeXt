@@ -316,13 +316,13 @@ fun JmTheme(
 ) {
     // ---- lite 变体的退化（1.8.0）----
     //
-    // lite **只保留 Nexio / Material 两种纯色风格**，并**去掉所有壁纸与模糊**；
+    // lite **只保留 Miuix / Material 两种纯色风格**，并**去掉所有壁纸与模糊**；
     // 同时全关可选项（悬浮底栏、莫奈上色、通透模式、预测性返回、动效性格）。
     //
     // 在这里一次性退化，而不是在几十个调用点写 if：下游的 spec / colorScheme / typography /
     // LocalUiOptions 全部由这两个入参推导，改这一层全应用跟着变 ——
     // 散落的 if 迟早漏一个，而漏掉的那处会表现为"lite 上还是卡"。
-    val effectiveStyle = if (LiteFeatures.ENABLED) ThemeStyle.Nexio else style
+    val effectiveStyle = if (LiteFeatures.ENABLED) ThemeStyle.Miuix else style
     val effectiveOptions = if (LiteFeatures.ENABLED) UiOptions() else options
 
     val context = LocalContext.current

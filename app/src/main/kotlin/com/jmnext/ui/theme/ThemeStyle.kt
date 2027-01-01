@@ -11,13 +11,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * 三套可选风格。
+ * 四套可选风格。
  *
- * 2.7.0 起，原来的 WindowGlass 与 Miuix 合并为 [Nexio]：表面改用实心层级，
- * 几何与弹性按压沿用 HyperOS 取向，颜色与控件收口到 NexioUI。
- * 旧的持久化值 `WindowGlass` / `Miuix` 由 [fromName] 自然回落到默认的 [Nexio]。
+ * 2.7.0 起，WindowGlass 并入 [Nexio]（NexioUI 主题 / 控件体系）；
+ * [Miuix] 作为独立的 HyperOS 取向保留，不被合并删除。
  *
  *  - [Nexio]：NexioUI 主题 / 控件体系（Miuix 几何 + 实心卡片）
+ *  - [Miuix]：独立的 HyperOS 大圆角实心卡片风格
  *  - [FlatBlur]：只留高斯模糊的玻璃变体
  *  - [Material]：Google Material You 3（颜色角色 + 动态取色）
  */
@@ -28,6 +28,10 @@ enum class ThemeStyle(
     Nexio(
         label = "Nexio",
         taglineRes = com.jmnext.R.string.style_nexio_tag,
+    ),
+    Miuix(
+        label = "Miuix",
+        taglineRes = com.jmnext.R.string.style_miuix_tag,
     ),
     FlatBlur(
         label = "FlatBlur",
@@ -40,7 +44,7 @@ enum class ThemeStyle(
     ;
 
     companion object {
-        /** 2.7.0 起默认是 [Nexio]：旧 WindowGlass / Miuix 已合并进这一套。 */
+        /** 2.7.0 起默认是 [Nexio]：WindowGlass 已并入这一套；Miuix 仍作为独立风格保留。 */
         val Default = Nexio
 
         /** 从持久化的名字还原，认不出来就用默认 —— 不因为一个脏值让应用起不来。 */
@@ -250,7 +254,7 @@ val LocalJmSpec = staticCompositionLocalOf<JmSpec> {
 object Styles {
 
     /**
-     * Nexio：WindowGlass 与 Miuix 的合并体。
+     * Nexio：WindowGlass 并入 NexioUI 后的风格；Miuix 本身仍独立保留。
      *
      * - 几何沿用 WindowGlass 的 8/10/12/16/20，保留原来「大圆角但不夸张」的比例
      * - 表面改成 Miuix 的实心 Card，不再有 Acrylic 颗粒和投影
@@ -273,6 +277,33 @@ object Styles {
         ),
         type = TypeScale(
             // 对齐 miuix-kmp / NexioUI 的 TextStyles：32 / 24 / 20 / 17 / 14 / 11
+            display = 32.sp, title = 24.sp, subtitle = 20.sp,
+            body = 17.sp, label = 14.sp, caption = 11.sp,
+            titleWeight = FontWeight.Bold, subtitleWeight = FontWeight.SemiBold,
+            bodyWeight = FontWeight.Medium, lineHeightFactor = 1.45f,
+        ),
+        motion = MotionSpec(150, 240, 360, springy = true),
+        wallpaperScrim = 0.46f,
+        backdropGlow = 0f,
+    )
+
+    /** Miuix：独立的 HyperOS 大圆角实心卡片风格，与 Nexio 并存。 */
+    val miuix = JmSpec(
+        style = ThemeStyle.Miuix,
+        radius = RadiusScale(xs = 4.dp, sm = 8.dp, md = 12.dp, lg = 16.dp, xl = 24.dp),
+        surface = SurfaceSpec(
+            craft = SurfaceCraft.Card,
+            fillAlphaScale = 1f,
+            accentTint = 0f,
+            hairline = 1.dp,
+            innerHighlight = false,
+            backdropSaturate = 1f,
+            noise = 0f,
+            shadows = listOf(0.dp, 0.dp, 0.dp),
+            pressScale = 0.97f,
+            pressFeedback = PressFeedback.Sink,
+        ),
+        type = TypeScale(
             display = 32.sp, title = 24.sp, subtitle = 20.sp,
             body = 17.sp, label = 14.sp, caption = 11.sp,
             titleWeight = FontWeight.Bold, subtitleWeight = FontWeight.SemiBold,
@@ -361,10 +392,11 @@ object Styles {
     fun of(style: ThemeStyle): JmSpec =
         // lite 折叠成唯一的纯色风格；判断是编译期常量，另两套规格会被 R8 整段删掉。
         if (LiteFeatures.ENABLED) {
-            nexio
+            miuix
         } else {
             when (style) {
                 ThemeStyle.Nexio -> nexio
+                ThemeStyle.Miuix -> miuix
                 ThemeStyle.FlatBlur -> flatBlur
                 ThemeStyle.Material -> material
             }

@@ -439,7 +439,7 @@ private fun AppearanceCard(
         // lite 下只列出真正可用的两种纯色风格：另外一套的规格定义已被 R8 删除，
         // 列出来会让用户选到一个不存在的风格（看起来像"选了没用"）
         val availableStyles = if (LiteFeatures.ENABLED) {
-            listOf(ThemeStyle.Nexio, ThemeStyle.Material)
+            listOf(ThemeStyle.Miuix, ThemeStyle.Material)
         } else {
             ThemeStyle.entries
         }

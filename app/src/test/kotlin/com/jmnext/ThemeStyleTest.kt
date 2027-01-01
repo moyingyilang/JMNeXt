@@ -22,9 +22,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 三套风格的令牌（Nexio / FlatBlur / Material）。
+ * 四套风格的令牌（Nexio / Miuix / FlatBlur / Material）。
  *
- * 这些断言看起来「只是查表」，但它们钉住的是一件事：**三套风格必须真的不一样**。
+ * 这些断言看起来「只是查表」，但它们钉住的是一件事：**各套风格必须真的不一样**。
  * 风格系统最容易出的问题不是崩溃，而是「做了五个选项，看起来却差不多」——
  * 圆角抄成同一组、表面工艺都写成 Acrylic、字重没换，用户选了半天没感觉。
  * 所以这里逐项要求彼此不同，而不是只测「有五个枚举值」。
@@ -54,13 +54,13 @@ class ThemeStyleTest {
 
     @Test
     fun `default style keeps the original identity`() {
-        // 2.7.0：WindowGlass 与 Miuix 合并为 Nexio，并成为默认。
+        // 2.7.0：WindowGlass 并入 Nexio，Nexio 成为默认；Miuix 保留为独立风格。
         assertEquals(ThemeStyle.Nexio, ThemeStyle.Default)
     }
 
     @Test
     fun `fromName tolerates junk`() {
-        assertEquals(ThemeStyle.Nexio, ThemeStyle.fromName("Miuix"))
+        assertEquals(ThemeStyle.Miuix, ThemeStyle.fromName("Miuix"))
         assertEquals(ThemeStyle.Default, ThemeStyle.fromName(null))
         assertEquals(ThemeStyle.Default, ThemeStyle.fromName("Materail"))
         assertEquals(ThemeStyle.FlatBlur, ThemeStyle.fromName("FlatBlur"))
@@ -69,8 +69,9 @@ class ThemeStyleTest {
     @Test
     fun `each style draws surfaces its own way`() {
         val crafts = ThemeStyle.entries.map { Styles.of(it).surface.craft }
-        assertEquals(crafts.size, crafts.toSet().size)
+        assertEquals(4, crafts.size)
         assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Nexio).surface.craft)
+        assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Miuix).surface.craft)
         assertEquals(SurfaceCraft.Tonal, Styles.of(ThemeStyle.Material).surface.craft)
         assertEquals(SurfaceCraft.Blur, Styles.of(ThemeStyle.FlatBlur).surface.craft)
     }
@@ -99,7 +100,7 @@ class ThemeStyleTest {
                 Styles.of(style).surface.backdropSaturate > 1f,
             )
         }
-        listOf(ThemeStyle.Nexio, ThemeStyle.Material).forEach { style ->
+        listOf(ThemeStyle.Nexio, ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
             assertEquals(
                 "$style 是实心体系，不该改壁纸饱和度",
                 1f,
@@ -126,10 +127,10 @@ class ThemeStyleTest {
     fun `solid styles do not use glass or borders`() {
         // Miuix / Material 是实心体系：既没有描边，也没有模糊与颗粒。
         // 留下任何一项都会让它看起来像「换了颜色的玻璃」，那就白做了
-        listOf(ThemeStyle.Nexio, ThemeStyle.Material).forEach { style ->
+        listOf(ThemeStyle.Nexio, ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
             val s = Styles.of(style).surface
-            // Miuix 靠 1px 描边分层（HyperOS 的做法），Material 的 filled card 才是无描边
-            assertEquals("$style 的描边", if (style == ThemeStyle.Nexio) 1f else 0f, s.hairline.value, 0.001f)
+            // Nexio / Miuix 靠 1px 描边分层，Material 的 filled card 才是无描边
+            assertEquals("$style 的描边", if (style == ThemeStyle.Nexio || style == ThemeStyle.Miuix) 1f else 0f, s.hairline.value, 0.001f)
             assertEquals("$style 不该有颗粒层", 0f, s.noise, 0.001f)
             assertFalse("$style 不该有上缘高光", s.innerHighlight)
         }
@@ -148,15 +149,17 @@ class ThemeStyleTest {
         assertTrue(Styles.of(ThemeStyle.Nexio).radius.xl.value in 18f..24f)
         // 小米自家规范：小组件圆角 1080p 下 38px = 12.67dp、2k 下 50px = 14.48dp；
         // Miuix 组件库的卡片取 16dp，落在这个区间里
-        assertEquals(16f, Styles.of(ThemeStyle.Nexio).radius.lg.value, 0.001f)
-        assertTrue(Styles.of(ThemeStyle.Nexio).radius.lg.value in 12.5f..16f)
+        assertEquals(16f, Styles.of(ThemeStyle.Miuix).radius.lg.value, 0.001f)
+        assertTrue(Styles.of(ThemeStyle.Miuix).radius.lg.value in 12.5f..16f)
     }
 
     @Test
     fun `press feedback only where the style calls for it`() {
         assertEquals(1f, Styles.of(ThemeStyle.Material).surface.pressScale, 0.001f)
         assertTrue(Styles.of(ThemeStyle.Nexio).surface.pressScale < 1f)
+        assertTrue(Styles.of(ThemeStyle.Miuix).surface.pressScale < 1f)
         assertTrue(Styles.of(ThemeStyle.Nexio).motion.springy)
+        assertTrue(Styles.of(ThemeStyle.Miuix).motion.springy)
         // WindowGlass 也开弹簧：HyperOS 的按压是带阻尼的回弹，纯 tween 显得迟钝
         assertTrue(Styles.of(ThemeStyle.Nexio).motion.springy)
     }
@@ -167,7 +170,7 @@ class ThemeStyleTest {
             listOf(true, false).forEach { dark ->
                 val p = paletteFor(style, dark)
                 // 实心风格的表面必须是不透明的，否则「实心」只是名义上的
-                if (style == ThemeStyle.Nexio || style == ThemeStyle.Material) {
+                if (style == ThemeStyle.Nexio || style == ThemeStyle.Miuix || style == ThemeStyle.Material) {
                     assertEquals("$style 的表面必须不透明", 1f, p.surface3.alpha, 0.001f)
                     assertEquals("$style 的底色必须不透明", 1f, p.backdrop.first().alpha, 0.001f)
                 }
@@ -216,10 +219,11 @@ class ThemeStyleTest {
     }
 
     @Test
-    fun `only Nexio uses continuous corners`() {
-        // Nexio 的圆角是「平滑圆角」（连续曲率），不是四分之一圆弧；
+    fun `Nexio and Miuix use continuous corners`() {
+        // Nexio / Miuix 的圆角是「平滑圆角」（连续曲率），不是四分之一圆弧；
         // 其余两套保持圆弧。
         assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Nexio).surface.craft)
+        assertEquals(SurfaceCraft.Card, Styles.of(ThemeStyle.Miuix).surface.craft)
         listOf(
             ThemeStyle.FlatBlur, ThemeStyle.Material,
         ).forEach {

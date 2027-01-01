@@ -169,6 +169,57 @@ val NexioDark = DarkPalette.copy(
     backdrop = listOf(Color(0xFF242424), Color(0xFF242424), Color(0xFF242424)),
 )
 
+/** Miuix：独立的 HyperOS 配色，保留原 HyperOS 的强调色与实心表面。 */
+val MiuixLight = LightPalette.copy(
+    accent = Color(0xFF3482FF),
+    accentHover = Color(0xFF2168E0),
+    accentActive = Color(0xFF0F4FBD),
+    accentFg = Color.White,
+    accentSoft = Color(0x1F3482FF),
+    accentGlow = Color(0x4D3482FF),
+    surfaceMica = Color(0xFFF2F3F5),
+    surface1 = Color(0xFFFFFFFF),
+    surface2 = Color(0xFFFFFFFF),
+    surface3 = Color(0xFFFFFFFF),
+    surfaceSunken = Color(0x0F000000),
+    surfaceHover = Color(0x0A000000),
+    surfaceActive = Color(0x14000000),
+    stroke = Color(0x00000000),
+    strokeStrong = Color(0x14000000),
+    strokeInner = Color(0x00000000),
+    text = Color(0xFF0D0D0D),
+    textSecondary = Color(0xFF666666),
+    textTertiary = Color(0xFF6E6E6E),
+    tintWarm = Color(0x00000000),
+    tintCool = Color(0x00000000),
+    backdrop = listOf(Color(0xFFF2F3F5), Color(0xFFF2F3F5), Color(0xFFF2F3F5)),
+)
+
+val MiuixDark = DarkPalette.copy(
+    accent = Color(0xFF4C93FF),
+    accentHover = Color(0xFF6BA6FF),
+    accentActive = Color(0xFF8AB9FF),
+    accentFg = Color(0xFF06203F),
+    accentSoft = Color(0x294C93FF),
+    accentGlow = Color(0x5C4C93FF),
+    surfaceMica = Color(0xFF000000),
+    surface1 = Color(0xFF1C1C1E),
+    surface2 = Color(0xFF242426),
+    surface3 = Color(0xFF2C2C2E),
+    surfaceSunken = Color(0x59000000),
+    surfaceHover = Color(0x14FFFFFF),
+    surfaceActive = Color(0x21FFFFFF),
+    stroke = Color(0x00000000),
+    strokeStrong = Color(0x1FFFFFFF),
+    strokeInner = Color(0x00000000),
+    text = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFFB3B3B3),
+    textTertiary = Color(0xFF9E9E9E),
+    tintWarm = Color(0x00000000),
+    tintCool = Color(0x00000000),
+    backdrop = listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000)),
+)
+
 /**
  * 把 M3 的 [ColorScheme] 映射成 [JmPalette] —— Material 风格**完全**按规范的颜色角色走。
  *
@@ -236,6 +287,7 @@ fun baselineM3Palette(dark: Boolean): JmPalette =
 /** 按风格取配色。Material 例外：它的配色由 M3 的颜色角色决定（见 [toJmPalette]）。 */
 fun paletteFor(style: ThemeStyle, dark: Boolean): JmPalette = when (style) {
     ThemeStyle.Nexio -> if (dark) NexioDark else NexioLight
+    ThemeStyle.Miuix -> if (dark) MiuixDark else MiuixLight
     ThemeStyle.FlatBlur -> if (dark) FlatBlurDark else FlatBlurLight
     ThemeStyle.Material -> baselineM3Palette(dark)
 }
