@@ -257,7 +257,7 @@ object Styles {
      * Nexio：WindowGlass 并入 NexioUI 后的风格；Miuix 本身仍独立保留。
      *
      * - 几何沿用 WindowGlass 的 8/10/12/16/20，保留原来「大圆角但不夸张」的比例
-     * - 表面改成 Miuix 的实心 Card，不再有 Acrylic 颗粒和投影
+     * - 表面由 SoftGlass 绘制（NexioUI 的玻璃卖点）；`Card` 只用来沿用连续圆角形状
      * - 字阶、弹性按压沿用 HyperOS 的手感，颜色与控件由 NexioUI 主题接管
      */
     val nexio = JmSpec(
@@ -268,9 +268,9 @@ object Styles {
             fillAlphaScale = 1f,
             accentTint = 0f,
             hairline = 1.dp,
-            innerHighlight = false,
-            backdropSaturate = 1f,
-            noise = 0f,
+            innerHighlight = true,
+            backdropSaturate = Glass.SATURATION,
+            noise = 0.35f,
             shadows = listOf(0.dp, 0.dp, 0.dp),
             pressScale = 0.97f,
             pressFeedback = PressFeedback.Sink,

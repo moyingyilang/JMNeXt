@@ -40,9 +40,8 @@ fun JmSectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = JmTheme.colors
-    if (JmTheme.spec.style == ThemeStyle.Nexio) {
-        // 2.7.0 的 Nexio 风格起，设置分组卡片直接用 NexioUI 的连续圆角 Card；
-        // 其余风格先保留 GlassSurface，等组件迁移铺开后再逐层替换。
+    if (JmTheme.spec.style == ThemeStyle.Miuix) {
+        // Miuix 是实心卡片；Nexio 走 GlassSurface 的 SoftGlass 玻璃表面。
         NexioCard(modifier = modifier.fillMaxWidth(), cornerRadius = JmTheme.spec.radius.lg) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
@@ -130,7 +129,7 @@ fun JmCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (JmTheme.spec.style == ThemeStyle.Nexio && shape == null) {
+    if (JmTheme.spec.style == ThemeStyle.Miuix && shape == null) {
         NexioCard(
             modifier = modifier.fillMaxWidth(),
             cornerRadius = JmTheme.spec.radius.lg,

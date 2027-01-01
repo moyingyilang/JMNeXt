@@ -94,13 +94,13 @@ class ThemeStyleTest {
         assertEquals(1.65f, on.saturate, 0.001f)
 
         // 风格侧只允许提供「补偿倍数」，不允许提供模糊半径
-        listOf(ThemeStyle.FlatBlur).forEach { style ->
+        listOf(ThemeStyle.Nexio, ThemeStyle.FlatBlur).forEach { style ->
             assertTrue(
                 "$style 的饱和度补偿应当 > 1（模糊后发灰需要补）",
                 Styles.of(style).surface.backdropSaturate > 1f,
             )
         }
-        listOf(ThemeStyle.Nexio, ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
+        listOf(ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
             assertEquals(
                 "$style 是实心体系，不该改壁纸饱和度",
                 1f,
@@ -127,10 +127,10 @@ class ThemeStyleTest {
     fun `solid styles do not use glass or borders`() {
         // Miuix / Material 是实心体系：既没有描边，也没有模糊与颗粒。
         // 留下任何一项都会让它看起来像「换了颜色的玻璃」，那就白做了
-        listOf(ThemeStyle.Nexio, ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
+        listOf(ThemeStyle.Miuix, ThemeStyle.Material).forEach { style ->
             val s = Styles.of(style).surface
-            // Nexio / Miuix 靠 1px 描边分层，Material 的 filled card 才是无描边
-            assertEquals("$style 的描边", if (style == ThemeStyle.Nexio || style == ThemeStyle.Miuix) 1f else 0f, s.hairline.value, 0.001f)
+            // Miuix 靠 1px 描边分层，Material 的 filled card 才是无描边
+            assertEquals("$style 的描边", if (style == ThemeStyle.Miuix) 1f else 0f, s.hairline.value, 0.001f)
             assertEquals("$style 不该有颗粒层", 0f, s.noise, 0.001f)
             assertFalse("$style 不该有上缘高光", s.innerHighlight)
         }
@@ -170,7 +170,7 @@ class ThemeStyleTest {
             listOf(true, false).forEach { dark ->
                 val p = paletteFor(style, dark)
                 // 实心风格的表面必须是不透明的，否则「实心」只是名义上的
-                if (style == ThemeStyle.Nexio || style == ThemeStyle.Miuix || style == ThemeStyle.Material) {
+                if (style == ThemeStyle.Miuix || style == ThemeStyle.Material) {
                     assertEquals("$style 的表面必须不透明", 1f, p.surface3.alpha, 0.001f)
                     assertEquals("$style 的底色必须不透明", 1f, p.backdrop.first().alpha, 0.001f)
                 }

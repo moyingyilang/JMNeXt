@@ -45,6 +45,12 @@ import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Sizing
 import com.jmnext.ui.theme.SurfaceCraft
+import com.jmnext.ui.theme.ThemeStyle
+import com.haooz.softglass.backdrop.GlassBackdrop
+import com.haooz.softglass.backdrop.drawBackdrop
+import com.haooz.softglass.backdrop.effects.blur
+import com.haooz.softglass.backdrop.effects.colorControls
+import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * 玻璃表面的层级。
@@ -53,6 +59,9 @@ import com.jmnext.ui.theme.SurfaceCraft
  * [Card] → `--surface-1`，[Raised] → `--surface-2`，[Flyout] → `--surface-3`。
  */
 enum class GlassLevel { Card, Raised, Flyout }
+
+/** SoftGlass 的采样源；由 AmbientBackdrop 提供，Nexio 风格用它绘制真正的玻璃表面。 */
+val LocalNexioBackdrop = androidx.compose.runtime.staticCompositionLocalOf<GlassBackdrop?> { null }
 
 /**
  * 通透模式下保留的填充比例。
@@ -94,6 +103,8 @@ fun GlassSurface(
     val surface = JmTheme.spec.surface
     val spec = JmTheme.spec
     val options = LocalUiOptions.current
+    val nexioBackdrop = LocalNexioBackdrop.current
+    val nexioGlass = spec.style == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED && nexioBackdrop != null
     val noiseBrush = sharedNoiseBrush()
 
     // 底有没有真实纹理（用户开了壁纸）。Acrylic 的颗粒只在有东西可散射时才画 ——
@@ -137,10 +148,10 @@ fun GlassSurface(
     val alphaScale = surface.fillAlphaScale * (if (ultra) ULTRA_TRANSLUCENT_FILL else 1f)
     // 实心材质（Miuix = Card、Material = Tonal）**本来就该是不透明的**：
     // 它们靠卡片本身立起来，透光会让层次糊掉。这里把 alpha 钉到 1，并禁用玻璃。
-    val solidCraft = surface.craft == SurfaceCraft.Card || surface.craft == SurfaceCraft.Tonal
+    val solidCraft = !nexioGlass && (surface.craft == SurfaceCraft.Card || surface.craft == SurfaceCraft.Tonal)
     val fill = if (solidCraft) raw.copy(alpha = 1f) else raw.copy(alpha = (raw.alpha * alphaScale).coerceIn(0f, 1f))
     // 分层手段按材质分：Miuix(Card) 靠描边、不用阴影；Material(Tonal) 靠 elevation。
-    val elevation = if (surface.craft == SurfaceCraft.Card) {
+    val elevation = if (surface.craft == SurfaceCraft.Card || nexioGlass) {
         0.dp
     } else when (level) {
         GlassLevel.Card -> Elevation.sm
@@ -175,10 +186,20 @@ fun GlassSurface(
             // “白 86%”—— 直接变不透明白板（踩过）。surface2 是 #262931（浅色 #FFFFFF），
             // 拿它的 RGB 再给 0.86 才是 KernelSU 那种深色乳白玻璃。
             .then(
-                if (!com.jmnext.LiteFeatures.ENABLED && !solidCraft &&
-                    GlassHost.state != null && options.glassQuality.usesBackdrop
-                ) {
-                    Modifier.glassSurface(
+                when {
+                    // Nexio 风格：真正的 SoftGlass 表面，采样 AmbientBackdrop 录下的底。
+                    // 录的是背景而不是页面内容，避免玻璃表面采到自己。
+                    nexioGlass -> Modifier.drawBackdrop(
+                        backdrop = nexioBackdrop!!,
+                        shape = { shape },
+                        effects = {
+                            blur(24.dp.toPx(), TileMode.Mirror)
+                            colorControls(saturation = 1.20f)
+                        },
+                        shadow = null,
+                    ).background(fill.copy(alpha = if (ultra) 0.12f else 0.20f))
+                    !com.jmnext.LiteFeatures.ENABLED && !solidCraft &&
+                        GlassHost.state != null && options.glassQuality.usesBackdrop -> Modifier.glassSurface(
                         state = GlassHost.state!!,
                         shape = shape,
                         blurRadius = options.glassQuality.blurRadius!!,
@@ -186,8 +207,7 @@ fun GlassSurface(
                         noise = options.glassQuality.noise,
                         saturation = options.glassQuality.saturation,
                     )
-                } else {
-                    Modifier.background(fill)
+                    else -> Modifier.background(fill)
                 },
             )
             .then(

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithCache
@@ -23,6 +24,9 @@ import com.jmnext.ui.LocalUiOptions
 import com.jmnext.ui.LocalWallpaper
 import com.jmnext.ui.theme.SurfaceCraft
 import com.jmnext.ui.theme.JmTheme
+import com.jmnext.ui.theme.ThemeStyle
+import com.haooz.softglass.backdrop.backdrops.layerBackdrop
+import com.haooz.softglass.backdrop.backdrops.rememberLayerBackdrop
 
 /**
  * 环境底 —— 整个应用的采样底，两层的组合：
@@ -52,8 +56,8 @@ fun AmbientBackdrop(
     // 实心体系（Miuix / Material）是**不透明为主**的设计：底就是纯色，
     // 壁纸图不该透出来。之前壁纸对四套风格一视同仁，于是选 Miuix 却透出花壁纸，
     // 既不像 HyperOS，也让文字可读性变差。
-    val solidCraft = spec.surface.craft == SurfaceCraft.Card ||
-        spec.surface.craft == SurfaceCraft.Tonal
+    val solidCraft = spec.style != ThemeStyle.Nexio && (spec.surface.craft == SurfaceCraft.Card ||
+        spec.surface.craft == SurfaceCraft.Tonal)
     val showWallpaper = wall.showsImage && !solidCraft
 
     // 底的模糊与饱和度：**只由用户的壁纸设置决定**。
@@ -72,8 +76,12 @@ fun AmbientBackdrop(
     // 只把强调色换成系统色的话，背景仍是我们自己定的渐变，玻璃糊出来的颜色与壁纸无关；
     // 拿不到动态取色（Android 12 以下或没开）时 monetTints 为空，这个开关自动不生效。
     val monet = if (options.monetBlur) c.monetTints else emptyList()
+    val nexioBackdrop = rememberLayerBackdrop()
 
     Box(modifier = modifier.fillMaxSize()) {
+        // 仅录制背景，不录制页面内容：Nexio 风格的玻璃表面在内容层里采样这一层，
+        // 避免把玻璃自己采进去。
+        Box(Modifier.fillMaxSize().layerBackdrop(nexioBackdrop)) {
         // 1. 渐变网格（或实心风格的纯色底）
         Box(modifier = Modifier.fillMaxSize().ambientBase(plain = showWallpaper || wall.mode == WallpaperMode.Solid))
 
@@ -146,7 +154,10 @@ fun AmbientBackdrop(
             )
         }
 
-        content()
+        }
+        CompositionLocalProvider(LocalNexioBackdrop provides nexioBackdrop) {
+            Box(Modifier.fillMaxSize()) { content() }
+        }
     }
 }
 
