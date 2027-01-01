@@ -1,10 +1,10 @@
 plugins {
-    kotlin("jvm") version "2.4.20"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
+    kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
     // 数据层大量使用 @Serializable。缺了这个编译器插件，
     // 报错会是满屏的 "Unresolved reference 'serializer'"，而不是一句"缺少插件"。
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.4.20"
-    id("org.jetbrains.compose") version "1.12.1"
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
+    id("org.jetbrains.compose") version "1.13.0"
     id("org.jetbrains.compose.hot-reload") version "1.2.0"
 }
 
@@ -37,6 +37,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     // material3 不在 currentOs 里，要单独加（Kotlin/Compose 的实际报错就是第 3 行 unresolved）
     implementation(compose.material3)
+    implementation("com.github.HaoZai000.NexioUI:nexioui:0.2.5")
 
     // 数据层的依赖。版本与 Android 侧（gradle/libs.versions.toml）保持一致，
     // 否则同一个仓库里的两份构建会悄悄跑在不同版本上。

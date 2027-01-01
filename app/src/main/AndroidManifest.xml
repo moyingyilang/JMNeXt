@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- NexioUI/SoftGlass 的 AAR 声明 minSdk 26；为了保留 Android 7（当前 minSdk 24），
+         先通过 overrideLibrary 吃掉这条下限。Compose 1.13 自身 minSdk 为 24；
+         shader/模糊相关 API 库内已有 API 31/33 的版本判断。仍需要在 Android 7 实机/模拟器回归。 -->
+    <uses-sdk tools:overrideLibrary="com.haooz.nexioui,com.haooz.softglass" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

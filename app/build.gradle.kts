@@ -277,6 +277,9 @@ dependencies {
     // 真·玻璃：backdrop blur（采样背后已绘制内容），而不是半透明贴片
     implementation("dev.chrisbanes.haze:haze:2.1.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.1.0")
+    // 2.7.0：NexioUI / SoftGlass。库自身声明的 minSdk 是 26，但 Compose 1.13 自身支持 24；
+    // 我们在 manifest 用 overrideLibrary 尝试继续保留 Android 7，实机行为需单独验证。
+    implementation(libs.nexioui)
     implementation(libs.androidx.core.ktx)
     // 2.5.0：标签贡献包的每日/延后上传
     implementation(libs.androidx.work)
