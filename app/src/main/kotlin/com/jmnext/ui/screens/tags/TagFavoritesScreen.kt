@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.jmnext.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +53,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 data class TagFavoritesUiState(
     val loading: Boolean = true,
@@ -144,7 +144,7 @@ fun TagFavoritesScreen(
             title = stringResource(R.string.tagfav_title),
             subtitle = if (state.loggedIn) "${state.tags.size} / ${TagFavoritesViewModel.LIMIT}" else null,
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.notif_back),
@@ -208,7 +208,7 @@ fun TagFavoritesScreen(
                                 color = c.text,
                                 modifier = Modifier.weight(1f).padding(vertical = Spacing.md),
                             )
-                            IconButton(onClick = { vm.remove(item.tag) }) {
+                            JmIconButton(onClick = { vm.remove(item.tag) }) {
                                 Icon(
                                     imageVector = Icons.Filled.Delete,
                                     contentDescription = stringResource(R.string.tagfav_untag),

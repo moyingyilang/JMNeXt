@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.jmnext.icons.filled.CalendarMonth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +60,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 data class WeekUiState(
     val loading: Boolean = true,
@@ -236,7 +236,7 @@ fun WeekScreen(
                 if (state.total > 0) stringResource(R.string.week_issue_fmt, issue.label, state.total) else issue.label
             },
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.week_back),

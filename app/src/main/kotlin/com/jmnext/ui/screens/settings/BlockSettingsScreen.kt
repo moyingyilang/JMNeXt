@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.components.JmIconButton
 
 /** 名单条目的长度约束：太短会误伤（一个字屏蔽掉半个站），太长基本用不上。 */
 private const val MIN_LENGTH = 2
@@ -73,7 +73,7 @@ fun BlockSettingsScreen(
             title = stringResource(R.string.block_title),
             subtitle = stringResource(R.string.block_subtitle),
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.block_back),
@@ -195,7 +195,7 @@ private fun BlockSection(
                 Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
                 Text(hint, style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
-            IconButton(onClick = onAdd) {
+            JmIconButton(onClick = onAdd) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.block_add_cd_fmt, title), tint = c.accent)
             }
         }
@@ -228,7 +228,7 @@ private fun BlockSection(
                                     .weight(1f)
                                     .padding(vertical = Spacing.sm),
                             )
-                            IconButton(
+                            JmIconButton(
                                 onClick = { onRemove(value) },
                                 modifier = Modifier.size(32.dp),
                             ) {

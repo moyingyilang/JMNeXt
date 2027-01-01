@@ -57,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -136,6 +135,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.jmnext.ui.components.JmIconButton
 
 data class ReaderUiState(
     val loading: Boolean = true,
@@ -465,7 +465,7 @@ fun ReaderScreen(
                             }
                         },
                         navigation = {
-                            IconButton(onClick = onBack) {
+                            JmIconButton(onClick = onBack) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.reader_back),
@@ -475,7 +475,7 @@ fun ReaderScreen(
                         },
                         actions = {
                             // 排版/彩色模式收进「⋯」：顶栏只留返回与菜单，画面优先
-                            IconButton(onClick = { menuOpen = true }) {
+                            JmIconButton(onClick = { menuOpen = true }) {
                                 Icon(
                                     imageVector = Icons.Filled.MoreVert,
                                     contentDescription = stringResource(R.string.reader_more),

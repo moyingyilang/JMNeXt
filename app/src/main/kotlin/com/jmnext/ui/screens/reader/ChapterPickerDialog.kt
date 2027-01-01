@@ -15,7 +15,6 @@ import com.jmnext.icons.filled.ChevronLeft
 import com.jmnext.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +33,7 @@ import com.jmnext.ui.theme.jmShape
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.components.JmIconButton
 
 /**
  * 章节选择器。
@@ -110,7 +110,7 @@ fun ChapterPickerDialog(
         },
         confirmButton = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
+                JmIconButton(
                     onClick = { page = (safePage - 1).coerceAtLeast(0) },
                     enabled = safePage > 0,
                 ) {
@@ -125,7 +125,7 @@ fun ChapterPickerDialog(
                     style = MaterialTheme.typography.labelSmall,
                     color = c.textSecondary,
                 )
-                IconButton(
+                JmIconButton(
                     onClick = { page = (safePage + 1).coerceAtMost(pageCount - 1) },
                     enabled = safePage < pageCount - 1,
                 ) {

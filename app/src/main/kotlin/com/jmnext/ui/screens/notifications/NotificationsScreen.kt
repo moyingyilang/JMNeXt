@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,6 +43,7 @@ import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 /**
  * 通知列表（1.5.3）。
@@ -97,7 +97,7 @@ fun NotificationsScreen(
         GlassTopBar(
             title = stringResource(R.string.notif_title),
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.notif_back), tint = c.accent)
                 }
             },

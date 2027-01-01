@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import com.haooz.nexioui.button.Button as NexioButton
 import com.haooz.nexioui.button.ButtonDefaults as NexioButtonDefaults
+import com.haooz.nexioui.button.FlatIconButton as NexioFlatIconButton
 import com.haooz.nexioui.button.FlatTextButton as NexioFlatTextButton
 import com.jmnext.ui.theme.JmTheme
 
@@ -54,5 +55,21 @@ fun JmTextButton(
         enabled = enabled,
         textStyle = textStyle,
         textColor = textColor ?: JmTheme.colors.accent,
+    )
+}
+
+/** 紧凑图标按钮：2.7.0 起用 NexioUI 的无 backdrop 版本，适合作工具栏/对话框按钮。 */
+@Composable
+fun JmIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    NexioFlatIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        content = content,
     )
 }

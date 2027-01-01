@@ -47,7 +47,6 @@ import com.jmnext.icons.filled.ChevronLeft
 import com.jmnext.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -118,6 +117,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 data class DetailUiState(
     val loading: Boolean = true,
@@ -799,7 +799,7 @@ fun DetailScreen(
             title = state.detail?.name?.takeIf { it.isNotBlank() }
                 ?: initialTitle.ifBlank { stringResource(R.string.detail_title_placeholder) },
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.detail_back),
@@ -812,7 +812,7 @@ fun DetailScreen(
                     // 追更：状态要单独查（详情里没有这个字段），因此未登录时不显示，
                     // 免得给出一个必然失败、还得多跳一次登录页的按钮
                     if (repo.auth.isLoggedIn) {
-                        IconButton(onClick = { vm.toggleTracking(onNeedLogin) }) {
+                        JmIconButton(onClick = { vm.toggleTracking(onNeedLogin) }) {
                             Icon(
                                 imageVector = if (state.tracked) {
                                     Icons.Filled.NotificationsActive
@@ -825,7 +825,7 @@ fun DetailScreen(
                             )
                         }
                     }
-                    IconButton(
+                    JmIconButton(
                         onClick = { vm.toggleFavorite(onNeedLogin) },
                         enabled = !state.togglingFavorite,
                     ) {
@@ -843,7 +843,7 @@ fun DetailScreen(
                     // 复制分享链接。域名取自 setting 的 main_web_host；拿不到就不显示，
                     // 免得给出一个打不开的地址（站点会换域名）。
                     webHost?.let { host ->
-                        IconButton(
+                        JmIconButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString("$host/album/$comicId"))
                                 android.widget.Toast.makeText(
@@ -864,7 +864,7 @@ fun DetailScreen(
                     // 复制标题与作者：issue #17 里提到的后续需求。做成独立按钮而不是长按，
                     // 是因为作者那一行已经绑定了「长按屏蔽」，再叠手势会互相抢事件。
                     if (detail.name.orEmpty().isNotBlank() || detail.author.isNotEmpty()) {
-                        IconButton(
+                        JmIconButton(
                             onClick = {
                                 val title = detail.name.orEmpty()
                                 val authors = detail.author.joinToString("、")
@@ -1664,7 +1664,7 @@ private fun ChapterPager(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(
+                JmIconButton(
                     onClick = { onPageChange(safePage - 1) },
                     enabled = safePage > 0,
                 ) {
@@ -1678,7 +1678,7 @@ private fun ChapterPager(
                 TextButton(onClick = { onPageChange(0) }) {
                     Text("${safePage + 1} / $pageCount", color = c.textSecondary)
                 }
-                IconButton(
+                JmIconButton(
                     onClick = { onPageChange(safePage + 1) },
                     enabled = safePage < pageCount - 1,
                 ) {

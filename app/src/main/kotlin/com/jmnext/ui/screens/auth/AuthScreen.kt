@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -58,6 +57,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmPrimaryButton
 import com.jmnext.ui.components.JmTextButton
+import com.jmnext.ui.components.JmIconButton
 
 /** 表单形态。Confirm 是注册的第二步（输入邮箱验证码），不作为分段控件里的页签。 */
 enum class AuthMode(@StringRes val labelRes: Int) {
@@ -266,7 +266,7 @@ fun AuthScreen(
         GlassTopBar(
             title = stringResource(state.mode.labelRes),
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.auth_back),

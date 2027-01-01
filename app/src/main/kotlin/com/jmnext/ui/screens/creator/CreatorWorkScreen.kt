@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.jmnext.icons.filled.MenuBook
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 data class CreatorWorkUiState(
     val loading: Boolean = true,
@@ -128,7 +128,7 @@ fun CreatorWorkScreen(
             title = info?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.cw_title),
             subtitle = info?.authorName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.detail_author_fmt, it) },
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.reader_back),

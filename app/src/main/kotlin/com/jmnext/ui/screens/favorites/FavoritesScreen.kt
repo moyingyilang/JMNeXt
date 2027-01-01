@@ -34,7 +34,6 @@ import com.jmnext.icons.filled.NotificationsOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -77,6 +76,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 /**
  * 账号相关列表的两种形态。
@@ -540,7 +540,7 @@ fun AccountListScreen(
                 else -> null
             },
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.list_back),
@@ -550,7 +550,7 @@ fun AccountListScreen(
             },
             actions = {
                 if (isFavorites && state.loggedIn) {
-                    IconButton(onClick = { dialog = FolderDialog.Manage }) {
+                    JmIconButton(onClick = { dialog = FolderDialog.Manage }) {
                         Icon(
                             imageVector = Icons.Filled.Folder,
                             contentDescription = stringResource(R.string.list_manage_folders),
@@ -573,7 +573,7 @@ fun AccountListScreen(
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
+                        JmIconButton(onClick = { query = "" }) {
                             Icon(Icons.Filled.Close, contentDescription = null, tint = c.textTertiary)
                         }
                     }
@@ -662,7 +662,7 @@ fun AccountListScreen(
                                     },
                                     trailing = if (kind == AccountListKind.Tracking) {
                                         {
-                                            IconButton(onClick = { vm.untrack(comic.id) }) {
+                                            JmIconButton(onClick = { vm.untrack(comic.id) }) {
                                                 Icon(
                                                     imageVector = Icons.Filled.NotificationsOff,
                                                     contentDescription = stringResource(R.string.list_untrack),
@@ -673,7 +673,7 @@ fun AccountListScreen(
                                         }
                                     } else if (isFavorites) {
                                         {
-                                            IconButton(
+                                            JmIconButton(
                                                 onClick = { dialog = FolderDialog.Move(comic.id) },
                                             ) {
                                                 Icon(
@@ -686,7 +686,7 @@ fun AccountListScreen(
                                         }
                                     } else {
                                         {
-                                            IconButton(onClick = { vm.deleteHistory(comic.id) }) {
+                                            JmIconButton(onClick = { vm.deleteHistory(comic.id) }) {
                                                 Icon(
                                                     imageVector = Icons.Filled.DeleteOutline,
                                                     contentDescription = stringResource(R.string.list_delete_history),

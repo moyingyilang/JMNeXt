@@ -32,7 +32,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.jmnext.icons.automirrored.filled.ViewList
 import com.jmnext.icons.filled.GridView
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,6 +69,7 @@ import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Radius
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.components.JmIconButton
 
 /** 随机页的两种版式（1.5.6）。 */
 private const val LAYOUT_GRID = "grid"
@@ -207,13 +207,13 @@ fun RandomListScreen(
                 else -> stringResource(R.string.random_note_pref)
             },
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.random_back), tint = c.accent)
                 }
             },
             actions = {
                 // 版式切换：图标显示"切过去会变成什么"，而不是当前是什么
-                IconButton(onClick = {
+                JmIconButton(onClick = {
                     layout = if (layout == LAYOUT_GRID) LAYOUT_LIST else LAYOUT_GRID
                     prefs.randomLayout = layout
                 }) {

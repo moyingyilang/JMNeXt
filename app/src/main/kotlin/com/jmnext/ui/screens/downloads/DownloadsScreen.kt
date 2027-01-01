@@ -20,7 +20,6 @@ import com.jmnext.icons.filled.FolderOpen
 import com.jmnext.icons.filled.OpenInNew
 import com.jmnext.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassTopBar
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.components.JmIconButton
 
 /**
  * 下载页（2.4.0）。底栏一级入口。
@@ -65,7 +65,7 @@ fun DownloadsScreen(
             },
             navigation = onBack?.let { back ->
                 {
-                    IconButton(onClick = back) {
+                    JmIconButton(onClick = back) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = c.accent)
                     }
                 }
@@ -147,7 +147,7 @@ private fun DownloadRow(
                 -> TextButton(onClick = { downloader.retry(task.id) }) { Text("重试") }
                 BuiltInDownloader.State.Done -> {
                     // 在文件夹中打开
-                    IconButton(onClick = {
+                    JmIconButton(onClick = {
                         val dir = downloader.dir()
                         runCatching {
                             val uri = FileProvider.getUriForFile(
@@ -169,11 +169,11 @@ private fun DownloadRow(
                     }
                     // 转标准 zip：只对已完成的包显示（转换后显示"打开转换包"）
                     if (task.convertedPath != null) {
-                        IconButton(onClick = { openPath(context, task.convertedPath) }) {
+                        JmIconButton(onClick = { openPath(context, task.convertedPath) }) {
                             Icon(Icons.Filled.OpenInNew, contentDescription = "打开转换包", tint = c.accent)
                         }
                     } else {
-                        IconButton(onClick = { downloader.convertToStandardZip(task.id) }) {
+                        JmIconButton(onClick = { downloader.convertToStandardZip(task.id) }) {
                             Icon(Icons.Filled.SettingsBackupRestore, contentDescription = "转标准 zip", tint = c.accent)
                         }
                     }

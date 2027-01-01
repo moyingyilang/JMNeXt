@@ -39,7 +39,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -90,6 +89,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 data class SearchUiState(
     val query: String = "",
@@ -453,7 +453,7 @@ fun SearchScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(percent = 50),
                 trailingIcon = {
-                    IconButton(onClick = { vm.search() }) {
+                    JmIconButton(onClick = { vm.search() }) {
                         Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_title), tint = c.accent)
                     }
                 },
@@ -461,7 +461,7 @@ fun SearchScreen(
                 keyboardActions = KeyboardActions(onSearch = { vm.search() }),
             )
             // 搜索语法说明：服务端支持「空格并集 / +交集 / -排除」，官方把说明藏在 i18n 里
-            IconButton(onClick = { showSyntax = true }) {
+            JmIconButton(onClick = { showSyntax = true }) {
                 Icon(
                     imageVector = Icons.Filled.Help,
                     contentDescription = stringResource(R.string.search_syntax),
@@ -513,7 +513,7 @@ fun SearchScreen(
                 color = c.textTertiary,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { showDateFilter = !showDateFilter }) {
+            JmIconButton(onClick = { showDateFilter = !showDateFilter }) {
                 Icon(
                     imageVector = if (showDateFilter) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                     contentDescription = if (showDateFilter) stringResource(R.string.search_collapse_year) else stringResource(R.string.search_expand_year),

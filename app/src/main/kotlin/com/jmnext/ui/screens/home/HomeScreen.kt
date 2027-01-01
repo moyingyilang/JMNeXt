@@ -44,7 +44,6 @@ import com.jmnext.icons.filled.GridView
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
@@ -92,6 +91,7 @@ import com.jmnext.ui.components.LoadingBox
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.Spacing
 import com.jmnext.ui.theme.Radius
+import com.jmnext.ui.components.JmIconButton
 
 /**
  * 首页：推荐分区（横向滚动）+ 最新上架（纵向列表，滚动到底自动续加）。
@@ -748,16 +748,16 @@ private fun HomeHeader(
                     color = c.textSecondary,
                 )
             }
-            IconButton(onClick = onEditHome) {
+            JmIconButton(onClick = onEditHome) {
                 Icon(Icons.Filled.GridView, contentDescription = stringResource(R.string.home_sections_edit), tint = c.accent, modifier = Modifier.size(22.dp))
             }
-            IconButton(onClick = onOpenWeek) {
+            JmIconButton(onClick = onOpenWeek) {
                 Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(R.string.home_weekly), tint = c.accent, modifier = Modifier.size(22.dp))
             }
-            IconButton(onClick = onRefresh) {
+            JmIconButton(onClick = onRefresh) {
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.home_refresh), tint = c.accent, modifier = Modifier.size(22.dp))
             }
-            IconButton(onClick = onToggleTheme) {
+            JmIconButton(onClick = onToggleTheme) {
                 Icon(
                     imageVector = if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
                     contentDescription = if (dark) stringResource(R.string.home_to_light) else stringResource(R.string.home_to_dark),
@@ -874,16 +874,16 @@ private fun HomeCompactBar(
                 color = c.text,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onEditHome) {
+            JmIconButton(onClick = onEditHome) {
                 Icon(Icons.Filled.GridView, contentDescription = stringResource(R.string.home_sections_edit), tint = c.accent, modifier = Modifier.size(20.dp))
             }
-            IconButton(onClick = onOpenWeek) {
+            JmIconButton(onClick = onOpenWeek) {
                 Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(R.string.home_weekly), tint = c.accent, modifier = Modifier.size(20.dp))
             }
-            IconButton(onClick = onRefresh) {
+            JmIconButton(onClick = onRefresh) {
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.home_refresh), tint = c.accent, modifier = Modifier.size(20.dp))
             }
-            IconButton(onClick = onToggleTheme) {
+            JmIconButton(onClick = onToggleTheme) {
                 Icon(
                     imageVector = if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
                     contentDescription = if (dark) stringResource(R.string.home_to_light) else stringResource(R.string.home_to_dark),

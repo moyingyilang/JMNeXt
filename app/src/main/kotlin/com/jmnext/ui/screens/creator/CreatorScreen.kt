@@ -27,7 +27,6 @@ import com.jmnext.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -68,6 +67,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 /** 创作者库的两个维度。 */
 enum class CreatorTab(@StringRes val labelRes: Int) {
@@ -262,7 +262,7 @@ fun CreatorScreen(
             title = state.authorName ?: stringResource(R.string.creator_title),
             subtitle = if (state.total > 0) stringResource(R.string.creator_total_fmt, state.total) else stringResource(R.string.creator_subtitle),
             navigation = {
-                IconButton(
+                JmIconButton(
                     onClick = { if (state.authorId != null) vm.closeAuthor() else onBack() },
                 ) {
                     Icon(
@@ -294,7 +294,7 @@ fun CreatorScreen(
                 },
                 singleLine = true,
                 trailingIcon = {
-                    IconButton(onClick = { vm.load() }) {
+                    JmIconButton(onClick = { vm.load() }) {
                         Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.creator_search), tint = c.accent)
                     }
                 },

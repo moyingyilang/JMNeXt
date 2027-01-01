@@ -60,7 +60,6 @@ import com.jmnext.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Refresh
 import com.jmnext.icons.filled.Logout
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -127,6 +126,7 @@ import com.jmnext.ui.theme.MotionStyle
 import com.jmnext.ui.theme.ThemeStyle
 import com.jmnext.ui.theme.paletteFor
 import com.jmnext.ui.components.JmPrimaryButton
+import com.jmnext.ui.components.JmIconButton
 
 
 /**
@@ -937,7 +937,7 @@ private fun WallpaperCard() {
                 ) {
                     Text(if (wall.loading) stringResource(R.string.appearance_wallpaper_loading) else stringResource(R.string.appearance_wallpaper_change), color = c.accent)
                 }
-                IconButton(onClick = { scope.launch { store?.next(force = true) } }) {
+                JmIconButton(onClick = { scope.launch { store?.next(force = true) } }) {
                     Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.appearance_wallpaper_change), tint = c.accent)
                 }
                 Text(

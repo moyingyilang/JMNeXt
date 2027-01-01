@@ -23,7 +23,6 @@ import com.jmnext.icons.filled.ChatBubbleOutline
 import com.jmnext.icons.filled.DeleteOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -64,6 +63,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.jmnext.ui.components.JmIconButton
 
 /** 评论长度上限。服务端也有上限，本地先拦住，省一次必然失败的往返。 */
 private const val MAX_COMMENT_LENGTH = 500
@@ -261,7 +261,7 @@ fun CommentsScreen(
             title = stringResource(R.string.cmt_title),
             subtitle = if (state.total > 0) stringResource(R.string.cmt_total_fmt, state.total) else null,
             navigation = {
-                IconButton(onClick = onBack) {
+                JmIconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.cmt_back),
@@ -404,7 +404,7 @@ private fun CommentCard(
                         )
                     }
                     onDelete?.let { delete ->
-                        IconButton(
+                        JmIconButton(
                             onClick = delete,
                             modifier = Modifier.size(28.dp),
                         ) {
