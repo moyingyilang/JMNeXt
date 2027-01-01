@@ -31,13 +31,19 @@ import kotlinx.coroutines.CancellationException
  * 首页的推荐分区（桌面端，1.9.x 全量移植中）。
  *
  * 与 Android 端的结构一致：`promote()` 一次返回若干分区，每个分区自带一批作品。
- * 这里每个分区渲染成「标题 + 横向滚动的封面」；标题旁的「更多」走
- * `onOpenSection(section.id, section.title)`，由 Main.kt 接到 MoreListScreen（promoteList 分页）。
+ * 这里每个分区渲染成「标题 + 横向滚动的封面」；普通漫画分区的「更多」接到
+ * MoreListScreen（promoteList 分页），`library` 书库分区的「更多」接到书库页，
+ * 书库作品则走作品库详情（不能拿作品 id 当漫画 id）。
  *
  * 桌面上横向滚动比手机上更自然（有滚轮与触控板横滑），所以整块做成横排。
  */
 @Composable
-fun PromoteHeader(repository: JmRepository, onOpenComic: (ListItem) -> Unit, onOpenSection: (String, String) -> Unit) {
+fun PromoteHeader(
+    repository: JmRepository,
+    onOpenComic: (ListItem) -> Unit,
+    onOpenLibraryWork: (String) -> Unit,
+    onOpenSection: (PromoteSection) -> Unit,
+) {
     var sections by remember { mutableStateOf<List<PromoteSection>>(emptyList()) }
 
     LaunchedEffect(Unit) {
@@ -68,6 +74,7 @@ fun PromoteHeader(repository: JmRepository, onOpenComic: (ListItem) -> Unit, onO
 
     Column(Modifier.fillMaxWidth().padding(bottom = Spacing.sm)) {
         sections.forEach { section ->
+            val isLibrary = section.isLibrary
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp),
@@ -76,7 +83,7 @@ fun PromoteHeader(repository: JmRepository, onOpenComic: (ListItem) -> Unit, onO
                       text = section.title ?: tl("(未命名分区)"),
                       modifier = Modifier.weight(1f),
                   )
-                  TextButton(onClick = { onOpenSection(section.id, section.title.orEmpty()) }) {
+                  TextButton(onClick = { onOpenSection(section) }) {
                       Text(tl("更多"))
                   }
               }
@@ -87,7 +94,11 @@ fun PromoteHeader(repository: JmRepository, onOpenComic: (ListItem) -> Unit, onO
             ) {
                 section.content.forEach { item ->
                     Box(Modifier.width(140.dp)) {
-                        ComicCover(repository, item) { onOpenComic(item) }
+                        if (isLibrary) {
+                            ComicCover(repository, item) { onOpenLibraryWork(item.id) }
+                        } else {
+                            ComicCover(repository, item) { onOpenComic(item) }
+                        }
                     }
                 }
             }

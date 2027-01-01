@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import com.jmnext.data.remote.dto.DailyDay
 import com.jmnext.data.remote.dto.NotificationItem
+import com.jmnext.data.remote.dto.PromoteSection
 
 import kotlinx.coroutines.CancellationException
 
@@ -199,7 +200,8 @@ private fun runApp() = application {
 @Composable
 private fun HomeScreen(
     onOpen: (ListItem) -> Unit,
-    onOpenSection: (String, String) -> Unit,
+    onOpenSection: (PromoteSection) -> Unit,
+    onOpenLibraryWork: (String) -> Unit,
     onOpenRandom: () -> Unit = {},
 ) {
     var items by remember { mutableStateOf<List<ListItem>>(emptyList()) }
@@ -306,7 +308,12 @@ private fun HomeScreen(
             // 推荐分区作为整行表头（跨满整行），下面才是自定义栏目与最新列表
             if (homeConfig.showRecommend) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    PromoteHeader(repository = repository, onOpenComic = onOpen, onOpenSection = onOpenSection)
+                    PromoteHeader(
+                        repository = repository,
+                        onOpenComic = onOpen,
+                        onOpenLibraryWork = onOpenLibraryWork,
+                        onOpenSection = onOpenSection,
+                    )
                 }
             }
             if (homeConfig.sections.isNotEmpty()) {
@@ -615,10 +622,18 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                 when (val s = target) {
                     is Screen.Home -> HomeScreen(
                         onOpen = openComic,
-                        onOpenSection = { id, title ->
-                            Log.line("首页", "打开分区更多：$title (id=$id)")
-                            screen = Screen.Page("more/$id?title=" + java.net.URLEncoder.encode(title, "UTF-8"))
+                        onOpenSection = { section ->
+                            if (section.isLibrary) {
+                                Log.line("首页", "打开书库分区")
+                                screen = Screen.Page("creator")
+                            } else {
+                                val id = section.id
+                                val title = section.title.orEmpty()
+                                Log.line("首页", "打开分区更多：$title (id=$id)")
+                                screen = Screen.Page("more/$id?title=" + java.net.URLEncoder.encode(title, "UTF-8"))
+                            }
                         },
+                        onOpenLibraryWork = { id -> screen = Screen.Page("creator/work/$id") },
                         // 随机浮钮长按 → 「随机本子」页（Android 的长按也是进随机列表）
                         onOpenRandom = { screen = Screen.Page("random") },
                     )
@@ -675,6 +690,8 @@ private fun App(onLocaleChange: (String) -> Unit = {}) {
                     is Screen.Page if s.route == "profile" -> ProfileScreen(repository, onGoLogin = { screen = Screen.Login })
                     is Screen.Page if s.route == "notifications" -> NotificationScreen(repository)
                     is Screen.Page if s.route == "creator" -> CreatorScreen(repository)
+                    is Screen.Page if s.route.startsWith("creator/work/") ->
+                        CreatorScreen(repository, initialWorkId = s.route.removePrefix("creator/work/"))
                     // 评论页用路由字符串带 aid，避免再加一个 Screen 变体
                     is Screen.Page if s.route.startsWith("comments:") -> CommentsScreen(
                         repository = repository,

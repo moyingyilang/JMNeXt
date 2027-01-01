@@ -179,7 +179,10 @@ class JmRepository(
      * 依据 `InterFace.ts` 的 `PromoteResponse`。
      */
     suspend fun promote(): List<PromoteSection> {
+        // 官方首页卷进来的 novels 分区（标题「禁漫小说」）不是漫画；JMNeXt 不展示小说，
+        // 直接在数据层过滤，避免首页出现点进去是错误详情的分区。library 保留，由首页接书库。
         val sections = remote.get(JmPaths.PROMOTE, ListSerializer(PromoteSection.serializer()))
+            .filterNot { it.isNovel }
         val r = rules()
         if (r.isEmpty) return sections
         // 分区里的内容同样过滤；分区本身即使被清空也留着，避免首页区块顺序跳动

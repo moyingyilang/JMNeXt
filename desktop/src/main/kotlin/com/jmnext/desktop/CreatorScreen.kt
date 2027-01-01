@@ -60,8 +60,8 @@ import kotlinx.coroutines.launch
  * 分页沿用其它页的做法：追加时按 id 去重（服务端翻页会重叠，重复 key 会让 Compose 崩）。
  */
 @Composable
-fun CreatorScreen(repository: JmRepository) {
-    var mode by remember { mutableStateOf("author") }   // author / work
+fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
+    var mode by remember { mutableStateOf(if (initialWorkId.isNullOrBlank()) "author" else "work") }   // author / work
     var query by remember { mutableStateOf("") }
     var authors by remember { mutableStateOf<List<CreatorAuthor>>(emptyList()) }
     var works by remember { mutableStateOf<List<CreatorWork>>(emptyList()) }
@@ -144,6 +144,14 @@ fun CreatorScreen(repository: JmRepository) {
                 else -> I18n.trf("作品内容已取到：%1\$d 张图", content.images.size)
             }
             Log.line("作品库", status)
+        }
+    }
+
+    LaunchedEffect(initialWorkId) {
+        if (!initialWorkId.isNullOrBlank()) {
+            mode = "work"
+            selectedAuthor = null
+            openWork(initialWorkId, null)
         }
     }
 

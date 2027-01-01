@@ -609,8 +609,13 @@ fun JmNavHost(
                         onThemeModeChange(if (isDark) ThemeMode.Light else ThemeMode.Dark)
                     },
                     onOpenComic = { target -> nav.push(detailFor(target)) },
+                    onOpenCreatorWork = { id -> nav.push("creator/work/$id") },
                     onOpenSection = { section ->
-                        nav.push(moreFor(section.id, section.title.orEmpty()))
+                        if (section.isLibrary) {
+                            nav.push(ROUTE_CREATOR)
+                        } else {
+                            nav.push(moreFor(section.id, section.title.orEmpty()))
+                        }
                     },
                     onOpenWeek = { nav.push(ROUTE_WEEK) },
                     onOpenRandomList = { nav.push(ROUTE_RANDOM) },

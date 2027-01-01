@@ -61,7 +61,15 @@ data class PromoteSection(
     val type: String? = null,
     @SerialName("filter_val") val filterVal: String? = null,
     val content: List<ListItem> = emptyList(),
-)
+) {
+    /**
+     * 官方首页的 `promote` 不是只有漫画分区：`novels` 是小说（官方首页标题「禁漫小说」），
+     * `library` 是画师/作品库，`blogs` 是文章。官方客户端按 type 决定「更多」和卡片跳转。
+     * 这里只做两个已确认类型的判断，渲染与过滤留在各端的首页。
+     */
+    val isNovel: Boolean get() = type.equals("novels", ignoreCase = true)
+    val isLibrary: Boolean get() = type.equals("library", ignoreCase = true)
+}
 
 /** 搜索响应（`InterFace.ts` 的 `SearchResponse.data`）。数组键是 `content`。 */
 @Serializable

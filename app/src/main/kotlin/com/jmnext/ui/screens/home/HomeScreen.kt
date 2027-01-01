@@ -104,6 +104,8 @@ fun HomeScreen(
     dark: Boolean,
     onToggleTheme: () -> Unit,
     onOpenComic: (ComicTarget) -> Unit,
+    /** 首页 `library` 分区的作品：走作品库详情，不能当漫画 id 打开。 */
+    onOpenCreatorWork: (String) -> Unit,
     onOpenSection: (PromoteSection) -> Unit,
     onOpenWeek: () -> Unit,
     modifier: Modifier = Modifier,
@@ -163,6 +165,7 @@ fun HomeScreen(
                     state = state,
                     repo = repo,
                     onOpenComic = onOpenComic,
+                    onOpenCreatorWork = onOpenCreatorWork,
                     onOpenSection = onOpenSection,
                     onLoadMore = { vm.loadMore() },
                     onRetryLoadMore = { vm.retryLoadMore() },
@@ -214,6 +217,7 @@ private fun HomeContent(
     state: HomeUiState,
     repo: JmRepository,
     onOpenComic: (ComicTarget) -> Unit,
+    onOpenCreatorWork: (String) -> Unit,
     onOpenSection: (PromoteSection) -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
@@ -376,12 +380,13 @@ private fun HomeContent(
             // 推荐分区
             sections.forEach { section ->
                 if (section.content.isEmpty()) return@forEach
+                val isLibrary = section.isLibrary
 
                 item(key = "sec-${section.id}-head") {
                     HomeSectionHeader(
                         title = section.title.orEmpty(),
                         onMore = { onOpenSection(section) },
-                        updatedCount = section.content.count { it.id in updatedIds },
+                        updatedCount = if (isLibrary) 0 else section.content.count { it.id in updatedIds },
                     )
                 }
                 item(key = "sec-${section.id}-row") {
@@ -400,7 +405,8 @@ private fun HomeContent(
                         ) { index, comic ->
                             // 条目可见才去取它的详情（拿标签）。**没有标签规则时 request 内部首行就返回**，
                             // 一个请求都不会发；并发上限与缓存都在解析器里。
-                            LaunchedEffect(comic.id) { tagBlocker?.request(comic.id) }
+                            // 书库的作品 id 不是漫画 id；不要拿它去查标签/屏蔽或开漫画详情。
+                            LaunchedEffect(comic.id, isLibrary) { if (!isLibrary) tagBlocker?.request(comic.id) }
                             // 封面地址顺手算一次：卡片自己要用，导航参数也要用
                             val cover = repo.coverUrl(comic)
                             ComicCard(
@@ -408,15 +414,19 @@ private fun HomeContent(
                                 coverUrl = cover,
                                 // 封面与标题跟着路由一起走：详情页第一帧才有"触发后的位置"
                                 onClick = {
-                                    onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
+                                    if (isLibrary) {
+                                        onOpenCreatorWork(comic.id)
+                                    } else {
+                                        onOpenComic(ComicTarget(comic.id, cover, comic.name.orEmpty()))
+                                    }
                                 },
-                                onLongClick = com.jmnext.ui.rememberComicLongPress(comic),
-                                sharedKey = if (comic.id in duplicatedComicIds) {
+                                onLongClick = if (isLibrary) null else com.jmnext.ui.rememberComicLongPress(comic),
+                                sharedKey = if (isLibrary || comic.id in duplicatedComicIds) {
                                     null
                                 } else {
                                     jmComicSharedKey(comic.id)
                                 },
-                                updated = comic.id in updatedIds,
+                                updated = !isLibrary && comic.id in updatedIds,
                                 // 首屏按序号错开淡入；被滤掉时下面的条目**平滑上移**而不是跳一下
                                 modifier = Modifier.jmAnimateItem(this).jmEnterStagger(index),
                             )
