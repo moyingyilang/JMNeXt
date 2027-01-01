@@ -49,8 +49,14 @@ import com.jmnext.ui.theme.ThemeStyle
 import com.haooz.softglass.backdrop.GlassBackdrop
 import com.haooz.softglass.backdrop.drawBackdrop
 import com.haooz.softglass.backdrop.effects.blur
-import com.haooz.softglass.backdrop.effects.colorControls
-import androidx.compose.runtime.CompositionLocalProvider
+import com.haooz.softglass.backdrop.effects.runtimeShaderEffect
+import com.haooz.softglass.backdrop.GlassEffectScope
+import com.haooz.softglass.glass.BrightTone
+import com.haooz.softglass.glass.SOFT_GLASS_LIVE_SHADER
+import com.haooz.softglass.glass.ThemeFill
+import com.haooz.softglass.glass.applySoftGlass
+import com.haooz.nexioui.material.NexioMaterial
+import com.haooz.nexioui.theme.NexioTheme
 
 /**
  * 玻璃表面的层级。
@@ -105,6 +111,34 @@ fun GlassSurface(
     val options = LocalUiOptions.current
     val nexioBackdrop = LocalNexioBackdrop.current
     val nexioGlass = spec.style == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED && nexioBackdrop != null
+    val nexioDark = NexioTheme.isDark
+    val nexioEffectsOn = nexioGlass && NexioMaterial.glassEffectsEnabled()
+    val nexioBlurDp = NexioMaterial.glassBlurDp()
+    val nexioGlassStyle = remember(nexioGlass, nexioDark) {
+        if (nexioGlass) {
+            NexioMaterial.chromeGlassStyle(isDark = nexioDark, fill = ThemeFill, tone = BrightTone)
+        } else {
+            null
+        }
+    }
+    val nexioEffects: GlassEffectScope.() -> Unit = remember(nexioEffectsOn, nexioBlurDp, nexioGlassStyle) {
+        {
+            if (nexioEffectsOn && nexioGlassStyle != null) {
+                blur(nexioBlurDp.dp.toPx(), TileMode.Mirror)
+                runtimeShaderEffect(
+                    key = "jmnext-nexio-surface",
+                    shaderString = SOFT_GLASS_LIVE_SHADER,
+                    uniformShaderName = "content",
+                ) {
+                    applySoftGlass(
+                        style = nexioGlassStyle,
+                        width = size.width,
+                        height = size.height,
+                    )
+                }
+            }
+        }
+    }
     val noiseBrush = sharedNoiseBrush()
 
     // 底有没有真实纹理（用户开了壁纸）。Acrylic 的颗粒只在有东西可散射时才画 ——
@@ -192,10 +226,7 @@ fun GlassSurface(
                     nexioGlass -> Modifier.drawBackdrop(
                         backdrop = nexioBackdrop!!,
                         shape = { shape },
-                        effects = {
-                            blur(24.dp.toPx(), TileMode.Mirror)
-                            colorControls(saturation = 1.20f)
-                        },
+                        effects = nexioEffects,
                         shadow = null,
                     ).background(fill.copy(alpha = if (ultra) 0.12f else 0.20f))
                     !com.jmnext.LiteFeatures.ENABLED && !solidCraft &&
