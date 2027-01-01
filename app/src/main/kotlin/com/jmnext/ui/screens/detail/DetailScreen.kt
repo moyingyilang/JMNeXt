@@ -1611,6 +1611,7 @@ private fun ChapterPager(
         // 章节目录改成一组行（分组列表）：一块表面 + 行内分隔线 + 行尾箭头，
         // 不再每话一张卡 —— 一部作品几十话，卡片会叠成一堵墙。
         com.jmnext.ui.components.GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,
             modifier = Modifier.fillMaxWidth(),
             level = GlassLevel.Card,
         ) {

@@ -626,7 +626,8 @@ fun AccountListScreen(
                 } else {
                     // HyperOS 分组列表（2.4.0）：整块一块玻璃，行与行之间用分隔线，
                     // 不再"每一项一张卡"——那样一屏能叠出十几层阴影。
-                    GlassSurface(modifier = Modifier.fillMaxSize(), level = GlassLevel.Card) {
+                    GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,modifier = Modifier.fillMaxSize(), level = GlassLevel.Card) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(

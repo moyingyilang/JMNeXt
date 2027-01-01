@@ -3,7 +3,6 @@ package com.jmnext.data.prefs
 import com.jmnext.ui.theme.ThemeStyle
 import com.haooz.nexioui.material.NexioMaterialLevel
 import com.jmnext.ui.theme.MotionStyle
-import com.jmnext.ui.components.GlassQuality
 import com.jmnext.ui.UiOptions
 import com.jmnext.data.remote.JmJson
 import com.jmnext.data.home.HomeConfig
@@ -101,18 +100,6 @@ class AppPrefs(private val sp: KeyValueStore) {
         set(value) = sp.putString(KEY_MOTION_STYLE, value.name)
 
     /**
-     * 玻璃质量：高 / 中 / 关。
-     *
-     * 存 name 而不是序号：以后调整档位顺序时，老用户的设置不会串档。
-     * 读到未知值时退回中档（默认），不让界面因为一个脏值退化成关。
-     */
-    var glassQuality: GlassQuality
-        get() = runCatching {
-            GlassQuality.valueOf(sp.getString(KEY_GLASS_QUALITY, null) ?: GlassQuality.Medium.name)
-        }.getOrDefault(GlassQuality.Medium)
-        set(value) = sp.putString(KEY_GLASS_QUALITY, value.name)
-
-    /**
      * NexioUI 玻璃材质档：柔光 / 液态 / 清透磨砂 / 无玻璃。
      *
      * 与旧的「玻璃质量」正交：那个控制本应用 haze 的采样档，这个控制 NexioUI SoftGlass 的
@@ -136,7 +123,6 @@ class AppPrefs(private val sp: KeyValueStore) {
             monetBlur = monetBlur,
             ultraTranslucent = ultraTranslucent,
             motionStyle = motionStyle,
-            glassQuality = glassQuality,
             loadingAnim = loadingAnim,
             homeLayout = homeLayout,
         )
@@ -145,7 +131,6 @@ class AppPrefs(private val sp: KeyValueStore) {
             monetBlur = value.monetBlur
             ultraTranslucent = value.ultraTranslucent
             motionStyle = value.motionStyle
-            glassQuality = value.glassQuality
             loadingAnim = value.loadingAnim
             homeLayout = value.homeLayout
         }
@@ -271,7 +256,6 @@ class AppPrefs(private val sp: KeyValueStore) {
         const val KEY_MONET_BLUR = "monet_blur"
         const val KEY_ULTRA_TRANSLUCENT = "ultra_translucent"
         const val KEY_MOTION_STYLE = "motion_style"
-        const val KEY_GLASS_QUALITY = "glass_quality"
         const val KEY_NEXIO_GLASS = "nexio_glass_level"
         const val KEY_FAVORITE_TAGS = "favorite_tags_v1"
         const val KEY_RANDOM_LAYOUT = "random_layout"

@@ -8,6 +8,8 @@ import com.jmnext.ui.components.GlassHost
 import com.jmnext.ui.components.LocalNexioBackdrop
 import com.haooz.softglass.backdrop.backdrops.rememberLayerBackdrop
 import com.haooz.softglass.backdrop.backdrops.layerBackdrop
+import com.haooz.softglass.backdrop.backdrops.rememberCombinedBackdrop
+import com.jmnext.ui.components.nexioGlassActive
 
 import com.jmnext.ui.screens.about.AboutScreen
 import com.jmnext.ui.screens.random.RandomListScreen
@@ -437,7 +439,13 @@ fun JmNavHost(
     val showBottomBar = MainTab.entries.any { it.pattern == currentRoute }
     val ambientBackdrop = LocalNexioBackdrop.current
     val navBackdrop = rememberLayerBackdrop(recordScale = 0.5f)
-    val recordNavForBar = themeStyle == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED && showBottomBar
+    val glassActive = nexioGlassActive()
+    val recordNavForBar = glassActive && showBottomBar && ambientBackdrop != null
+    val navSampleBackdrop = if (ambientBackdrop != null) {
+        rememberCombinedBackdrop(ambientBackdrop, navBackdrop)
+    } else {
+        navBackdrop
+    }
     val motion = JmTheme.motion
     // 系统"减少动画"开启时，转场与 Tab 滑动统一退化为 120ms 淡入（见 ui/theme/ReduceMotion.kt）
     val reduceMotion = rememberReduceMotion()
@@ -516,7 +524,7 @@ fun JmNavHost(
         bottomBar = {
             if (showBottomBar) {
                 CompositionLocalProvider(
-                    LocalNexioBackdrop provides if (recordNavForBar) navBackdrop else ambientBackdrop,
+                    LocalNexioBackdrop provides if (recordNavForBar) navSampleBackdrop else ambientBackdrop,
                 ) {
                     Box(
                         Modifier

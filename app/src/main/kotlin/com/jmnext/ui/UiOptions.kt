@@ -2,7 +2,6 @@ package com.jmnext.ui
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
-import com.jmnext.ui.components.GlassQuality
 import com.jmnext.ui.components.LoadingAnim
 import com.jmnext.ui.theme.MotionStyle
 
@@ -29,11 +28,6 @@ data class UiOptions(
     val ultraTranslucent: Boolean = false,
     /** 动效性格（标准 / Plasma）。 */
     val motionStyle: MotionStyle = MotionStyle.Default,
-    /**
-     * 玻璃质量（2.2.2）。真实 backdrop blur 每帧采样背后像素，比半透明填充贵，
-     * 给三档让用户按机器性能取舍：高 / 中 / 关。默认中。
-     */
-    val glassQuality: GlassQuality = GlassQuality.Medium,
     /**
      * 加载指示器样式（2.3.3）。默认保持现状的圆环，升级不改观感。
      */

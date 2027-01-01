@@ -95,7 +95,8 @@ fun BlockSettingsScreen(
             }
 
             item(key = "hint") {
-                GlassSurface(level = GlassLevel.Card) {
+                GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,level = GlassLevel.Card) {
                     Text(
                           text = stringResource(R.string.block_help),
                         style = MaterialTheme.typography.labelSmall,
@@ -208,7 +209,8 @@ private fun BlockSection(
                 modifier = Modifier.padding(start = Spacing.xs),
             )
         } else {
-            GlassSurface(level = GlassLevel.Card) {
+            GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,level = GlassLevel.Card) {
                 // 列表形式（issue #17 第 4 条）：原来是 FlowRow 的胶囊块，
                 // 条目多了会挤成一片、扫读困难；改成一行一条，规则原文占满整行。
                 Column(modifier = Modifier.fillMaxWidth()) {

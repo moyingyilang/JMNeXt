@@ -300,6 +300,7 @@ fun ComicRow(
         return
     }
     GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,
         modifier = modifier.fillMaxWidth(),
         level = GlassLevel.Card,
         onClick = onClick,

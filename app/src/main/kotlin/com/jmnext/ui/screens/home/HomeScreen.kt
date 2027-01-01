@@ -88,6 +88,8 @@ import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.LocalNexioBackdrop
 import com.haooz.softglass.backdrop.backdrops.rememberLayerBackdrop
 import com.haooz.softglass.backdrop.backdrops.layerBackdrop
+import com.haooz.softglass.backdrop.backdrops.rememberCombinedBackdrop
+import com.jmnext.ui.components.nexioGlassActive
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.LoadMoreFooter
 import com.jmnext.ui.components.LoadingBox
@@ -315,12 +317,20 @@ private fun HomeContent(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-    // 首页的紧凑玻璃顶栏压在滚动内容上，采样这一层而不是壁纸：玻璃里能透出下面滚过的漫画。
+    // 首页的紧凑玻璃顶栏压在滚动内容上：采「环境底 + 滚动内容」这一层，玻璃里既能
+    // 透出下面滚过的漫画，也不会在内容稀疏处丢掉背景。只有真会走 SoftGlass 时才录。
+    val glassActive = nexioGlassActive()
+    val ambientBackdrop = LocalNexioBackdrop.current
     val homeContentBackdrop = rememberLayerBackdrop(recordScale = 0.5f)
+    val homeSampleBackdrop = if (ambientBackdrop != null) {
+        rememberCombinedBackdrop(ambientBackdrop, homeContentBackdrop)
+    } else {
+        homeContentBackdrop
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().then(
-            if (collapse > 0f) Modifier.layerBackdrop(homeContentBackdrop) else Modifier,
+            if (glassActive && collapse > 0f) Modifier.layerBackdrop(homeContentBackdrop) else Modifier,
         ),
         // 底栏是悬浮的：内容从它后面穿过去，这里留出能把它滚出去的空间
         contentPadding = PaddingValues(bottom = Spacing.xxl + LocalBottomBarInset.current),
@@ -521,7 +531,7 @@ private fun HomeContent(
 
     }
 
-    CompositionLocalProvider(LocalNexioBackdrop provides homeContentBackdrop) {
+    CompositionLocalProvider(LocalNexioBackdrop provides homeSampleBackdrop) {
         HomeCompactBar(
             progress = collapse,
             dark = dark,

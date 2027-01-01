@@ -339,6 +339,7 @@ private fun RowScope.EntryButton(
 ) {
     val c = JmTheme.colors
     GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,
         modifier = Modifier.weight(1f),
         level = GlassLevel.Card,
         onClick = onClick,
@@ -408,6 +409,7 @@ private fun BlockCard(onOpenBlock: () -> Unit) {
             )
         },
         onClick = onOpenBlock,
+        insideMargin = PaddingValues(horizontal = 0.dp, vertical = 16.dp),
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -1128,6 +1130,7 @@ private fun AboutCard(onOpenAbout: () -> Unit) {
     val c = JmTheme.colors
     // 关于入口，只有标题、版本和箭头
     GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,
         modifier = Modifier.fillMaxWidth(),
         level = GlassLevel.Card,
         onClick = onOpenAbout,

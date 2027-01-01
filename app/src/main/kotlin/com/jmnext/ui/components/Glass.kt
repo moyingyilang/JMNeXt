@@ -58,6 +58,7 @@ import com.haooz.softglass.glass.applySoftGlass
 import com.haooz.nexioui.material.NexioMaterial
 import com.haooz.nexioui.material.NexioMaterialLevel
 import com.haooz.softglass.platform.isRenderEffectSupported
+import com.haooz.softglass.platform.isRuntimeShaderSupported
 import com.haooz.softglass.shape.ContinuousRoundedRectangle
 import com.haooz.nexioui.theme.NexioTheme
 
@@ -71,6 +72,20 @@ enum class GlassLevel { Card, Raised, Flyout }
 
 /** SoftGlass 的采样源；由 AmbientBackdrop 提供，Nexio 风格用它绘制真正的玻璃表面。 */
 val LocalNexioBackdrop = androidx.compose.runtime.staticCompositionLocalOf<GlassBackdrop?> { null }
+
+/**
+ * 当前是否应该走 Nexio 的实时光学玻璃。
+ *
+ * 采样层（底栏 / 首页紧凑栏）与 [GlassSurface] 共用这一处判断，避免
+ * lite、Miuix/FlatBlur、无玻璃、老系统上仍然每帧录制一层。
+ */
+@Composable
+fun nexioGlassActive(): Boolean {
+    if (JmTheme.spec.style != ThemeStyle.Nexio || com.jmnext.LiteFeatures.ENABLED) return false
+    if (NexioMaterial.level == NexioMaterialLevel.None) return false
+    if (!NexioMaterial.glassEffectsEnabled()) return false
+    return remember { isRenderEffectSupported() }
+}
 
 /**
  * 通透模式下保留的填充比例。
@@ -104,8 +119,8 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     level: GlassLevel = GlassLevel.Card,
     shape: Shape = jmShape(Radius.lg),
-    /** 与 [shape] 配套的圆角半径；传给 SoftGlass 的 SDF，避免 shader 按短边一半猜成胶囊。 */
-    cornerRadius: Dp? = null,
+    /** 与 [shape] 配套的圆角半径；必填，裁剪和 SoftGlass shader 共用这一份几何。 */
+    cornerRadius: Dp,
     tinted: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
@@ -116,16 +131,20 @@ fun GlassSurface(
     val options = LocalUiOptions.current
     val nexioBackdrop = LocalNexioBackdrop.current
     val nexioLevel = NexioMaterial.level
-    val nexioSupported = remember { isRenderEffectSupported() }
-    // 设备没有 RenderEffect（API < 31）或用户选择「无玻璃」时，必须退回实心表面；
-    // 否则效果链为空，只剩 20% 填充，在浅色/壁纸上几乎透明。
+    val nexioCanBlur = remember { isRenderEffectSupported() }
+    val nexioCanShader = remember { isRuntimeShaderSupported() }
+    // API 33+ 才能完整跑 SoftGlass（模糊 + 折射 + 方向光）；API 31/32 只有模糊，
+    // 必须走填充更实的降级路径；API < 31 直接实心。
     val nexioGlass = spec.style == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED &&
-        nexioBackdrop != null && nexioSupported &&
+        nexioBackdrop != null && nexioCanBlur && nexioCanShader &&
+        nexioLevel != NexioMaterialLevel.None && NexioMaterial.glassEffectsEnabled()
+    val nexioBlurFallback = spec.style == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED &&
+        nexioBackdrop != null && nexioCanBlur && !nexioCanShader &&
         nexioLevel != NexioMaterialLevel.None && NexioMaterial.glassEffectsEnabled()
     val nexioDark = NexioTheme.isDark
     val nexioEffectsOn = nexioGlass && NexioMaterial.glassEffectsEnabled()
     val nexioBlurDp = NexioMaterial.glassBlurDp()
-    val effectiveCorner = cornerRadius ?: JmTheme.spec.radius.lg
+    val effectiveCorner = cornerRadius
     val nexioGlassStyle = if (nexioGlass) {
         NexioMaterial.chromeGlassStyle(isDark = nexioDark, fill = ThemeFill, tone = BrightTone)
     } else {
@@ -148,6 +167,13 @@ fun GlassSurface(
                         radiusPx = effectiveCorner.toPx(),
                     )
                 }
+            }
+        }
+    }
+    val nexioBlurEffects: GlassEffectScope.() -> Unit = remember(nexioBlurFallback, nexioBlurDp) {
+        {
+            if (nexioBlurFallback) {
+                blur(nexioBlurDp.dp.toPx(), TileMode.Mirror)
             }
         }
     }
@@ -194,10 +220,10 @@ fun GlassSurface(
     val alphaScale = surface.fillAlphaScale * (if (ultra) ULTRA_TRANSLUCENT_FILL else 1f)
     // 实心材质（Miuix = Card、Material = Tonal）**本来就该是不透明的**：
     // 它们靠卡片本身立起来，透光会让层次糊掉。这里把 alpha 钉到 1，并禁用玻璃。
-    val solidCraft = !nexioGlass && (surface.craft == SurfaceCraft.Card || surface.craft == SurfaceCraft.Tonal)
+    val solidCraft = !nexioGlass && !nexioBlurFallback && (surface.craft == SurfaceCraft.Card || surface.craft == SurfaceCraft.Tonal)
     val fill = if (solidCraft) raw.copy(alpha = 1f) else raw.copy(alpha = (raw.alpha * alphaScale).coerceIn(0f, 1f))
     // 分层手段按材质分：Miuix(Card) 靠描边、不用阴影；Material(Tonal) 靠 elevation。
-    val elevation = if (surface.craft == SurfaceCraft.Card || nexioGlass) {
+    val elevation = if (surface.craft == SurfaceCraft.Card || nexioGlass || nexioBlurFallback) {
         0.dp
     } else when (level) {
         GlassLevel.Card -> Elevation.sm
@@ -231,9 +257,8 @@ fun GlassSurface(
             }
             .shadow(elevation, resolvedShape, clip = false)
             .clip(resolvedShape)
-            // 有 haze 状态、且用户没把玻璃质量关掉时，用**真玻璃**：实时采样背后内容做模糊
-            // （backdrop blur）。关掉时退回原来的半透明填充 —— 低端机上这一档能省掉
-            // 每帧的采样与模糊。见 UiOptions.glassQuality。
+            // 有 haze 状态、且设备具备 RenderEffect、当前未选「无玻璃」时，用 Haze 的
+            // 实时采样做背景模糊；其余情况退回半透明/实心填充。质量固定为中档。
             //
             // tint 用 **surface2 的 RGB**，不是当前层级的 raw：
             // surface1 在深色主题里是 `0x0EFFFFFF`（白 5.5%），把它 alpha 抬到 0.86 就是
@@ -249,14 +274,20 @@ fun GlassSurface(
                         effects = nexioEffects,
                         shadow = null,
                     ).background(fill.copy(alpha = if (ultra) 0.04f else 0.08f))
-                    !com.jmnext.LiteFeatures.ENABLED && !solidCraft &&
-                        GlassHost.state != null && options.glassQuality.usesBackdrop -> Modifier.glassSurface(
+                    nexioBlurFallback -> Modifier.drawBackdrop(
+                        backdrop = nexioBackdrop!!,
+                        shape = { resolvedShape },
+                        effects = nexioBlurEffects,
+                        shadow = null,
+                    ).background(fill.copy(alpha = if (ultra) 0.32f else 0.42f))
+                    !com.jmnext.LiteFeatures.ENABLED && !solidCraft && nexioCanBlur &&
+                        GlassHost.state != null && NexioMaterial.glassEffectsEnabled() -> Modifier.glassSurface(
                         state = GlassHost.state!!,
                         shape = resolvedShape,
-                        blurRadius = options.glassQuality.blurRadius!!,
+                        blurRadius = GlassQuality.Medium.blurRadius!!,
                         tint = c.surface2.copy(alpha = if (ultra) 0.22f else 0.40f),
-                        noise = options.glassQuality.noise,
-                        saturation = options.glassQuality.saturation,
+                        noise = GlassQuality.Medium.noise,
+                        saturation = GlassQuality.Medium.saturation,
                     )
                     else -> Modifier.background(fill)
                 },

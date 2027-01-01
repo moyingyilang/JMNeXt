@@ -55,7 +55,8 @@ fun JmSectionCard(
             }
         }
     } else {
-        GlassSurface(modifier = modifier.fillMaxWidth(), level = GlassLevel.Card) {
+        GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,modifier = modifier.fillMaxWidth(), level = GlassLevel.Card) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(contentSpacing),

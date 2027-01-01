@@ -320,6 +320,7 @@ fun CommentsScreen(
             )
 
             else -> GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,
                 modifier = Modifier.fillMaxSize(),
                 level = GlassLevel.Card,
             ) {

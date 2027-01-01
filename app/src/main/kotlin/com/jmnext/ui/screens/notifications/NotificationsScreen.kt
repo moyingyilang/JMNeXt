@@ -122,6 +122,7 @@ fun NotificationsScreen(
             error != null -> Hint(stringResource(R.string.notif_failed_fmt, error ?: ""))
             items_.isEmpty() -> Hint(stringResource(R.string.notif_empty))
             else -> com.jmnext.ui.components.GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,
                 modifier = Modifier.fillMaxSize(),
                 level = com.jmnext.ui.components.GlassLevel.Card,
             ) {

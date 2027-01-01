@@ -395,7 +395,8 @@ fun AuthScreen(
                 if (id == R.string.auth_welcome_fmt) stringResource(id, state.notice.orEmpty()) else stringResource(id)
             } ?: state.notice
             errorText?.let {
-                GlassSurface(level = GlassLevel.Card, modifier = Modifier.fillMaxWidth()) {
+                GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,level = GlassLevel.Card, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
@@ -405,7 +406,8 @@ fun AuthScreen(
                 }
             }
             noticeText?.let {
-                GlassSurface(level = GlassLevel.Card, modifier = Modifier.fillMaxWidth()) {
+                GlassSurface(
+            cornerRadius = com.jmnext.ui.theme.Radius.lg,level = GlassLevel.Card, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
