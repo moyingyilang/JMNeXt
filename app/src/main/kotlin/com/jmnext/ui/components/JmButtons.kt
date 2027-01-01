@@ -3,8 +3,12 @@ package com.jmnext.ui.components
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import com.haooz.nexioui.button.Button as NexioButton
 import com.haooz.nexioui.button.ButtonDefaults as NexioButtonDefaults
+import com.haooz.nexioui.button.FlatTextButton as NexioFlatTextButton
+import com.jmnext.ui.theme.JmTheme
 
 /**
  * 主操作按钮。
@@ -25,5 +29,30 @@ fun JmPrimaryButton(
         enabled = enabled,
         colors = NexioButtonDefaults.buttonColorsPrimary(),
         content = content,
+    )
+}
+
+/**
+ * 文本按钮：2.7.0 起走 NexioUI 的 FlatTextButton。
+ *
+ * 默认沿用页面强调色文字；背景仍是 NexioUI 的低透明度底，替换 Material3 TextButton
+ * 时不会突然变成一整块主色按钮。
+ */
+@Composable
+fun JmTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    textStyle: TextStyle? = null,
+    textColor: Color? = null,
+) {
+    NexioFlatTextButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        textStyle = textStyle,
+        textColor = textColor ?: JmTheme.colors.accent,
     )
 }

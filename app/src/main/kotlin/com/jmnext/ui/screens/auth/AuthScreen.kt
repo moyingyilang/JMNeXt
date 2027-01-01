@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -58,6 +57,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmPrimaryButton
+import com.jmnext.ui.components.JmTextButton
 
 /** 表单形态。Confirm 是注册的第二步（输入邮箱验证码），不作为分段控件里的页签。 */
 enum class AuthMode(@StringRes val labelRes: Int) {
@@ -433,9 +433,11 @@ fun AuthScreen(
 
             // 没收到验证码时的唯一自救入口：官方是同一个 confirm 接口，参数换成账号+密码
             if (state.mode == AuthMode.Confirm) {
-                TextButton(onClick = { vm.resendCode(password) }, enabled = !state.submitting) {
-                    Text(stringResource(R.string.auth_resend), color = c.accent)
-                }
+                JmTextButton(
+                    text = stringResource(R.string.auth_resend),
+                    onClick = { vm.resendCode(password) },
+                    enabled = !state.submitting,
+                )
             }
 
             Text(

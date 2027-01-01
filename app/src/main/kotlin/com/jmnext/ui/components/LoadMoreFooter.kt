@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -54,13 +53,11 @@ fun LoadMoreFooter(
                 modifier = Modifier.size(22.dp),
             )
 
-            error != null -> TextButton(onClick = onRetry) {
-                Text(
-                    text = stringResource(R.string.common_load_failed_retry),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.accent,
-                )
-            }
+            error != null -> JmTextButton(
+                text = stringResource(R.string.common_load_failed_retry),
+                onClick = onRetry,
+                textStyle = MaterialTheme.typography.labelSmall,
+            )
 
             exhausted -> Text(
                 text = stringResource(R.string.common_no_more),

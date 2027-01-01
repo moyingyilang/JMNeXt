@@ -15,7 +15,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -116,9 +115,11 @@ fun MessageState(
             )
         }
         if (onRetry != null) {
-            TextButton(onClick = onRetry, modifier = Modifier.padding(top = Spacing.sm)) {
-                Text(stringResource(R.string.common_retry), color = c.accent)
-            }
+            JmTextButton(
+                text = stringResource(R.string.common_retry),
+                onClick = onRetry,
+                modifier = Modifier.padding(top = Spacing.sm),
+            )
         }
     }
 }
