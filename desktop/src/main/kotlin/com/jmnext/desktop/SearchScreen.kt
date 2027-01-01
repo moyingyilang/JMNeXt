@@ -256,17 +256,17 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(tl("年月："), style = MaterialTheme.typography.labelMedium)
-            OutlinedTextField(
+            JmTextField(
                 value = year,
                 onValueChange = { input -> year = input.filter { it.isDigit() }.take(4) },
-                label = { Text(tl("年（如 2026）")) },
+                label = tl("年（如 2026）"),
                 singleLine = true,
                 modifier = Modifier.width(150.dp),
             )
-            OutlinedTextField(
+            JmTextField(
                 value = month,
                 onValueChange = { input -> month = input.filter { it.isDigit() }.take(2) },
-                label = { Text(tl("月（1-12）")) },
+                label = tl("月（1-12）"),
                 singleLine = true,
                 modifier = Modifier.width(130.dp),
             )

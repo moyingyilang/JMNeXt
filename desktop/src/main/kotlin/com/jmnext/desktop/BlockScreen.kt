@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -113,10 +112,10 @@ private fun BlockSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            OutlinedTextField(
+            JmTextField(
                 value = input,
                 onValueChange = { input = it },
-                label = { Text(I18n.trf("添加%1\$s", title)) },
+                label = I18n.trf("添加%1\$s", title),
                 singleLine = true,
                 modifier = Modifier.width(320.dp),
             )

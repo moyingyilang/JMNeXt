@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -106,10 +105,10 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedTextField(
+                JmTextField(
                     value = customDraft,
                     onValueChange = { customDraft = it },
-                    label = { Text(tl("图片直链")) },
+                    label = tl("图片直链"),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(0.75f),
                 )

@@ -1,6 +1,5 @@
 package com.jmnext.desktop
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.OutlinedTextField
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -189,10 +188,10 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedTextField(
+                JmTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { Text(tl("标签名")) },
+                    label = tl("标签名"),
                     singleLine = true,
                     modifier = Modifier.width(240.dp),
                 )

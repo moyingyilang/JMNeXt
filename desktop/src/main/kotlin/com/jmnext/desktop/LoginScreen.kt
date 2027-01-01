@@ -74,10 +74,10 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
         }
 
         if (mode != "forgot") {
-            OutlinedTextField(
+            JmTextField(
                 value = username,
                 onValueChange = { username = it },
-                label = { Text(tl("用户名")) },
+                label = tl("用户名"),
                 singleLine = true,
                 modifier = Modifier.width(360.dp),
             )
@@ -100,10 +100,10 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.width(360.dp),
             )
-            OutlinedTextField(
+            JmTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text(tl("邮箱")) },
+                label = tl("邮箱"),
                 singleLine = true,
                 modifier = Modifier.width(360.dp),
             )
@@ -116,10 +116,10 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
         }
 
         if (mode == "confirm") {
-            OutlinedTextField(
+            JmTextField(
                 value = code,
                 onValueChange = { code = it },
-                label = { Text(tl("邮箱验证码")) },
+                label = tl("邮箱验证码"),
                 singleLine = true,
                 modifier = Modifier.width(360.dp),
             )
@@ -131,10 +131,10 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
         }
 
         if (mode == "forgot") {
-            OutlinedTextField(
+            JmTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text(tl("注册邮箱")) },
+                label = tl("注册邮箱"),
                 singleLine = true,
                 modifier = Modifier.width(360.dp),
             )
