@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.haooz.nexioui.arrowpreference.ArrowPreference
 import com.jmnext.ui.theme.JmTheme
+import com.haooz.nexioui.basiccomponent.BasicComponentDefaults
 import com.jmnext.ui.theme.Spacing
 
 /**
@@ -53,6 +54,7 @@ fun <T> ExpandableOptionRow(
     summary: String? = null,
 ) {
     val c = JmTheme.colors
+    val insideMargin = LocalSettingsRowInsideMargin.current ?: BasicComponentDefaults.InsideMargin
     var expanded by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.first == selected }?.second ?: ""
 
@@ -62,6 +64,7 @@ fun <T> ExpandableOptionRow(
             title = title,
             summary = summary ?: current,
             onClick = { expanded = !expanded },
+            insideMargin = insideMargin,
             modifier = Modifier.fillMaxWidth(),
         )
 

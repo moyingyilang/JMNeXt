@@ -450,6 +450,7 @@ private fun HomeContent(
                         GlassSurface(
                             level = GlassLevel.Card,
                             shape = RoundedCornerShape(Radius.pill),
+                cornerRadius = Radius.pill,
                             onClick = { visibleSections += SECTION_STEP },
                         ) {
                             Text(
@@ -848,6 +849,7 @@ private fun HomeCompactBar(
         // 72%（Raised）时那些文字会从栏里透出来，和「JMNeXt」叠成两层字。
         level = GlassLevel.Flyout,
         shape = RectangleShape,
+        cornerRadius = 0.dp,
     ) {
         Row(
             modifier = Modifier
@@ -936,6 +938,7 @@ private fun HomeSectionHeader(
                 modifier = Modifier.minimumInteractiveComponentSize(),
                 level = GlassLevel.Card,
                 shape = RoundedCornerShape(Radius.pill),
+                            cornerRadius = Radius.pill,
                 onClick = onMore,
             ) {
                 Text(

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -128,6 +129,7 @@ fun JmCard(
     tinted: Boolean = false,
     /** 需要更小圆角的场景（如通知卡）显式传；默认跟主题走。 */
     shape: androidx.compose.ui.graphics.Shape? = null,
+    cornerRadius: androidx.compose.ui.unit.Dp? = null,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -149,6 +151,7 @@ fun JmCard(
             modifier = modifier.fillMaxWidth(),
             level = level,
             shape = shape ?: jmShape(Radius.lg),
+            cornerRadius = cornerRadius ?: Radius.lg,
             tinted = tinted,
             onClick = onClick,
         ) {
@@ -170,6 +173,12 @@ fun JmCard(
  *
  * 卡片更适合"内容分组"（详情页的简介、关于页的信息块）；设置项这种**长列表**用扁平分组。
  */
+/**
+ * 设置分组已经给了左右 16dp 的外边距；分组内的 NexioUI 偏好行若再吃默认 16dp
+ * insideMargin，就会变成 32dp 缩进。由 [JmSettingsSection] 注入「已在外层留白」。
+ */
+val LocalSettingsRowInsideMargin = androidx.compose.runtime.compositionLocalOf<PaddingValues?> { null }
+
 @Composable
 fun JmSettingsSection(
     title: String,
@@ -184,9 +193,13 @@ fun JmSettingsSection(
             color = c.textSecondary,
             modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         )
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-            content = content,
-        )
+        CompositionLocalProvider(
+            LocalSettingsRowInsideMargin provides PaddingValues(horizontal = 0.dp, vertical = 16.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+                content = content,
+            )
+        }
     }
 }

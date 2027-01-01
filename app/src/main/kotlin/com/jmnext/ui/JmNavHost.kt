@@ -916,6 +916,7 @@ private fun DockedBottomBar(
         modifier = Modifier.fillMaxWidth(),
         level = GlassLevel.Raised,
         shape = RectangleShape,
+        cornerRadius = 0.dp,
         tinted = true,
     ) {
         NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {

@@ -253,6 +253,7 @@ private fun NotificationCard(
     } else {
         com.jmnext.ui.components.JmCard(
             shape = RoundedCornerShape(Radius.md),
+            cornerRadius = Radius.md,
             onClick = onMarkRead,
         ) { cardContent() }
     }

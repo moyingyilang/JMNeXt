@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.haooz.nexioui.switch.Switch as NexioSwitch
+import com.jmnext.ui.components.jmSwitchColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -261,6 +262,6 @@ private fun ToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, modifier = Modifier.weight(1f))
-        NexioSwitch(checked = checked, onCheckedChange = onChange)
+        NexioSwitch(checked = checked, onCheckedChange = onChange, colors = jmSwitchColors())
     }
 }

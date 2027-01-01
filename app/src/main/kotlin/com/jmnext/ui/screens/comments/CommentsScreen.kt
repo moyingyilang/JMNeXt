@@ -454,6 +454,7 @@ private fun CommentCard(
             modifier = Modifier.fillMaxWidth(),
             level = GlassLevel.Card,
             shape = RoundedCornerShape(com.jmnext.ui.theme.Radius.md),
+            cornerRadius = com.jmnext.ui.theme.Radius.md,
         ) {
             Column(Modifier.fillMaxWidth().padding(Spacing.md), content = cardContent)
         }

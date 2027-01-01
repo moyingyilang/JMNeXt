@@ -56,6 +56,8 @@ import com.haooz.softglass.glass.SOFT_GLASS_LIVE_SHADER
 import com.haooz.softglass.glass.ThemeFill
 import com.haooz.softglass.glass.applySoftGlass
 import com.haooz.nexioui.material.NexioMaterial
+import com.haooz.nexioui.material.NexioMaterialLevel
+import com.haooz.softglass.platform.isRenderEffectSupported
 import com.haooz.nexioui.theme.NexioTheme
 
 /**
@@ -101,6 +103,8 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     level: GlassLevel = GlassLevel.Card,
     shape: Shape = jmShape(Radius.lg),
+    /** 与 [shape] 配套的圆角半径；传给 SoftGlass 的 SDF，避免 shader 按短边一半猜成胶囊。 */
+    cornerRadius: Dp? = null,
     tinted: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
@@ -110,11 +114,18 @@ fun GlassSurface(
     val spec = JmTheme.spec
     val options = LocalUiOptions.current
     val nexioBackdrop = LocalNexioBackdrop.current
-    val nexioGlass = spec.style == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED && nexioBackdrop != null
+    val nexioLevel = NexioMaterial.level
+    val nexioSupported = remember { isRenderEffectSupported() }
+    // 设备没有 RenderEffect（API < 31）或用户选择「无玻璃」时，必须退回实心表面；
+    // 否则效果链为空，只剩 20% 填充，在浅色/壁纸上几乎透明。
+    val nexioGlass = spec.style == ThemeStyle.Nexio && !com.jmnext.LiteFeatures.ENABLED &&
+        nexioBackdrop != null && nexioSupported &&
+        nexioLevel != NexioMaterialLevel.None && NexioMaterial.glassEffectsEnabled()
     val nexioDark = NexioTheme.isDark
     val nexioEffectsOn = nexioGlass && NexioMaterial.glassEffectsEnabled()
     val nexioBlurDp = NexioMaterial.glassBlurDp()
-    val nexioGlassStyle = remember(nexioGlass, nexioDark) {
+    val effectiveCorner = cornerRadius ?: JmTheme.spec.radius.lg
+    val nexioGlassStyle = remember(nexioGlass, nexioDark, nexioLevel) {
         if (nexioGlass) {
             NexioMaterial.chromeGlassStyle(isDark = nexioDark, fill = ThemeFill, tone = BrightTone)
         } else {
@@ -134,6 +145,7 @@ fun GlassSurface(
                         style = nexioGlassStyle,
                         width = size.width,
                         height = size.height,
+                        radiusPx = effectiveCorner.toPx(),
                     )
                 }
             }
@@ -362,6 +374,7 @@ fun GlassCircle(
         modifier = modifier.size(diameter),
         level = level,
         shape = RoundedCornerShape(percent = 50),
+        cornerRadius = diameter / 2,
         onClick = onClick,
         content = content,
     )

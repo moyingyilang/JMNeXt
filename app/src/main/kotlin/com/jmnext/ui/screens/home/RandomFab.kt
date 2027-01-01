@@ -83,6 +83,7 @@ fun RandomFab(
         GlassSurface(
             level = GlassLevel.Raised,
             shape = RoundedCornerShape(percent = 50),
+            cornerRadius = Radius.pill,
             modifier = Modifier
                 .size(52.dp)
                 .combinedClickable(
@@ -180,6 +181,7 @@ fun DailyQuickFab(
             // 这样它和旁边那颗强调色的骰子不会糊成一片
             tinted = true,
             shape = RoundedCornerShape(percent = 50),
+            cornerRadius = Radius.pill,
             modifier = Modifier.size(52.dp).combinedClickable(
                 enabled = !disabled,
                 onClick = {
@@ -238,6 +240,7 @@ fun DailyQuickFab(
         GlassSurface(
             level = GlassLevel.Card,
             shape = RoundedCornerShape(Radius.pill),
+            cornerRadius = Radius.pill,
             modifier = modifier.padding(
                 end = Spacing.lg,
                 bottom = bottomInset + Spacing.md + 52.dp + Spacing.sm + 60.dp,

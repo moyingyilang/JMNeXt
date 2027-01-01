@@ -620,6 +620,7 @@ private fun TagFallback(
                     modifier = Modifier.fillMaxWidth(),
                     level = GlassLevel.Card,
                     shape = jmShape(Radius.md),
+                    cornerRadius = Radius.md,
                     onClick = { onOpenTag(tag) },
                 ) {
                     Box(

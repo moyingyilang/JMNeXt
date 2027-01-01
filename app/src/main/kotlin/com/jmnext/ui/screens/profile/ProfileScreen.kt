@@ -107,6 +107,9 @@ import com.jmnext.ui.LocalRepository
 import com.jmnext.ui.LocalWallpaper
 import com.jmnext.ui.LocalWallpaperStore
 import com.jmnext.ui.components.ExpandableOptionRow
+import com.jmnext.ui.components.jmSwitchColors
+import com.jmnext.ui.components.LocalSettingsRowInsideMargin
+import com.haooz.nexioui.basiccomponent.BasicComponentDefaults
 import com.jmnext.ui.components.GlassQuality
 import com.jmnext.ui.components.CategoryChip
 import com.jmnext.ui.components.GlassLevel
@@ -497,7 +500,7 @@ private fun AppearanceCard(
                     color = c.textTertiary,
                 )
             }
-            NexioSwitch(checked = dynamicColor, onCheckedChange = onDynamicColorChange)
+            NexioSwitch(checked = dynamicColor, onCheckedChange = onDynamicColorChange, colors = jmSwitchColors())
         }
         // ---- 1.5.3 连载更新提醒：**可选、默认关** ----
         //
@@ -683,6 +686,7 @@ private fun OptionSwitch(
     if (LiteFeatures.ENABLED) return
 
     val c = JmTheme.colors
+    val insideMargin = LocalSettingsRowInsideMargin.current ?: BasicComponentDefaults.InsideMargin
     // 2.7.0：整行改用 NexioUI SwitchPreference，行本身可点；分隔线仍由设置分组维持。
     Box(
         modifier = Modifier
@@ -702,6 +706,8 @@ private fun OptionSwitch(
             title = title,
             summary = desc,
             enabled = enabled,
+            switchColors = jmSwitchColors(),
+            insideMargin = insideMargin,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -820,6 +826,7 @@ private fun StyleOption(
             modifier = modifier,
             level = GlassLevel.Card,
             shape = jmShape(Radius.lg),
+            cornerRadius = Radius.lg,
             onClick = onClick,
         ) {
             Column(Modifier.fillMaxWidth().padding(Spacing.sm)) {

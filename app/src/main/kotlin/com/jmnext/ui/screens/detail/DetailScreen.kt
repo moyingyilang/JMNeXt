@@ -911,6 +911,7 @@ fun DetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 level = GlassLevel.Card,
                 shape = RectangleShape,
+                cornerRadius = 0.dp,
             ) {
                 Text(
                     text = notice,

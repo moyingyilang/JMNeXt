@@ -435,7 +435,7 @@ fun ReaderScreen(
                         exit = slideOutVertically(jmMotion.readerBarsOut.tween()) { -it },
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp),
                     ) {
-                        GlassSurface(level = GlassLevel.Flyout, shape = jmShape(Radius.md)) {
+                        GlassSurface(level = GlassLevel.Flyout, shape = jmShape(Radius.md), cornerRadius = Radius.md) {
                             Text(
                                 text = message,
                                 style = MaterialTheme.typography.labelSmall,
@@ -652,6 +652,7 @@ private fun ReaderBottomBar(
                 // 底下可能是任意明暗的图，图标得保证看得清。
                 level = GlassLevel.Raised,
                 shape = RoundedCornerShape(percent = 50),
+                cornerRadius = Radius.pill,
                 tinted = true,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -670,6 +671,7 @@ private fun ReaderBottomBar(
         GlassSurface(
             level = GlassLevel.Flyout,
             shape = RectangleShape,
+            cornerRadius = 0.dp,
             tinted = true,
             // 底栏压在漫画页上：只靠玻璃本身，遇到亮/花的画面时「横向/章节/评论/收藏/点赞」
             // 会和画面对冲。这里补一层往上渐隐的遮罩，保证标签始终读得清。
@@ -1000,6 +1002,7 @@ private fun PagedReader(
             GlassSurface(
                 level = GlassLevel.Flyout,
                 shape = RoundedCornerShape(Radius.pill),
+                cornerRadius = Radius.pill,
             ) {
                 Text(
                     text = "${pagerState.currentPage + 1} / ${payload.images.size}",

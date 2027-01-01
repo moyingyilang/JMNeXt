@@ -17,6 +17,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.haooz.nexioui.switch.Switch as NexioSwitch
+import com.jmnext.ui.components.jmSwitchColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -122,7 +123,7 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.dav_auto_sync), modifier = Modifier.padding(end = 12.dp))
-            NexioSwitch(checked = cfg.enabled, onCheckedChange = { save(cfg.copy(enabled = it)) })
+            NexioSwitch(checked = cfg.enabled, onCheckedChange = { save(cfg.copy(enabled = it)) }, colors = jmSwitchColors())
         }
 
         Text(

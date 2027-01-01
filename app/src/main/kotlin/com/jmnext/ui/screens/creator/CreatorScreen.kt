@@ -383,6 +383,7 @@ private fun AuthorCard(author: CreatorAuthor, avatarUrl: String?, onClick: () ->
         modifier = Modifier.fillMaxWidth(),
         level = GlassLevel.Card,
         shape = jmShape(Radius.md),
+        cornerRadius = Radius.md,
         onClick = onClick,
     ) {
         Row(
