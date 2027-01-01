@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,7 +80,7 @@ fun ProfileScreen(repository: JmRepository, onGoLogin: () -> Unit) {
             when {
                 !authState.loggedIn -> {
                     Text(tl("未登录"), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = onGoLogin, modifier = Modifier.padding(top = Spacing.sm)) { Text(tl("去登录")) }
+                    JmPrimaryButton(onClick = onGoLogin, modifier = Modifier.padding(top = Spacing.sm)) { Text(tl("去登录")) }
                 }
                 member == null -> Text(tl("已登录（会员信息未取到）"), style = MaterialTheme.typography.bodyMedium)
                 else -> {
@@ -100,11 +99,11 @@ StatusLine(status, busy)
                 modifier = Modifier.padding(top = Spacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && authState.loggedIn && !dailyId.isNullOrBlank(),
                     onClick = {
-                        val uid = authState.member?.uid ?: return@Button
-                        val id = dailyId ?: return@Button
+                        val uid = authState.member?.uid ?: return@JmPrimaryButton
+                        val id = dailyId ?: return@JmPrimaryButton
                         busy = true
                         checkMsg = null
                         scope.launch {

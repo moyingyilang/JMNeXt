@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -400,7 +399,7 @@ fun DetailScreen(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    Button(
+                    JmPrimaryButton(
                         enabled = !favBusy,
                         onClick = {
                             if (!repository.auth.isLoggedIn) {
@@ -442,7 +441,7 @@ fun DetailScreen(
                     ) { Text(if (favorite) tl("已收藏") else tl("收藏")) }
 
                     // 点赞：与 Android 端一致 —— 已点过就不再打接口；成功后本地 liked=true、likes+1
-                    Button(
+                    JmPrimaryButton(
                         enabled = !likeBusy,
                         onClick = {
                             if (d.liked) {
@@ -478,7 +477,7 @@ fun DetailScreen(
 
                     // 未登录不显示：否则点了必然失败，还得多跳一次登录页（照抄 Android 端）
                     if (repository.auth.isLoggedIn) {
-                        Button(
+                        JmPrimaryButton(
                             enabled = !trackBusy,
                             onClick = {
                                 trackBusy = true
@@ -689,9 +688,9 @@ fun DetailScreen(
                             modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
-                            Button(onClick = { onOpenChapter(d.series.first(), ids) }) { Text(tl("从头开始")) }
+                            JmPrimaryButton(onClick = { onOpenChapter(d.series.first(), ids) }) { Text(tl("从头开始")) }
                             // 无记录时置灰（用户确认过：置灰而不是隐藏，便于一眼看出有没有进度）
-                            Button(
+                            JmPrimaryButton(
                                 enabled = idx >= 0,
                                 onClick = { if (idx >= 0) onOpenChapter(d.series[idx], ids) },
                             ) { Text(tl("继续观看")) }

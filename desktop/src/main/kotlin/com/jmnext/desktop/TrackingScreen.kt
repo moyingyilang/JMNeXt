@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -126,7 +125,7 @@ fun TrackingList(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
+                JmPrimaryButton(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
             }
         }
         LazyVerticalGrid(

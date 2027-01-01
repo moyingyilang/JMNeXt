@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -65,7 +64,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Button(onClick = {
+            JmPrimaryButton(onClick = {
                 scope.launch { RemoteWallpaper.next(force = true) }
                 onChanged()
             }) { Text(tl("换一张")) }
@@ -115,7 +114,7 @@ fun WallpaperRemoteSection(onChanged: () -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(0.75f),
                 )
-                Button(onClick = {
+                JmPrimaryButton(onClick = {
                     RemoteWallpaper.setCustomUrl(customDraft)
                     onChanged()
                     scope.launch { RemoteWallpaper.next(force = true) }

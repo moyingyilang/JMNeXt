@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -111,12 +110,12 @@ fun MoreListScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                Button(enabled = !busy, onClick = { load(0) }) {
+                JmPrimaryButton(enabled = !busy, onClick = { load(0) }) {
                     Text(if (busy) tl("加载中…") else tl("刷新"))
                 }
                 // total 给了就按 total 判到底，没给就等一次空页（exhausted）
                 val moreLeft = total <= 0 || items.size < total
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && items.isNotEmpty() && !exhausted && moreLeft,
                     onClick = { load(page + 1) },
                 ) { Text(tl("加载更多")) }
@@ -236,7 +235,7 @@ fun WeeklyUpdateScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit
             ) {
                 Text(tl("类型"), style = MaterialTheme.typography.labelSmall)
                 WEEKLY_TYPES.forEach { (key, label) ->
-                    Button(enabled = !busy && key != type, onClick = { type = key; load(1, key, day) }) {
+                    JmPrimaryButton(enabled = !busy && key != type, onClick = { type = key; load(1, key, day) }) {
                         Text(tl(label), style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -249,7 +248,7 @@ fun WeeklyUpdateScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit
             ) {
                 Text(tl("星期"), style = MaterialTheme.typography.labelSmall)
                 WEEKLY_DAYS.forEach { (key, label) ->
-                    Button(enabled = !busy && key != day, onClick = { day = key; load(1, type, key) }) {
+                    JmPrimaryButton(enabled = !busy && key != day, onClick = { day = key; load(1, type, key) }) {
                         Text(tl(label), style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -260,10 +259,10 @@ fun WeeklyUpdateScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                Button(enabled = !busy, onClick = { load(1) }) {
+                JmPrimaryButton(enabled = !busy, onClick = { load(1) }) {
                     Text(if (busy) tl("加载中…") else tl("刷新"))
                 }
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && items.isNotEmpty() && !exhausted,
                     onClick = { load(page + 1) },
                 ) { Text(tl("加载更多")) }

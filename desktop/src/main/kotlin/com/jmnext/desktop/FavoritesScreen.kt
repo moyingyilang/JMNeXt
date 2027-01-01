@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -173,7 +172,7 @@ fun FavoriteScreen(
               // 空态/未登录时由中间的 MessageState 表达，不在顶部重复一行
               if (items.isNotEmpty() || busy) StatusLine(status, busy)
                 if (items.isNotEmpty() && items.size < total) {
-                    Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
+                    JmPrimaryButton(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
                 }
                 notice?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -197,12 +196,12 @@ fun FavoriteScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && selected != null,
                     onClick = { selected = null; page = 1; load(1) },
                 ) { Text(if (selected == null) "· " + tl("全部") else tl("全部"), style = MaterialTheme.typography.labelSmall) }
                 folders.forEach { f ->
-                    Button(
+                    JmPrimaryButton(
                         enabled = !busy && f.folderId != selected,
                         onClick = { selected = f.folderId; page = 1; load(1) },
                     ) {
@@ -231,7 +230,7 @@ fun FavoriteScreen(
                     singleLine = true,
                     modifier = Modifier.width(220.dp),
                 )
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && folderName.isNotBlank(),
                     onClick = {
                         val name = folderName.trim()
@@ -255,10 +254,10 @@ fun FavoriteScreen(
                     },
                 ) { Text(tl("新建")) }
                 if (selected != null) {
-                    Button(
+                    JmPrimaryButton(
                         enabled = !busy && folderName.isNotBlank(),
                         onClick = {
-                            val id = selected ?: return@Button
+                            val id = selected ?: return@JmPrimaryButton
                             val name = folderName.trim()
                             busy = true
                             notice = null
@@ -278,10 +277,10 @@ fun FavoriteScreen(
                             }
                         },
                     ) { Text(tl("改名")) }
-                    Button(
+                    JmPrimaryButton(
                         enabled = !busy,
                         onClick = {
-                            val id = selected ?: return@Button
+                            val id = selected ?: return@JmPrimaryButton
                             busy = true
                             notice = null
                             scope.launch {

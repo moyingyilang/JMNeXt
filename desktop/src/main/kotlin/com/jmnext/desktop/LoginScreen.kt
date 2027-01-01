@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -144,7 +143,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             when (mode) {
-                "register" -> Button(
+                "register" -> JmPrimaryButton(
                     enabled = !busy && username.isNotBlank() && password.isNotBlank() && email.isNotBlank(),
                     onClick = {
                         if (!email.contains('@')) {
@@ -186,7 +185,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                     },
                 ) { Text(if (busy) tl("提交中…") else tl("注册")) }
 
-                "confirm" -> Button(
+                "confirm" -> JmPrimaryButton(
                     enabled = !busy && code.isNotBlank(),
                     onClick = {
                         busy = true
@@ -211,7 +210,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                     },
                 ) { Text(if (busy) tl("提交中…") else tl("确认注册")) }
 
-                "forgot" -> Button(
+                "forgot" -> JmPrimaryButton(
                     enabled = !busy && email.isNotBlank(),
                     onClick = {
                         if (!email.contains('@')) {
@@ -236,7 +235,7 @@ fun LoginScreen(repository: JmRepository, onDone: () -> Unit) {
                     },
                 ) { Text(if (busy) tl("提交中…") else tl("发送重置邮件")) }
 
-                else -> Button(
+                else -> JmPrimaryButton(
                     enabled = !busy && username.isNotBlank() && password.isNotBlank(),
                     onClick = {
                         busy = true

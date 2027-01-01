@@ -5,7 +5,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import com.jmnext.data.remote.dto.DailyDay
 import com.jmnext.data.remote.dto.NotificationItem
 import com.jmnext.data.remote.dto.PromoteSection
@@ -286,10 +285,10 @@ private fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Button(enabled = !busy, onClick = { reload(1); homeRefresh++ }) {
+            JmPrimaryButton(enabled = !busy, onClick = { reload(1); homeRefresh++ }) {
                 Text(if (busy) tl("加载中…") else tl("刷新"))
             }
-            Button(enabled = !busy && items.size < total, onClick = { reload(page + 1) }) {
+            JmPrimaryButton(enabled = !busy && items.size < total, onClick = { reload(page + 1) }) {
                 Text(tl("加载更多"))
             }
             TextButton(onClick = { showHomeSections = true }) {

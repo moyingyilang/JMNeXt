@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -75,7 +74,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 langOptions.forEach { (code, label) ->
-                    Button(
+                    JmPrimaryButton(
                         onClick = { onLocaleChange(code) },
                         enabled = code != currentLang,
                     ) { Text(label, style = MaterialTheme.typography.labelSmall) }
@@ -197,7 +196,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                Button(onClick = {
+                JmPrimaryButton(onClick = {
                     val chosen = pickImageFile()
                     if (chosen != null) {
                         Appearance.wallpaperPath = chosen
@@ -245,7 +244,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ComicRenderMode.entries.forEach { m ->
                     val label = m.label
-                    Button(
+                    JmPrimaryButton(
                         onClick = { ComicRenderPref.mode = m; refresh++ },
                         modifier = Modifier.height(38.dp),
                     ) {
@@ -278,7 +277,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 listOf(true to tl("开启"), false to tl("关闭")).forEach { (on, label) ->
-                    Button(
+                    JmPrimaryButton(
                         onClick = { SerialReminder.enabled = on; refresh++ },
                         modifier = Modifier.height(38.dp),
                     ) {
@@ -298,7 +297,7 @@ fun AppearanceScreen(onLocaleChange: (String) -> Unit = {}) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ReaderMode.entries.forEach { m ->
                     val label = if (m == ReaderMode.Scroll) tl("纵向滚动") else tl("横向翻页")
-                    Button(
+                    JmPrimaryButton(
                         onClick = { ReaderModePref.mode = m; refresh++ },
                         modifier = Modifier.height(38.dp),
                     ) {

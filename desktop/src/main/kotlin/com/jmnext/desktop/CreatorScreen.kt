@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -163,10 +162,10 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Button(onClick = { if (mode != "author") { mode = "author"; selectedAuthor = null; workInfo = null } }) {
+            JmPrimaryButton(onClick = { if (mode != "author") { mode = "author"; selectedAuthor = null; workInfo = null } }) {
                 Text((if (mode == "author") "· " else "") + tl("画师"))
             }
-            Button(onClick = { if (mode != "work") { mode = "work"; selectedAuthor = null; workInfo = null } }) {
+            JmPrimaryButton(onClick = { if (mode != "work") { mode = "work"; selectedAuthor = null; workInfo = null } }) {
                 Text((if (mode == "work") "· " else "") + tl("作品"))
             }
             OutlinedTextField(
@@ -176,7 +175,7 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
                 singleLine = true,
                 modifier = Modifier.width(300.dp),
             )
-            Button(enabled = !busy, onClick = { page = 1; load(1) }) { Text(tl("搜索")) }
+            JmPrimaryButton(enabled = !busy, onClick = { page = 1; load(1) }) { Text(tl("搜索")) }
             StatusLine(status, busy)
         }
 
@@ -388,7 +387,7 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
 
             if ((mode == "author" && authors.size < total) || (mode == "work" && works.size < total)) {
                 item {
-                    Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
+                    JmPrimaryButton(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
                 }
             }
         }

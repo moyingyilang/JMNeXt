@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,7 +101,7 @@ StatusLine(status, busy)
                 ) {
                     Text(tl("刊期"), style = MaterialTheme.typography.labelSmall)
                     issues.forEach { (id, title) ->
-                        Button(
+                        JmPrimaryButton(
                             enabled = !busy && id != issueId,
                             onClick = { issueId = id; typeId?.let { t -> loadList(id, t, 1) } },
                         ) { Text(title, style = MaterialTheme.typography.labelSmall) }
@@ -118,7 +117,7 @@ StatusLine(status, busy)
                 ) {
                     Text(tl("类型"), style = MaterialTheme.typography.labelSmall)
                     types.forEach { (id, title) ->
-                        Button(
+                        JmPrimaryButton(
                             enabled = !busy && id != typeId,
                             onClick = { typeId = id; issueId?.let { i -> loadList(i, id, 1) } },
                         ) { Text(title, style = MaterialTheme.typography.labelSmall) }
@@ -137,7 +136,7 @@ StatusLine(status, busy)
             items(items, key = { it.id }) { item -> ComicCover(repository, item, modifier = Modifier.animateItem()) { onOpenComic(item) } }
             if (items.isNotEmpty()) {
                 item {
-                    Button(
+                    JmPrimaryButton(
                         enabled = !busy,
                         onClick = { issueId?.let { i -> typeId?.let { t -> loadList(i, t, page + 1) } } },
                     ) { Text(tl("加载更多")) }

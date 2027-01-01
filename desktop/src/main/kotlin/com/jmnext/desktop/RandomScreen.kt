@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -140,7 +139,7 @@ fun RandomScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
         ) {
             Text(tl("随机本子"), style = MaterialTheme.typography.titleLarge)
 StatusLine(status, busy)
-            Button(enabled = !busy, onClick = { roll() }) { Text(if (busy) tl("取中…") else tl("换一批")) }
+            JmPrimaryButton(enabled = !busy, onClick = { roll() }) { Text(if (busy) tl("取中…") else tl("换一批")) }
             // 版式切换：按钮文字写"切过去会变成什么"（照 Android 的按钮语义）
             TextButton(
                 onClick = {

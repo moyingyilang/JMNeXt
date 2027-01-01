@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -366,7 +365,7 @@ fun ReaderScreen(
                     modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.lg),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    Button(enabled = nextId != null, onClick = { nextId?.let(onSwitchChapter) }) {
+                    JmPrimaryButton(enabled = nextId != null, onClick = { nextId?.let(onSwitchChapter) }) {
                         Text(if (nextId != null) tl("下一话") else tl("已经是最后一话"))
                     }
                     if (nextId != null) {

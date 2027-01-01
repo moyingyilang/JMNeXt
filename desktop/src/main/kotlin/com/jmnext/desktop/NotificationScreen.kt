@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -145,7 +144,7 @@ fun NotificationScreen(repository: JmRepository) {
             }
 StatusLine(status, busy)
             if (items.isNotEmpty()) {
-                Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
+                JmPrimaryButton(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
             }
         }
 

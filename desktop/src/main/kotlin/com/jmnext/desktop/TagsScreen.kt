@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -103,7 +102,7 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Button(
+            JmPrimaryButton(
                 enabled = !busy && repository.auth.isLoggedIn,
                 onClick = {
                     busy = true
@@ -198,7 +197,7 @@ fun TagsScreen(repository: JmRepository, onSearch: (String) -> Unit) {
                     singleLine = true,
                     modifier = Modifier.width(240.dp),
                 )
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && draft.isNotBlank(),
                     onClick = { updateStar("add", draft.trim()); draft = "" },
                 ) { Text(tl("添加标星")) }

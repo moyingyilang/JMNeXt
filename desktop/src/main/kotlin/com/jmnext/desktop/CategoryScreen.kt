@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
@@ -279,7 +278,7 @@ fun CategoryScreen(
                     }) { Text(if (nodes.isEmpty()) tl("返回热门标签") else tl("返回分类"), style = MaterialTheme.typography.labelSmall) }
                 }
                 if (items.isNotEmpty()) {
-                    Button(
+                    JmPrimaryButton(
                         enabled = !busy,
                         onClick = {
                             val t = tagMode
@@ -299,7 +298,7 @@ fun CategoryScreen(
                     Text("分类拿不到" + (treeError?.let { "：$it" } ?: ""), style = MaterialTheme.typography.titleMedium)
                     if (hotTags.isEmpty()) {
                         Text(tl("热门标签也拿不到。可以点「重试」再取一次。"), style = MaterialTheme.typography.bodyMedium)
-                        Button(enabled = !busy, onClick = { loadCategories() }) { Text(tl("重试")) }
+                        JmPrimaryButton(enabled = !busy, onClick = { loadCategories() }) { Text(tl("重试")) }
                     } else {
                         Text(tl("热门标签（点标签按标签搜索）"), style = MaterialTheme.typography.titleMedium)
                         FlowRow(

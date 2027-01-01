@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -169,7 +168,7 @@ fun HistoryScreen(repository: JmRepository, onOpenComic: (ListItem) -> Unit) {
             )
         if (items.isNotEmpty() || busy) StatusLine(status, busy)
             if (items.isNotEmpty() && items.size < total) {
-                Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
+                JmPrimaryButton(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
             }
             notice?.let {
                 Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)

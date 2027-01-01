@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -217,7 +216,7 @@ fun SearchScreen(
                     }
                 },
             )
-            Button(enabled = !busy && query.isNotBlank(), onClick = { runSearch(1) }) {
+            JmPrimaryButton(enabled = !busy && query.isNotBlank(), onClick = { runSearch(1) }) {
                 Text(if (busy) tl("搜索中…") else tl("搜索"))
             }
             TextButton(onClick = { showSyntax = true }) {
@@ -352,7 +351,7 @@ StatusLine(status, busy, style = MaterialTheme.typography.labelSmall, color = Co
             }
             if (items.isNotEmpty() && items.size < total) {
                 item {
-                    Button(onClick = { runSearch(page + 1) }, enabled = !busy) { Text(tl("加载更多")) }
+                    JmPrimaryButton(onClick = { runSearch(page + 1) }, enabled = !busy) { Text(tl("加载更多")) }
                 }
             }
         }

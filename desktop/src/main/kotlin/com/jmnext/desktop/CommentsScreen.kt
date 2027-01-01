@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -123,7 +122,7 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
                     singleLine = true,
                     modifier = Modifier.width(520.dp),
                 )
-                Button(
+                JmPrimaryButton(
                     enabled = !busy && input.isNotBlank() && authState.loggedIn,
                     onClick = {
                         val text = input.trim()
@@ -189,7 +188,7 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
             }
             if (items.isNotEmpty() && items.size < total) {
                 item {
-                    Button(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
+                    JmPrimaryButton(enabled = !busy, onClick = { load(page + 1) }) { Text(tl("加载更多")) }
                 }
             }
         }
