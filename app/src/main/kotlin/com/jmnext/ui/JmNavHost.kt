@@ -587,7 +587,7 @@ fun JmNavHost(
                     // 没有底栏的页面（详情/阅读等）仍按原来的方式让开系统手势条。
                     .padding(bottom = if (showBottomBar) 0.dp else insets.calculateBottomPadding())
                     // 底栏在 Scaffold 的兄弟槽里；录一层导航内容给它采样，玻璃能透出下面的页面。
-                    .then(if (recordNavForBar) Modifier.layerBackdrop(navBackdrop) else Modifier),
+                    .then(if (recordNavForBar) Modifier.layerBackdrop(navBackdrop, alwaysRecord = true) else Modifier),
                 // 页面级转场分两类：
                 //
                 //  1. **Tab 之间**（当前是主 Tab、目标也是主 Tab）：内容按底栏里的先后

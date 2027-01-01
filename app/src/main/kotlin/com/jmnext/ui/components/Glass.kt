@@ -273,7 +273,7 @@ fun GlassSurface(
                         shape = { resolvedShape },
                         effects = nexioEffects,
                         shadow = null,
-                    ).background(fill.copy(alpha = if (ultra) 0.04f else 0.08f))
+                    ).background(fill.copy(alpha = if (ultra) 0.03f else 0.06f))
                     nexioBlurFallback -> Modifier.drawBackdrop(
                         backdrop = nexioBackdrop!!,
                         shape = { resolvedShape },

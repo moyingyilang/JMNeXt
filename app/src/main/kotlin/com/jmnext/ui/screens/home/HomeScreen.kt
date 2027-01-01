@@ -330,7 +330,7 @@ private fun HomeContent(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().then(
-            if (glassActive && collapse > 0f) Modifier.layerBackdrop(homeContentBackdrop) else Modifier,
+            if (glassActive && collapse > 0f) Modifier.layerBackdrop(homeContentBackdrop, alwaysRecord = true) else Modifier,
         ),
         // 底栏是悬浮的：内容从它后面穿过去，这里留出能把它滚出去的空间
         contentPadding = PaddingValues(bottom = Spacing.xxl + LocalBottomBarInset.current),

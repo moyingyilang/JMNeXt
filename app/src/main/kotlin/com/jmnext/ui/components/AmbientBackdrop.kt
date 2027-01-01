@@ -77,11 +77,13 @@ fun AmbientBackdrop(
     // 拿不到动态取色（Android 12 以下或没开）时 monetTints 为空，这个开关自动不生效。
     val monet = if (options.monetBlur) c.monetTints else emptyList()
     val nexioBackdrop = rememberLayerBackdrop()
+    // 切主题、换壁纸、图片加载完都会改变背景；不能只在首次录制一次。
+    val glassActive = nexioGlassActive()
 
     Box(modifier = modifier.fillMaxSize()) {
         // 仅录制背景，不录制页面内容：Nexio 风格的玻璃表面在内容层里采样这一层，
         // 避免把玻璃自己采进去。
-        Box(Modifier.fillMaxSize().layerBackdrop(nexioBackdrop)) {
+        Box(Modifier.fillMaxSize().layerBackdrop(nexioBackdrop, alwaysRecord = glassActive)) {
         // 1. 渐变网格（或实心风格的纯色底）
         Box(modifier = Modifier.fillMaxSize().ambientBase(plain = showWallpaper || wall.mode == WallpaperMode.Solid))
 
