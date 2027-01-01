@@ -70,6 +70,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.haooz.nexioui.switch.Switch as NexioSwitch
+import com.haooz.nexioui.switchpreference.SwitchPreference
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
@@ -681,12 +682,10 @@ private fun OptionSwitch(
     if (LiteFeatures.ENABLED) return
 
     val c = JmTheme.colors
-    // HyperOS/Miuix 的分组行：56dp 行高、行间 1px 分隔线，不再每行自己加 12dp 上边距。
-    Row(
+    // 2.7.0：整行改用 NexioUI SwitchPreference，行本身可点；分隔线仍由设置分组维持。
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            // 行间分隔线对所有材质生效：HyperOS 的分组列表就是靠这条线读"行"的
             .drawBehind {
                 drawLine(
                     color = c.stroke,
@@ -694,23 +693,15 @@ private fun OptionSwitch(
                     end = Offset(size.width, size.height),
                     strokeWidth = 1.dp.toPx(),
                 )
-            }
-            .padding(vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+            },
     ) {
-        Column(Modifier.weight(1f).padding(end = Spacing.md)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (enabled) c.text else c.textTertiary,
-            )
-            Text(desc, style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
-        }
-        // 2.7.0：开关换成 NexioUI 的跟手拖拽开关；关态轨道由库自身绘制，不再依赖 M3 配色。
-        NexioSwitch(
+        SwitchPreference(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            title = title,
+            summary = desc,
             enabled = enabled,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
