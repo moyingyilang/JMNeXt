@@ -53,7 +53,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import com.jmnext.icons.filled.Block
-import com.jmnext.icons.filled.ChevronRight
 import com.jmnext.icons.filled.BookmarkAdd
 import com.jmnext.icons.filled.BookmarkBorder
 import com.jmnext.icons.filled.History
@@ -70,6 +69,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.haooz.nexioui.switch.Switch as NexioSwitch
 import com.haooz.nexioui.switchpreference.SwitchPreference
+import com.haooz.nexioui.arrowpreference.ArrowPreference
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
@@ -389,41 +389,21 @@ private fun BlockCard(onOpenBlock: () -> Unit) {
             rules.words.size, rules.categories.size, rules.tags.size, rules.ids.size, total,
         )
     }
-    // 扁平分组里的一行：和开关行同高、同一条分隔线，不再是"分组里再套一张卡"
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(onClick = onOpenBlock)
-            .padding(vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
+    // 2.7.0：带箭头入口行改用 NexioUI ArrowPreference，图标从 startAction 进入。
+    ArrowPreference(
+        title = stringResource(R.string.profile_block_title),
+        summary = subtitle,
+        startAction = {
             Icon(
                 imageVector = Icons.Filled.Block,
                 contentDescription = null,
                 tint = c.accent,
                 modifier = Modifier.size(20.dp),
             )
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.profile_block_title),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = c.text,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.textTertiary,
-                )
-            }
-            Icon(
-                imageVector = Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = c.textTertiary,
-                modifier = Modifier.size(20.dp),
-            )
-    }
+        },
+        onClick = onOpenBlock,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /**
