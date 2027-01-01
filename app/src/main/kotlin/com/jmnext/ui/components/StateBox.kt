@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import com.jmnext.icons.filled.CloudOff
 import com.jmnext.icons.filled.Inbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,10 +51,10 @@ fun LoadingBox(modifier: Modifier = Modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             when (anim) {
                 LoadingAnim.Classic -> GifLoading()
-                LoadingAnim.Default -> CircularProgressIndicator(
+                LoadingAnim.Default -> JmProgressIndicator(
                     color = JmTheme.colors.accent,
                     strokeWidth = 2.5.dp,
-                    modifier = Modifier.size(36.dp),
+                    size = 36.dp,
                 )
                 LoadingAnim.ThreeArc -> ThreeArcLoading(color = JmTheme.colors.accent)
                 LoadingAnim.Off -> Unit

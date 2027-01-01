@@ -52,7 +52,6 @@ import com.jmnext.icons.filled.ChevronRight
 import com.jmnext.icons.filled.SwapHoriz
 import com.jmnext.icons.filled.Contrast
 import com.jmnext.icons.filled.SwapVert
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -123,6 +122,7 @@ import com.jmnext.ui.comicRenderFilter
 import com.jmnext.ui.components.GlassLevel
 import com.jmnext.ui.components.GlassSurface
 import com.jmnext.ui.components.GlassTopBar
+import com.jmnext.ui.components.JmProgressIndicator
 import com.jmnext.ui.components.LoadingBox
 import com.jmnext.ui.theme.jmShape
 import com.jmnext.ui.theme.JmTheme
@@ -1233,10 +1233,10 @@ private fun PageFallback(text: String?, placeholderRatio: Float?, onClick: (() -
                 textAlign = TextAlign.Center,
             )
         } else {
-            CircularProgressIndicator(
+            JmProgressIndicator(
                 color = c.accent,
                 strokeWidth = 2.dp,
-                modifier = Modifier.size(22.dp),
+                size = 22.dp,
             )
         }
     }

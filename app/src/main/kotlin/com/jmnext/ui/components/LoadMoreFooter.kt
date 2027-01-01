@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,10 +46,10 @@ fun LoadMoreFooter(
         contentAlignment = Alignment.Center,
     ) {
         when {
-            loading -> CircularProgressIndicator(
+            loading -> JmProgressIndicator(
                 color = c.accent,
                 strokeWidth = 2.dp,
-                modifier = Modifier.size(22.dp),
+                size = 22.dp,
             )
 
             error != null -> JmTextButton(

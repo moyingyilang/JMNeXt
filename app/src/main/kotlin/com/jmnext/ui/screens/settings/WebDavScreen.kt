@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +37,7 @@ import com.jmnext.data.sync.SyncConfig
 import com.jmnext.data.sync.SyncReport
 import kotlinx.coroutines.launch
 import com.jmnext.ui.components.JmPrimaryButton
+import com.jmnext.ui.components.JmProgressIndicator
 
 /**
  * WebDAV 同步页。
@@ -144,7 +144,7 @@ fun WebDavScreen(app: JmApp, onBack: () -> Unit) {
                     }
                 },
             ) { Text(if (busy) stringResource(R.string.dav_syncing) else stringResource(R.string.dav_sync_now)) }
-            if (busy) CircularProgressIndicator(Modifier.padding(Spacing.xs))
+            if (busy) JmProgressIndicator(modifier = Modifier.padding(Spacing.xs), size = 30.dp)
         }
 
         if (message.isNotEmpty()) {
