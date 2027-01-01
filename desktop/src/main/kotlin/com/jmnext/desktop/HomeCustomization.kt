@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import com.haooz.nexioui.switch.Switch as NexioSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -311,18 +310,18 @@ fun HomeSectionsDialog(
                     }
                 }
                 Spacer(Modifier.height(Spacing.md))
-                OutlinedTextField(
+                JmTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(tl("栏目标题")) },
+                    label = tl("栏目标题"),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 if (!isTracking) {
-                    OutlinedTextField(
+                    JmTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text(tl("关键词")) },
+                        label = tl("关键词"),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )

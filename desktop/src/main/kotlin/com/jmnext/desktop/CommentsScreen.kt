@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -114,10 +113,10 @@ fun CommentsScreen(repository: JmRepository, aid: String, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedTextField(
+                JmTextField(
                     value = input,
                     onValueChange = { input = it },
-                    label = { Text(if (replyTo == null) tl("写评论") else tl("回复")) },
+                    label = if (replyTo == null) tl("写评论") else tl("回复"),
                     singleLine = true,
                     modifier = Modifier.width(520.dp),
                 )

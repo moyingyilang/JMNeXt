@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -222,10 +221,10 @@ fun FavoriteScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedTextField(
+                JmTextField(
                     value = folderName,
                     onValueChange = { folderName = it },
-                    label = { Text(tl("收藏夹名称")) },
+                    label = tl("收藏夹名称"),
                     singleLine = true,
                     modifier = Modifier.width(220.dp),
                 )

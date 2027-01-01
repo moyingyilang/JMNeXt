@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -167,10 +166,10 @@ fun CreatorScreen(repository: JmRepository, initialWorkId: String? = null) {
             JmPrimaryButton(onClick = { if (mode != "work") { mode = "work"; selectedAuthor = null; workInfo = null } }) {
                 Text((if (mode == "work") "· " else "") + tl("作品"))
             }
-            OutlinedTextField(
+            JmTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text(if (mode == "author") tl("搜索画师") else tl("搜索作品")) },
+                label = if (mode == "author") tl("搜索画师") else tl("搜索作品"),
                 singleLine = true,
                 modifier = Modifier.width(300.dp),
             )
