@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.jmnext.ui.theme.JmTheme
 import com.jmnext.ui.theme.SurfaceCraft
 import com.jmnext.ui.theme.Spacing
+import com.jmnext.ui.theme.ThemeStyle
+import com.haooz.nexioui.card.Card as NexioCard
 
 /**
  * 分组卡片：设置页、关于页、详情页的信息块共用这一个。
@@ -37,13 +39,27 @@ fun JmSectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = JmTheme.colors
-    GlassSurface(modifier = modifier.fillMaxWidth(), level = GlassLevel.Card) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(contentSpacing),
-        ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = c.text)
-            content()
+    if (JmTheme.spec.style == ThemeStyle.Nexio) {
+        // 2.7.0 的 Nexio 风格起，设置分组卡片直接用 NexioUI 的连续圆角 Card；
+        // 其余风格先保留 GlassSurface，等组件迁移铺开后再逐层替换。
+        NexioCard(modifier = modifier.fillMaxWidth(), cornerRadius = JmTheme.spec.radius.lg) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(contentSpacing),
+            ) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium, color = c.text)
+                content()
+            }
+        }
+    } else {
+        GlassSurface(modifier = modifier.fillMaxWidth(), level = GlassLevel.Card) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(contentSpacing),
+            ) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium, color = c.text)
+                content()
+            }
         }
     }
 }

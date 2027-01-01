@@ -1,19 +1,15 @@
 package com.jmnext.desktop
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import com.jmnext.desktop.Radius
-import com.jmnext.desktop.Spacing
+import com.haooz.nexioui.card.Card as NexioCard
 
 /**
  * 桌面端的分组卡片。
@@ -25,15 +21,16 @@ import com.jmnext.desktop.Spacing
 fun JmSectionCard(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = Spacing.xl)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Spacing.sm)
-                .clip(RoundedCornerShape(Radius.md))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) { content() }
+        // 2.7.0：卡片容器交给 NexioUI 的连续圆角 Card；标题与内容排布仍保持桌面原有节奏。
+        NexioCard(
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+            cornerRadius = Radius.md,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) { content() }
+        }
     }
 }
 
